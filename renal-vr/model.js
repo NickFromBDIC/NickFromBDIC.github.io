@@ -11,6 +11,7 @@ export const unit=a=>a.map(v=>v/(norm(a)||1));
 export const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 export const clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
 export const visible=(mask,id)=>id>0&&(mask&(1<<id))!==0;
+const KIDNEY_TISSUE_MASK=1<<10;
 export const BRICK_SIZE=6, SURFACE_STEP=.62, REFINE_STEPS=4;
 export const planeNormal=(az,el)=>{const a=az*Math.PI/180,e=el*Math.PI/180;return [Math.sin(a)*Math.cos(e),Math.cos(a)*Math.cos(e),Math.sin(e)];};
 export const orient=a=>[0,1,2].sort((i,j)=>Math.abs(a[j])-Math.abs(a[i])).filter(i=>Math.abs(a[i])>=.45).map(i=>t(a[i]>0?["右","前","上"][i]:["左","后","下"][i])).join("");
@@ -47,8 +48,10 @@ export class CaseVolume {
         this.size=this.dims.map((n,k)=>n*this.sp[k]);
         this.pivot=this.meta.tumorCenter.map((v,k)=>v*this.sp[k]);
         this.fullMask=this.meta.layers.reduce((a,l)=>l.voxels?a|(1<<l.id):a,0);
-        this.state=saved||{mask:this.fullMask,edit:new Uint8Array(this.hu.length),history:[],
-            plane:{on:false,az:this.meta.side==="left"?-38:38,el:0,off:0,flip:1},target:0,group:"all"};
+        // Layer 10 is the KiTS23 kidney in a basic reconstruction and unassigned tissue in a detailed one.
+        const initialMask=this.meta.detail==="basic"?this.fullMask:this.fullMask&~KIDNEY_TISSUE_MASK;
+        this.state=saved||{mask:initialMask,edit:new Uint8Array(this.hu.length),history:[],
+            plane:{on:false,az:this.meta.side==="left"?-38:38,el:0,off:0,flip:1},target:0,group:initialMask===this.fullMask?"all":"custom"};
         this.swatches=[[0,0,0],...this.meta.layers.map(l=>rgb(l.color))];
     }
     index(p){
