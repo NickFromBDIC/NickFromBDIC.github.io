@@ -3,6 +3,7 @@ import {importEnglish} from "./import-text.js";
 const english = {
     ...importEnglish,
     "病例影像经裁剪和分割，源自 Nicholas Heller 等人的 KiTS23 数据集。":"Case volumes are cropped and segmented derivatives of the KiTS23 dataset by Nicholas Heller and colleagues.",
+    "Yuan Liang 的个人主页":"Yuan Liang’s website", "在新标签页打开":"Opens in a new tab",
     "肾脏 VR 阅片台":"Renal VR Workstation", "患侧肾脏与肿瘤":"Affected kidney and tumor",
     "进入 VR":"Enter headset VR", "鼠键 VR 模拟器":"VR simulator", "语言":"Language", "正在检测头显":"Checking for a headset",
     "病例":"Cases", "切换病例":"Switch case", "橙色轮廓标出肿瘤所在的冠状层面。":"The orange outline marks the tumor on a coronal CT slice.",

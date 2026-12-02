@@ -140,7 +140,7 @@ h1 { font-family: var(--serif); font-size: clamp(3.1rem, 4.7vw, 4.2rem); font-we
 .contact-section p { max-width: var(--measure); font-size: 1rem; color: var(--muted); margin-bottom: 22px; }
 .button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 12px 18px; border: 1px solid var(--blue); border-radius: 4px; background: var(--blue); color: white; font-size: .9375rem; line-height: 1.5; text-decoration: none; font-weight: 500; }
 .button:hover { background: var(--accent); border-color: var(--accent); color: white; }
-footer { display: flex; justify-content: space-between; gap: 18px; border-top: 1px solid var(--line); padding: 22px 0 29px; font-size: .8125rem; color: var(--muted); }
+footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 18px; border-top: 1px solid var(--line); padding: 22px 0 29px; font-size: .8125rem; color: var(--muted); }
 footer a { text-decoration: none; white-space: nowrap; }
 
 @media (max-width: 1270px) {
