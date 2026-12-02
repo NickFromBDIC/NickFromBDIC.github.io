@@ -5,7 +5,7 @@ const english = {
     "病例影像经裁剪和分割，源自 Nicholas Heller 等人的 KiTS23 数据集。":"Case volumes are cropped and segmented derivatives of the KiTS23 dataset by Nicholas Heller and colleagues.",
     "Yuan Liang 的个人主页":"Yuan Liang’s website", "在新标签页打开":"Opens in a new tab",
     "肾脏 VR 阅片台":"Renal VR Workstation", "患侧肾脏与肿瘤":"Affected kidney and tumor",
-    "进入 VR":"Enter headset VR", "鼠键 VR 模拟器":"VR simulator", "语言":"Language", "正在检测头显":"Checking for a headset",
+    "进入 VR":"Enter headset VR", "鼠键 VR 模拟器":"VR simulator", "正在检测头显":"Checking for a headset",
     "病例":"Cases", "切换病例":"Switch case", "橙色轮廓标出肿瘤所在的冠状层面。":"The orange outline marks the tumor on a coronal CT slice.",
     "数据与材质":"Data and materials",
     "肿瘤和囊肿来自 KiTS23。皮质、髓质、集合系统和可见血管为模型推定。三个瘤内色区按各病例的 HU 三分位划分。组织颜色及光泽是示意材质，局部纹理随原始 CT 衰减变化。":"Tumor and cyst labels come from KiTS23. Cortex, medulla, collecting system and visible vessels are model estimates. Tumor colors show case-specific HU tertiles. Tissue color and sheen are illustrative. Local texture varies with CT attenuation.",
@@ -55,20 +55,16 @@ const english = {
     "左":"L","右":"R","前":"A","后":"P","上":"S","下":"I",
 };
 
-const preference = "kits23_renal_vr_language";
-function initialLanguage() {
-    const query = new URLSearchParams(location.search).get("lang");
-    let cookie,local;
-    try { cookie = document.cookie.split("; ").find(item=>item.startsWith(preference+"="))?.split("=")[1]; } catch {}
-    try { local = localStorage.getItem(preference); } catch {}
-    return [query, cookie, local].find(v=>v==="en"||v==="zh") || "en";
-}
-export let language = initialLanguage();
+const languages = {
+    en:{code:"en",tag:"en",action:"Switch to English"},
+    zh:{code:"zh",tag:"zh-CN",action:"切换到中文"}
+};
+export let language = "en";
+export const otherLanguage = ()=>language==="en"?languages.zh:languages.en;
 export function t(key, values={}) {
     const message = language==="en"&&Object.hasOwn(english,key)?english[key]:key;
     return message.replace(/\{(\w+)\}/g, (original, name)=>values[name] ?? original);
 }
-export const otherLanguage = ()=>language==="en" ? "中文" : "English";
 export const sideName = side=>t(side==="left"?"左肾":"右肾");
 export function layerName(layer, meta) {
     if (!layer) return t("周围组织");
@@ -98,16 +94,14 @@ export function registerLabels(root) {
         if (key) labels.push(()=>el.setAttribute(attr,t(key)));
     }
 }
-export function applyLanguage(value, remember=false) {
-    language=value==="en"?"en":"zh";
-    if (remember) {
-        try { localStorage.setItem(preference,language); } catch {}
-        try { document.cookie=preference+"="+language+"; Path=/; Max-Age=31536000; SameSite=Lax"; } catch {}
-        const url=new URL(location.href);
-        if(url.searchParams.has("lang")) {url.searchParams.set("lang",language);history.replaceState(null,"",url);}
-    }
-    document.documentElement.lang=language==="en"?"en":"zh-CN";
+export function applyLanguage(value) {
+    language=value==="zh"?"zh":"en";
+    document.documentElement.lang=languages[language].tag;
     document.title=t("肾脏 VR 阅片台")+" · KiTS23";
     labels.forEach(render=>render());
-    document.querySelectorAll("[data-language]").forEach(select=>select.value=language);
+    const target=otherLanguage();
+    for (const button of document.querySelectorAll("button[data-language]")) {
+        button.lang=target.tag;
+        button.textContent=target.action;
+    }
 }

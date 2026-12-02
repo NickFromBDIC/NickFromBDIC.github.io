@@ -4,7 +4,7 @@ import {browserCases,listBrowserCases} from "./browser-cases.js";
 import {Stage} from "./stage.js";
 import {Section} from "./section.js";
 import {Room} from "./vr.js";
-import {language,t,layerName,sideName,registerLabels,applyLanguage} from "./i18n.js";
+import {language,t,layerName,sideName,registerLabels,applyLanguage,otherLanguage} from "./i18n.js";
 const $=id=>document.getElementById(id);
 const q=(sel)=>[...document.querySelectorAll(sel)];
 const pressed=(e,on)=>e.setAttribute("aria-pressed",String(on));
@@ -22,8 +22,8 @@ export class Desk{
         this.bind();void this.library();void this.open(cases[0]);this.detection=this.room.detect();
     }
     say(message){this.feedback=message;const s=typeof message==="function"?message():t(message);$("feedback").textContent=s;this.room?.message(s);}
-    language(value){
-        applyLanguage(value,true);
+    language(value=otherLanguage().code){
+        applyLanguage(value);
         for(const card of this.caseCards.values())this.cardLabel(card);
         if(this.vol){this.buildLayers();this.sync(true);this.stage.overlay();}
         this.room.status();this.loadingLabel();this.say(this.feedback||"");
@@ -218,7 +218,10 @@ export class Desk{
         $("enterVr").onclick=()=>void this.room.enter();
         $("importCase").onclick=()=>void this.importer.show();
         window.addEventListener("focus",()=>void this.library());
-        q("[data-language]").forEach(select=>select.onchange=()=>this.language(select.value));
+        q("button[data-language]").forEach(button=>button.onclick=()=>this.language());
+        window.addEventListener("pageshow",event=>{
+            if(event.persisted&&language!=="en")this.language("en");
+        });
         $("simulate").onclick=async()=>{
             if(this.simStarting||this.room.active||this.room.starting||this.loading)return;
             this.simStarting=true;$("simulate").disabled=true;

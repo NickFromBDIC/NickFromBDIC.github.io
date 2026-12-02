@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta name="renal-case-storage" content="browser"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#17282e"><title>Renal VR Workstation · KiTS23</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css"></head>
-<body><header><div><h1>Renal VR Workstation</h1><p>KiTS23 <span>／</span> Affected kidney and tumor</p></div><div class="vr-entry"><div class="entry-actions"><select id="language" data-language aria-label="Language"><option value="zh">中文</option><option value="en" selected>English</option></select><button id="simulate" disabled>VR simulator</button><button id="enterVr" disabled>Enter headset VR</button></div><small id="xrHint">Checking for a headset</small></div></header>
+<body><header><div><h1>Renal VR Workstation</h1><p>KiTS23 <span>／</span> Affected kidney and tumor</p></div><div class="vr-entry"><div class="entry-actions"><button type="button" id="language" data-language lang="zh-CN" translate="no">切换到中文</button><button id="simulate" disabled>VR simulator</button><button id="enterVr" disabled>Enter headset VR</button></div><small id="xrHint">Checking for a headset</small></div></header>
 <main><aside class="library"><h2>Cases</h2><button id="importCase" aria-haspopup="dialog">Import new case</button><nav id="cases" aria-label="Switch case"></nav><p class="note">The orange outline marks the tumor on a coronal CT slice.</p><details><summary>Data and materials</summary><p>Tumor and cyst labels come from KiTS23. Cortex, medulla, collecting system and visible vessels are model estimates. Tumor colors show case-specific HU tertiles. Tissue color and sheen are illustrative. Local texture varies with CT attenuation.</p><p>For research viewing. Internal structures have not been clinically reviewed case by case.</p></details></aside>
 <section class="work"><div class="workhead"><div><h2 id="caseTitle">Loading case</h2><p id="caseMetrics"></p><p id="caseDetail" hidden></p></div><button id="resetPose">Reset view</button></div>
 <div class="stage"><div class="canvasbox"><canvas id="scene" tabindex="0" aria-label="3D kidney. Drag to rotate and scroll to zoom."></canvas><div class="spatial"><span id="ruler" title="Calibrated at the depth of the model center">20 mm</span><span id="orientation"></span></div><div id="loading" role="status">Loading local volume…</div></div><div class="stagebar"><span id="toolHint">Drag to rotate · Scroll to zoom</span><div class="zoom"><button id="smaller" aria-label="Zoom out">−</button><button id="lifeSize" title="Restore life size">1:1</button><button id="larger" aria-label="Zoom in">＋</button><output id="scaleOut">2.0×</output></div></div></div>
@@ -22,7 +22,7 @@
 <div class="sim-hands" role="group" aria-label="Active hand"><button id="simLeft" aria-pressed="false">Left hand</button><button id="simRight" aria-pressed="true">Right hand</button></div>
 <button id="simLatch" aria-pressed="false">Latch grip</button>
 <select id="simView" aria-label="View mode"><option value="mono">Mono</option><option value="stereo">Stereo</option></select>
-<select id="simLang" data-language aria-label="Language"><option value="zh">中文</option><option value="en" selected>English</option></select>
+<button type="button" id="simLang" data-language lang="zh-CN" translate="no">切换到中文</button>
 <button id="simHelp" aria-expanded="false" aria-controls="simKeys">Controls</button><button id="simExit">Exit to workstation</button></div>
 <div id="simKeys" hidden>
 <p>Point with the mouse. Hold the left button to grab, pinch or cut.</p><p>Right-drag to look. WASD moves the viewer. Q / E lowers or raises it.</p>
@@ -30,7 +30,7 @@
 <p>R brings the model and panel in front of you. Esc returns to the workstation.</p></div>
 <output id="simReadout"></output></section>
 <dialog id="importDialog" aria-labelledby="importTitle">
-<div class="import-head"><h2 id="importTitle">Import new case</h2><select data-language aria-label="Language"><option value="zh">中文</option><option value="en" selected>English</option></select><button id="importClose" aria-label="Close">×</button></div>
+<div class="import-head"><h2 id="importTitle">Import new case</h2><button type="button" data-language lang="zh-CN" translate="no">切换到中文</button><button id="importClose" aria-label="Close">×</button></div>
 <ol class="import-steps" aria-label="Import steps"><li>Choose files</li><li>Review case</li><li>Open case</li></ol>
 <section id="importPick">
   <h3>Find one case folder</h3>

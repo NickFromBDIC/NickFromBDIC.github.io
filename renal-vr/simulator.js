@@ -91,7 +91,7 @@ export class MouseSimulator {
         on($("simLatch"),"click",()=>this.latch());
         on($("simInput"),"change",e=>{this.cancelInput();this.mode=e.target.value;this.device.primaryInputMode=this.mode;this.focus();});
         on($("simView"),"change",()=>{this.setView();this.focus();});
-        on($("simLang"),"change",()=>this.focus());
+        on($("simLang"),"click",()=>this.focus());
         on($("simHelp"),"click",()=>{const p=$("simKeys");p.hidden=!p.hidden;$("simHelp").setAttribute("aria-expanded",String(!p.hidden));this.focus();});
         on($("simExit"),"click",()=>void this.room.leave());
         on(window,"resize",()=>{this.canvas.width=innerWidth;this.canvas.height=innerHeight;this.setView();});

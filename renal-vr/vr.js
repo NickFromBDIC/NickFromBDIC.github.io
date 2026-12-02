@@ -1,5 +1,5 @@
 import {cases,add,dot,norm,clamp,visible} from "./model.js";
-import {language,t,sideName,otherLanguage,layerName} from "./i18n.js";
+import {t,sideName,otherLanguage,layerName} from "./i18n.js";
 const B=globalThis.BABYLON,V=B.Vector3,Q=B.Quaternion;
 const pos=p=>new V(p.x,p.y,p.z),quat=q=>new Q(q.x,q.y,q.z,q.w);
 const rot=(v,q)=>v.rotateByQuaternionToRef(q,new V());
@@ -250,8 +250,8 @@ export class Room{
             const cw=(720-(arr.length-1)*8)/arr.length;
             arr.forEach(([str,fn,on],i)=>button(str,24+i*(cw+8),y,cw,fn,on));
         };
-        text(t("肾脏 VR 阅片台"),24,36,35,"#eaf3f0",500);text((d.loading?t("载入中")+"　":"")+d.caseId+"　"+sideName(v.meta.side)+"　"+v.meta.tumorMl.toFixed(1)+" mL",24,89,24,"#b6d2cc");
-        button(otherLanguage(),598,12,146,()=>d.language(language==="en"?"zh":"en"),false,50);
+        text(t("肾脏 VR 阅片台"),24,36,35,"#eaf3f0",450);text((d.loading?t("载入中")+"　":"")+d.caseId+"　"+sideName(v.meta.side)+"　"+v.meta.tumorMl.toFixed(1)+" mL",24,89,24,"#b6d2cc");
+        button(otherLanguage().action,490,12,254,()=>d.language(),false,50);
         row(118,["操作","病例","图层","剖面"].map(name=>[name,()=>{
             this.tab=name;
             if(name==="病例"){this.casePage=Math.floor(Math.max(0,cases.indexOf(d.caseId))/7);void d.library();}
