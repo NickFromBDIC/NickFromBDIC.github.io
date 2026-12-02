@@ -150,11 +150,17 @@ export class Room{
         const probe=this.tab==="剖面"&&x>=220&&x<545&&y>=190&&y<515?[(x-220)/325,(y-190)/325]:null;
         return {button:this.buttons.find(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h),probe,world:ray.origin.add(ray.direction.scale(t))};
     }
-    pick(ray,surface){
-        const ui=this.boardHit(ray);
-        if(ui)return {ui,hit:null,world:ui.world};
-        const hit=this.desk.loading?null:this.desk.hoverHit(ray,surface);
-        return {ui:null,hit,world:hit&&this.stage.rasToWorld(hit.p)};
+    pick(ray,input){
+        // A stroke keeps the blade's input until release. Before a stroke, the
+        // blade can select a panel in front of tissue or cut tissue in front of it.
+        const stroke=input.holdsBlade&&this.owner===input.key?this.desk.stroke:null;
+        const ui=stroke?null:this.boardHit(ray);
+        const hit=!this.desk.loading&&(!ui||input.holdsBlade)?this.desk.hoverHit(ray,stroke?.surface):null;
+        const world=hit&&this.stage.rasToWorld(hit.p);
+        if(ui&&(!world||V.DistanceSquared(ray.origin,ui.world)<=V.DistanceSquared(ray.origin,world))){
+            return {ui,hit:null,world:ui.world};
+        }
+        return {ui:null,hit,world};
     }
     bladeSight(tip,point,surface){
         const vol=this.desk.vol,i=vol.index(this.stage.worldToRAS(tip));
@@ -174,12 +180,13 @@ export class Room{
             const st=this.states.get(key),v=st.visual,aim=input.aim||q;
             st.input=input;v.root.setEnabled(true);v.root.position.copyFrom(p);v.root.rotationQuaternion=aim;
             const tool=this.desk.tool,holdsBlade=tool==="scalpel"&&key===instrument.key;
+            input.holdsBlade=holdsBlade;
             v.blade.setEnabled(holdsBlade);v.handle.setEnabled(holdsBlade);
             const tip=p.add(forward(aim).scale(.095));
             const surface=this.desk.stroke?.surface||this.desk.vol.state.edit;
             const eyeRay=holdsBlade&&this.sim?.side===input.side?this.sim.hands[input.side].eyeRay:null;
             let toolRay=eyeRay||ray;
-            let {ui,hit,world}=this.pick(toolRay,holdsBlade?surface:undefined);
+            let {ui,hit,world}=this.pick(toolRay,input);
             // On a headset the hand aims the tool, but the observer determines which surface
             // is exposed. A tracked tip or grip embedded in the volume must not start a deep cut.
             if(holdsBlade&&!ui&&!eyeRay&&!this.desk.loading){
@@ -202,7 +209,7 @@ export class Room{
                     }
                 }
             }else if(pressed&&st.action!=="ui"&&this.owner===key){
-                this.desk.continueTool(holdsBlade&&ui?null:toolRay,tool==="plane"?tip:null);
+                this.desk.continueTool(toolRay,tool==="plane"?tip:null);
             }
             if(!pressed&&st.pressed){if(this.owner===key){this.desk.endStroke();if(st.action==="plane")this.desk.sync(true);this.owner=null;}st.action=null;}
             st.pressed=pressed;if(pressed&&st.action==="grab")grabs.push(st);

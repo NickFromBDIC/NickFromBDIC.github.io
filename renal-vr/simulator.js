@@ -196,8 +196,7 @@ export class MouseSimulator {
     pose(input,ray,hand,dt){
         const side=input.side,source=this.source(side);
         hand.eyeRay=ray;
-        const surface=this.desk.tool==="scalpel"&&side===this.room.toolSide?this.desk.stroke?.surface:undefined;
-        const target=this.room.pick(ray,surface).world||ray.origin.add(ray.direction.scale(1.5));
+        const target=this.room.pick(ray,input).world||ray.origin.add(ray.direction.scale(1.5));
         // Keep the hand below the line of sight so the actual panel button or cut stays visible.
         const offset=new V(side==="left"?-.075:.075,-.07,0);
         offset.rotateByQuaternionToRef(this.room.head.q,offset);
