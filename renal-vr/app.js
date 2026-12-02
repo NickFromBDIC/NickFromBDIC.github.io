@@ -122,7 +122,7 @@ export class Desk{
         const v=this.vol,ids=group==="inside"&&v.meta.detail==="basic"?[10,9]:groups[group];
         const mask=group==="all"?v.fullMask:v.fullMask&ids.reduce((a,id)=>a|(1<<id),0);
         if(!mask){this.say("本例没有该组图层");return;}
-        v.setMask(mask,group);v.state.plane.on=group==="all"||group==="tumor";this.stage.focus();this.changedLayers();
+        v.setMask(mask,group);this.stage.focus();this.changedLayers();
     }
     mode(tool){this.releaseAll();this.tool=tool;this.say("");this.sync();}
     hide(id){if(!visible(this.vol.state.mask,id))return;const meta=this.vol.meta;this.vol.setMask(this.vol.state.mask&~(1<<id));this.changedLayers();this.say(()=>t("已移除 {name}",{name:layerName(meta.layers[id-1],meta)}));}

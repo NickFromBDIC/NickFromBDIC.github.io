@@ -48,7 +48,7 @@ export class CaseVolume {
         this.pivot=this.meta.tumorCenter.map((v,k)=>v*this.sp[k]);
         this.fullMask=this.meta.layers.reduce((a,l)=>l.voxels?a|(1<<l.id):a,0);
         this.state=saved||{mask:this.fullMask,edit:new Uint8Array(this.hu.length),history:[],
-            plane:{on:true,az:this.meta.side==="left"?-38:38,el:0,off:0,flip:1},target:0,group:"all"};
+            plane:{on:false,az:this.meta.side==="left"?-38:38,el:0,off:0,flip:1},target:0,group:"all"};
         this.swatches=[[0,0,0],...this.meta.layers.map(l=>rgb(l.color))];
     }
     index(p){

@@ -10,7 +10,7 @@
 <p id="feedback" aria-live="polite"></p>
 <div class="surface"><label class="range">Surface smoothing <input id="smooth" type="range" min="0" max="100" value="55"><output id="smoothOut">55%</output></label>
 <div class="materials"><span>Surface</span><button data-look="labels">Label colors</button><button data-look="tissue" aria-pressed="true">Tissue material</button></div><label class="range">Texture intensity <input id="texture" type="range" min="0" max="100" value="65"><output id="textureOut">65%</output></label></div>
-<section class="planes"><div class="sectionhead"><h2>Section plane</h2><label><input id="cut" type="checkbox" checked>Clip model</label></div>
+<section class="planes"><div class="sectionhead"><h2>Section plane</h2><label><input id="cut" type="checkbox">Clip model</label></div>
 <div class="planeButtons"><button data-plane="hilum">Tumor to hilum</button><button data-plane="cor">Coronal</button><button data-plane="sag">Sagittal</button><button data-plane="axi">Axial</button><button id="flip">Flip retained side</button><button id="align">Face plane</button></div>
 <label class="range">Offset <input id="off" type="range" min="-150" max="150" step=".5" value="0"><output id="offOut">0 mm</output></label><div class="angles"><label class="range">Azimuth <input id="az" type="range" min="-180" max="180" value="0"><output id="azOut">0°</output></label><label class="range">Tilt <input id="el" type="range" min="-90" max="90" value="0"><output id="elOut">0°</output></label></div></section></section>
 <aside class="evidence"><h2>Source CT section</h2><canvas id="mpr" width="300" height="300" aria-label="Source CT for this plane. Click to read native HU."></canvas><p id="huRead" aria-live="polite">Point at the section to read HU</p>
