@@ -8,6 +8,10 @@ Nine studies are available in English and Chinese. Pick a study at the top. The 
 
 Drag to rotate and pinch to zoom. Switch between Playback, Slices, Layers and Cut below the model or on its right in landscape. Swipe vertically on the slice image to browse planes. Tap to read HU when CT data are present. Scroll the controls under the slice to connect the 3D cut to the displayed plane. Cutting is off by default.
 
+## Motion playback
+
+Eight cyclic studies offer Original and Smooth motion. Smooth motion uses 120 display steps per illustrated cycle. The intermediate 3D views are estimates from symmetric multiscale registration of adjacent volumes, including the last-to-first pair. The two CT studies use CT and labels, and the six Duke studies use labels alone. CT blending limits the effect of the warp where the two aligned intensities disagree. Source slices, probe HU, LV volume values and exports use original sampled phases. Timing does not indicate a measured heart rate. Boundaries may be blurred or displaced. Switch to Original to inspect sampled phases. Perfusion remains a 26-frame noncyclic sequence.
+
 ## CT samples
 
 | Study | Frames | What is displayed |
