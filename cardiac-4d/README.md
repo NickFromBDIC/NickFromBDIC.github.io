@@ -4,6 +4,22 @@
 
 Six phase-resolved heart examples from the Duke PROMISE cohort. Each has 10 ECG-gated CT label maps at 10% intervals of the R–R cycle. The viewer uses WebGL 2. Rotation, zoom, phase stepping, clipping, tissue appearance and segmentation colors are available in English and Chinese.
 
+## VR and desktop simulation
+
+Choose **Enter VR** in a WebXR headset browser on HTTPS. Aim at the controls and use the trigger or pinch gesture to select. Rotate and Move work by dragging the heart. Hold it with both hands and spread them to zoom. Recenter restores the workspace in front of the viewer. The left panel controls the animation, tools, cases and layers. The right panel displays the linked native section and optional local CT.
+
+Choose **VR simulator** without a headset. It uses Meta's [IWER](vendor/IWER-LICENSE.txt) 2.9.2 with a simulated Quest 3. The emulator loads only when requested. Use Stereo for a side-by-side view.
+
+| Input | Action |
+|---|---|
+| Left drag, wheel, right drag | Use tool, zoom, look around |
+| W A S D, Q E, R | Move, change height, recenter |
+| 1 or 2, F | Select a hand, hold or release it for bimanual interaction |
+| Space, left or right arrow | Play or pause, step through sampled phases |
+| Ctrl+Z, Esc | Undo, return to the workstation |
+
+The scalpel pauses playback for a reversible cut preview. Drag across the visible surface to remove a narrow volume. Cut width is adjustable. The preview remains in fixed model coordinates during playback and does not model tissue mechanics. Changing cases or leaving VR clears cuts. Source slices, measurements, and exported label maps are unaffected. No clinical or surgical validation is implied.
+
 ## Data and credit
 
 Duke-Heart-4DLabelmaps. Dr. W. Paul Segars, Center for Virtual Imaging Trials, Duke University. Licensed under Creative Commons Attribution (CC BY), as specified in the [MONAI Physio data README](https://github.com/Project-MONAI/monai-physio/blob/main/data/Duke-Heart-4DLabelmaps/README.md). [Source archive](https://github.com/Project-MONAI/monai-physio/releases/download/2026.07.1/Duke-Heart-4DLabelmaps.zip).
