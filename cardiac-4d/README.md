@@ -12,6 +12,14 @@ Malin EJ, Ceritoglu C, Abadi E, Ratnanather JT, Samei E, Segars WP. Library of r
 
 Built-in cases pm0008, pm0021, pm0026, pm0004, pm0015 and pm0031 were selected on a common native grid per case and stacked after nearest-neighbor resampling to a fixed isotropic viewing grid. Original-grid volumes were computed before resampling. Tissue texture is simulated, and the outer shell is estimated. Unlabeled structures remain unavailable. No raw CT intensities, photographs or diagnoses are included. This is a research visualization.
 
+## Source panel
+
+The side panel uses the original unsmoothed Duke label grid at the nearest sampled phase. The files under cases ending in .native.gz contain losslessly encoded rows of the source labels. Each row stores a little-endian uint16 run count followed by that many uint16 entries, each equal to 16 times the starting x coordinate plus the label. Counts and runs are stored in phase, z, y order. Background precedes the first run. The case manifest records native dimensions, spacing and the location of the 3D origin within the native grid.
+
+Choose axial, coronal or sagittal and scroll through the section, or use the slider. Cut 3D here sets the clipping plane at the displayed position. The panel also follows oblique 3D cuts. On a narrow screen it appears below the timeline.
+
+The [Duke release](https://github.com/Project-MONAI/monai-physio/blob/main/data/Duke-Heart-4DLabelmaps/README.md) does not include the original CT intensities. For local HU readout and CT windowing, choose a matching 4D CT in HU in the import dialog as well as the labels. Use identical spatial grids, time order and phase counts from the same subject. Spatial geometry and frame counts are checked. Patient identity and timing must be verified by the user. Image intensities use NIfTI slope and intercept scaling. The overlay can be reduced to zero for a grayscale-only view.
+
 ## Local import and export
 
 Import a de-identified 4D NIfTI-1 segmentation (.nii or .nii.gz) with an axis-aligned affine in mm, 2–30 equally spaced phases and at most 384 MiB uncompressed. The import dialog offers a sample file. Processing runs in a browser worker. Local files are kept in memory for the current page session. No server-side case storage is used.

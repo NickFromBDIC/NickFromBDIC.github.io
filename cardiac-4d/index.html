@@ -58,6 +58,40 @@ aside{background:#182635;border-left:1px solid var(--line);padding:clamp(16px,2.
 @media(max-width:640px){header{display:grid;height:auto;grid-template-columns:1fr auto auto;gap:9px;padding:9px 14px}.casebar{grid-row:2;grid-column:1/-1;padding:0;border:0;display:grid;grid-template-columns:1fr auto}#cases{width:100%;max-width:none;font-size:13px}header .spacer{display:none}header button{padding-inline:6px}#about{padding-inline:3px}.brand{white-space:nowrap}#workspace{grid-template-rows:clamp(285px,47dvh,500px) auto}#layers{grid-template-columns:1fr 1fr}#anatomy .layer{gap:3px}.layer button{padding:2px}#anatomy .layer:nth-child(9){grid-column:1/-1}}
 @media(max-width:460px){#layers{grid-template-columns:1fr}#anatomy .layer{font-size:14px}#anatomy .layer label{gap:10px}#anatomy .layer button{padding:5px 9px}#modeHint{margin-top:6px}.brand svg{width:23px}h1{font-size:17px}}
 @media(max-width:355px){.brand svg{display:none}header{gap:4px}}
+
+#workspace{grid-template-columns:minmax(0,1fr) clamp(268px,23.7vw,396px)}
+#stage{grid-row:1;grid-column:1}
+#cine{grid-column:1/-1}
+#sourcePane{display:flex;flex-direction:column;min-width:0;padding:clamp(14px,2.4vh,26px) clamp(13px,1.25vw,23px) 14px;background:#132130;border-left:1px solid var(--line);font-size:13px;gap:10px}
+#sourcePane[inert]{opacity:.46}
+#sourcePane h2{font-size:16px}
+#sourceTime{font-size:12px;color:var(--mint);white-space:nowrap}
+#views{display:grid;grid-template-columns:1fr 1.2fr 1.2fr;gap:4px}
+#views button{font-size:13px;padding:5px 0}
+#views [aria-pressed=true]{background:#2c4a54;color:#98f3e0;border-color:#4b8c8e}
+#sliceBox{position:relative;align-self:center;width:min(100%,38vh);line-height:0;border-radius:5px;overflow:hidden;background:#000}
+#slice{width:100%;aspect-ratio:1;cursor:crosshair;touch-action:pan-y}
+#slice:focus-visible{outline-offset:-3px}
+#probeDot{position:absolute;width:13px;height:13px;transform:translate(-50%,-50%);border:1.5px solid white;box-shadow:0 0 0 1px #142332;border-radius:50%;pointer-events:none}
+#sliceRow{gap:7px;color:#c6d6e2}
+#sliceRow input,#ctControls input{min-width:0;flex:1;width:30px;margin:0}
+#sliceCount{min-width:56px;text-align:right}
+#probe{min-height:20px;color:#a8e5dd}
+#sourceGrid,#sourceNote{color:var(--light);font-size:12px;line-height:1.48}
+#sourceGrid{margin-top:2px}
+#sourceNote{margin-top:-4px}
+#matchSlice{font-size:13px;color:var(--mint);padding:6px}
+#ctControls{display:grid;gap:9px}
+#ctControls select{font-size:13px;padding:4px}
+#ctControls output{min-width:35px;text-align:right}
+#pickCT{display:grid;gap:6px;margin-top:11px}
+#ctFile{width:100%;font-size:13px}
+#pickCT+.hint{margin-top:6px;font-size:12px}
+#ctFile::file-selector-button{padding:5px 9px;margin-right:10px;border:0;border-radius:4px;cursor:pointer}
+@media(min-width:801px) and (max-width:1160px){#workspace{grid-template-columns:minmax(0,1fr) 245px}#sourcePane{padding-inline:12px;gap:9px}.tip{display:none}#sourcePane h2{font-size:15px}#views button{font-size:12px}#sourceGrid{font-size:11px}.topline,.bottomline{left:12px;right:12px}#stage .topline{font-size:12px}#reset{padding-inline:3px}}
+@media(min-width:801px) and (max-height:800px){#sourcePane{gap:7px;padding-top:13px}#sliceBox{width:min(100%,35vh)}#sourceGrid,#sourceNote{font-size:11px}}
+@media(max-width:800px){#workspace{grid-template-columns:minmax(0,1fr);grid-template-rows:clamp(300px,48dvh,540px) auto auto}#sourcePane{grid-row:3;grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:0;border-block:1px solid var(--line);padding:16px;align-items:center;column-gap:20px}#sliceBox{grid-column:1;grid-row:1/9;width:100%}#sourcePane>*:not(#sliceBox){grid-column:2}#cine{grid-row:2}#sourceGrid,#sourceNote{margin:0}}
+@media(max-width:570px){#sourcePane{display:flex;gap:9px;align-items:stretch;padding:16px 20px}#sliceBox{width:min(100%,325px)}#sliceRow input{width:50%}#workspace{grid-template-rows:clamp(268px,43dvh,450px) auto auto}}
 </style>
 </head>
 <body>
@@ -78,6 +112,19 @@ aside{background:#182635;border-left:1px solid var(--line);padding:clamp(16px,2.
    <button id="retry" data-t="retry" hidden>Retry</button>
    <div class="bottomline"><span id="ruler">30 mm</span><span class="tip" data-t="tip">Drag to rotate · Scroll to zoom</span><span class="zoom"><button id="minus" aria-label="Zoom out">−</button><output id="zoom">100%</output><button id="plus" aria-label="Zoom in">+</button></span></div>
   </div>
+  <section id="sourcePane" aria-label="Source sections">
+   <div class="row"><h2 id="sourceTitle">Source labels</h2><output id="sourceTime"></output></div>
+   <div id="views"><button data-view="2" data-t="axial">Axial</button><button data-view="1" data-t="coronal">Coronal</button><button data-view="0" data-t="sagittal">Sagittal</button></div>
+   <div id="sliceBox"><canvas id="slice" width="416" height="416" tabindex="0"></canvas><div id="probeDot" hidden></div></div>
+   <div class="row" id="sliceRow"><label id="sliceName" for="slicePosition"></label><input type="range" min="1" max="64" id="slicePosition" step="1"><output id="sliceCount"></output></div>
+   <div id="probe"></div>
+   <div id="ctControls" hidden>
+    <label class="row"><span data-t="ctWindow">CT window</span><select id="ctWindow"><option value="soft" data-t="soft">Soft tissue</option><option value="vessel" data-t="vessel">Vascular</option><option value="lung" data-t="lung">Lung</option></select></label>
+    <label class="row"><span data-t="overlay">Label overlay</span><input type="range" id="overlay" value="36" min="0" max="100"><output id="overlayValue">36%</output></label>
+   </div>
+   <button id="matchSlice" data-t="cutHere">Cut 3D here</button>
+   <div id="sourceGrid"></div><p id="sourceNote"></p>
+  </section>
   <section id="cine">
    <div class="readouts"><h2 data-t="lv">Left ventricular volume</h2><span class="ml"><output id="ml">—</output> mL</span><span class="spacer"></span><span data-t="cycle">Cardiac cycle</span><output id="pct"></output></div>
    <div id="trace"><svg viewBox="0 0 1000 65" preserveAspectRatio="none" aria-hidden="true" id="curve"></svg>
@@ -131,6 +178,8 @@ aside{background:#182635;border-left:1px solid var(--line);padding:clamp(16px,2.
  <button id="example" data-t="example">Download example</button>
  <details><summary data-t="format"></summary><p id="mapping"></p><p data-t="limits"></p></details>
  <label id="pick"><span data-t="choose">Choose a label map</span><input id="file" type="file" accept=".nii,.nii.gz,.gz"></label>
+ <label id="pickCT"><span data-t="chooseCT">Matching 4D CT in HU (optional)</span><input id="ctFile" type="file" accept=".nii,.nii.gz,.gz"></label>
+ <p class="hint" data-t="ctRule"></p>
  <div id="importStatus" role="status"></div>
  <button id="open" data-t="open" disabled>Build model</button>
 </dialog>
@@ -298,6 +347,63 @@ void main(){
 }
 </script>
 <script id="worker" type="text/plain">'use strict';
+// View coordinates are millimeters from the same fixed LAS origin as the 3D model.
+function attachNative(model,item,raw){
+ const packed=new Uint16Array(raw),[w,h,d]=item.sourceShape;
+ const offsets=new Uint32Array(h*d*model.nt);
+ let p=0;
+ for(let r=0;r<offsets.length;r++){
+  offsets[r]=p;
+  const n=packed[p++];check(n<=w&&p+n<=packed.length,'native');
+  p+=n;
+ }
+ check(p===packed.length,'native');
+ model.packed=packed;model.offsets=offsets;
+ model.meta.source={size:[w,h,d],spacing:item.native.spacing,center:item.native.center,ct:false};
+}
+function pairCT(model,raw){
+ let img;
+ try{img=parse(raw,null,true)}catch(e){throw Error('pair')}
+ const ref=model.geometry;
+ check(ref.length===img.geometry.length&&ref.every((v,i)=>Number.isFinite(v)&&Math.abs(v-img.geometry[i])<.0001),'pair');
+ const {h,get,off,bytes,le}=img;
+ const slope=h.getFloat32(112,le),scale=slope||1,bias=slope?h.getFloat32(116,le):0;
+ check(Number.isFinite(scale)&&Number.isFinite(bias),'pair');
+ model.hu=k=>h[get](off+k*bytes,le)*scale+bias;
+ model.meta.source.ct=true;
+}
+function reslice(model,req){
+ const {size:[w,h,d],spacing,center}=model.meta.source;
+ const {side,origin,du,dv,phase,seq}=req;
+ const ids=new Uint8Array(side*side),hu=model.hu?new Float32Array(side*side):null;
+ if(hu)hu.fill(NaN);
+ const [ox,oy,oz]=origin.map((v,i)=>center[i]+v/spacing[i]);
+ const [ax,ay,az]=du.map((v,i)=>v/spacing[i]);
+ const [bx,by,bz]=dv.map((v,i)=>v/spacing[i]);
+ const {packed,offsets,vox,base,strides}=model;
+ const frameOffset=phase*w*h*d;
+ for(let row=0,k=0;row<side;row++){
+  const x0=ox+row*bx,y0=oy+row*by,z0=oz+row*bz;
+  for(let col=0;col<side;col++,k++){
+   const x=Math.round(x0+ax*col),y=Math.round(y0+ay*col),z=Math.round(z0+az*col);
+   if(x<0||x>=w||y<0||y>=h||z<0||z>=d){ids[k]=255;continue}
+   if(packed){
+    const at=offsets[(phase*d+z)*h+y],end=at+1+packed[at];
+    let tag=0;
+    for(let j=at+1;j<end;j++){
+     const code=packed[j];if((code>>4)>x)break;tag=code&15;
+    }
+    ids[k]=tag;
+   }else{
+    const idx=frameOffset+base+x*strides[0]+y*strides[1]+z*strides[2];
+    ids[k]=vox[idx];if(hu)hu[k]=model.hu(idx);
+   }
+  }
+ }
+ postMessage({slice:{seq,phase,ids,hu}},hu?[ids.buffer,hu.buffer]:[ids.buffer]);
+}
+
+'use strict';
 // A case stays in this worker. Only the compact viewing grid is sent to WebGL.
 let series;
 const limit=384*1024*1024;
@@ -315,7 +421,7 @@ async function readFile(blob){
  }
  return new Blob(chunks).arrayBuffer();
 }
-function parse(raw,builtin){
+function parse(raw,builtin,asCT=false){
  check(raw.byteLength>=352);
  const h=new DataView(raw),le=h.getInt32(0,true)===348;
  const i=p=>h.getInt16(p,le),f=p=>h.getFloat32(p,le);
@@ -325,7 +431,7 @@ function parse(raw,builtin){
  check(sizes.every(v=>v>0&&v<=2048)&&n*nt<=limit,'size');
  const code=i(70),bytes=({2:1,4:2,512:2,16:4,8:4})[code],off=f(108);
  check(bytes&&i(72)===8*bytes&&Number.isInteger(off)&&off>=352&&off+n*nt*bytes<=raw.byteLength);
- check(!f(112)||(f(112)===1&&f(116)===0),'labels');
+ if(!asCT)check(!f(112)||(f(112)===1&&f(116)===0),'labels');
  const space=[f(80),f(84),f(88)];
  check(space.every(x=>Number.isFinite(x)&&x>=.05&&x<=15)&&[0,2].includes(h.getUint8(123)&7),'grid');
  const sform=i(254)>0,qform=i(252)>0;
@@ -339,8 +445,10 @@ function parse(raw,builtin){
  const axes=mat.map(row=>row.findIndex(v=>Math.abs(v)>.0001));
  check(new Set(axes).size===3&&axes.every(k=>k>=0)&&mat.every((row,r)=>row.every((v,k)=>k===axes[r]?Math.abs(Math.abs(v)-space[k])<.001:Math.abs(v)<.0001)),'grid');
  const step=[1,sizes[0],sizes[0]*sizes[1]],signs=axes.map((k,j)=>Math.sign(mat[j][k])*(j===0?-1:1));
- const vox=new Uint8Array(n*nt), ml=[], low=sizes.slice(),high=[-1,-1,-1];
  const get=({2:'getUint8',4:'getInt16',512:'getUint16',16:'getFloat32',8:'getInt32'})[code];
+ const geometry=[...sizes,nt,...mat.flat(),...(sform?[f(292),f(308),f(324)]:[f(268),f(272),f(276)])];
+ if(asCT)return {geometry,h,get,off,bytes,le};
+ const vox=new Uint8Array(n*nt), ml=[], low=sizes.slice(),high=[-1,-1,-1];
  const scale=space[0]*space[1]*space[2]/1000;
  for(let t=0;t<nt;t++){
   const count=Array(10).fill(0);
@@ -375,7 +483,11 @@ function parse(raw,builtin){
  const v=new DataView(header.buffer);v.setInt32(0,348,le);v.setInt16(68,1002,le);
  v.setInt16(70,2,le);v.setInt16(72,8,le);v.setFloat32(108,352,le);v.setFloat32(112,1,le);
  if(builtin)new Uint8Array(header.buffer,148,80).set(new TextEncoder().encode('Duke '+builtin.case+' resampled | W. Paul Segars, CVIT, Duke University | CC BY'));
- return {grid,nt,vox,header,meta:{ml:builtin?builtin.ml:ml,dimensions:dims,pitch,truncation:9,phases:ml.map((_,i)=>i*100/nt)}};
+ const strides=axes.map((k,j)=>signs[j]*step[k]);
+ const base=axes.reduce((s,k,j)=>s+(signs[j]<0?(sizes[k]-1)*step[k]:0),0);
+ const source={size:axes.map(k=>sizes[k]),spacing:axes.map(k=>space[k]),ct:false,
+  center:axes.map((k,j)=>signs[j]>0?(low[k]+high[k])*.5:sizes[k]-1-(low[k]+high[k])*.5)};
+ return {grid,nt,vox,header,geometry,strides,base,meta:{source,ml:builtin?builtin.ml:ml,dimensions:dims,pitch,truncation:9,phases:ml.map((_,i)=>i*100/nt)}};
 }
 
 // Cropped two-pass 3D chamfer distance, then a separable Gaussian approximation.
@@ -438,6 +550,7 @@ function compute(a,meta){
 }
 self.onmessage=async({data})=>{
  try{
+  if(data.slice){reslice(series,data.slice);return}
   if(data.export){
    const out=new Uint8Array(series.vox.length),keep=[0,...data.export,data.export[8]];
    for(let i=0;i<out.length;i++){const v=series.vox[i];out[i]=keep[v]?v:0}
@@ -445,6 +558,8 @@ self.onmessage=async({data})=>{
    postMessage({download:await new Response(stream).blob()});return;
   }
   series=parse(await readFile(data.file),data.builtin);
+  if(data.native)attachNative(series,data.builtin,await readFile(data.native));
+  if(data.ct)pairCT(series,await readFile(data.ct));
   postMessage({meta:series.meta});
   for(let i=0;i<series.nt;i++){
    const blocks=compute(series.grid(i),series.meta);
@@ -454,7 +569,7 @@ self.onmessage=async({data})=>{
  }catch(e){postMessage({error:e.message})}
 };
 </script>
-<script>const LIBRARY=[{"case":"pm0008","file":"pm0008.nii.gz","phases":[0,10,20,30,40,50,60,70,80,90],"ml":[[122.596,127.793,92.307,61.384,95.639,135.275,55.864,44.648,1.607,1.338],[109.636,91.286,91.547,77.234,94.573,135.184,58.91,54.811,0.897,1.057],[63.893,72.883,105.874,97.569,98.146,137.184,62.779,61.621,1.889,1.109],[41.057,56.795,123.845,111.239,97.831,139.244,65.072,63.488,2.465,2.632],[35.697,58.771,132.343,117.032,92.772,141.478,65.848,59.438,1.641,1.212],[62.816,80.37,124.364,94.491,92.196,140.891,64.364,56.151,1.54,1.025],[88.327,100.967,114.299,89.53,96.477,140.087,61.304,50.167,3.054,1.38],[94.881,103.429,114.87,98.539,96.682,141.471,59.499,47.182,3.161,1.424],[99.933,102.755,115.867,99.416,97.234,142.213,58.391,44.639,2.919,1.496],[107.305,102.378,112.687,92.091,95.761,141.899,57.823,44.358,1.491,1.229]],"spacing":[0.378,0.378,2.0],"sourceShape":[512,512,64],"dimensions":[148,112,116],"pitch":1.1381947354391233,"sha256":"be32d85072897a91d9d3b108f65ca930ea63d86a554007fdb2c4dc11656d7948"},{"case":"pm0021","file":"pm0021.nii.gz","phases":[0,10,20,30,40,50,60,70,80,90],"ml":[[165.544,193.659,85.79,81.838,161.79,153.116,110.849,46.258,0.875,2.395],[148.507,169.768,93.481,100.809,148.889,162.069,112.859,52.186,0.973,2.614],[94.934,135.933,118.112,123.155,155.898,164.403,119.065,59.204,0.702,1.314],[71.411,114.187,139.205,141.282,155.331,161.748,121.285,59.753,0.972,1.258],[69.373,126.03,146.054,139.549,150.684,165.819,121.189,56.934,1.046,1.139],[106.21,148.589,128.008,134.769,145.258,168.069,120.002,49.907,0.87,1.018],[124.655,182.377,119.94,112.008,154.572,164.339,117.235,46.352,0.986,1.016],[132.213,181.36,119.744,116.742,154.323,162.555,115.096,44.366,1.02,1.25],[135.543,179.169,119.692,116.123,154.658,162.751,113.75,43.544,0.986,2.682],[143.891,194.572,112.058,84.203,157.896,159.804,110.457,45.447,0.786,1.754]],"spacing":[0.468,0.468,2.0],"sourceShape":[512,512,65],"dimensions":[136,136,112],"pitch":1.3239810137371586,"sha256":"e28fce0768607ff0158301a58929d5922250b545a0b475372ce987dc5fa12bfc"},{"case":"pm0026","file":"pm0026.nii.gz","phases":[0,10,20,30,40,50,60,70,80,90],"ml":[[155.754,222.983,94.434,134.071,155.045,166.835,51.974,48.097,0.716,1.013],[141.93,197.674,99.007,146.65,153.286,171.776,53.195,53.25,0.49,0.7],[94.136,156.977,117.446,181.613,157.674,177.453,58.131,61.939,0.422,1.021],[61.153,121.937,140.917,213.188,161.818,171.635,111.636,64.391,0.429,1.175],[52.172,116.554,149.101,218.85,157.171,173.667,112.603,63.265,0.593,0.981],[76.123,148.835,135.264,187.834,153.928,184.951,57.859,52.804,0.083,0.661],[121.296,198.041,117.173,181.491,156.502,177.179,56.362,48.319,0.59,1.098],[128.957,195.025,121.287,183.325,157.11,176.439,55.065,45.65,0.776,1.196],[132.979,191.437,123.45,181.083,156.315,175.781,53.863,44.824,0.674,1.217],[140.165,206.909,111.75,150.435,152.254,173.413,52.917,43.033,0.455,0.999]],"spacing":[0.429,0.429,0.301025],"sourceShape":[512,512,453],"dimensions":[128,132,120],"pitch":1.2938087633363107,"sha256":"dc4cb7acf121ceefd2062e8e8db632488f9aa98fb04f541416497c588857b6db"},{"case":"pm0004","file":"pm0004.nii.gz","phases":[0,10,20,30,40,50,60,70,80,90],"ml":[[99.553,129.73,50.903,57.979,85.364,121.867,0.0,39.733,0.287,0.682],[88.276,110.583,56.845,66.757,81.031,122.236,0.0,47.142,0.332,0.306],[57.786,87.217,68.477,74.916,86.069,118.107,0.0,53.642,0.226,0.619],[41.281,67.177,82.657,94.276,80.099,118.04,0.0,55.122,0.258,0.719],[33.214,60.564,90.302,99.693,82.068,119.092,0.0,50.836,0.146,0.721],[36.521,68.913,89.893,96.831,69.223,126.823,0.0,47.043,0.332,0.493],[66.464,94.766,76.007,82.313,82.162,119.692,0.0,44.005,0.395,0.697],[75.336,102.949,74.717,83.248,85.58,120.583,0.0,41.986,0.429,0.689],[77.309,105.007,75.011,86.064,86.252,121.524,0.0,40.004,0.424,0.687],[87.708,103.892,71.414,76.557,84.411,124.256,0.0,40.98,0.372,0.595]],"spacing":[0.332,0.332,2.0],"sourceShape":[512,512,62],"dimensions":[144,112,120],"pitch":1.1,"sha256":"e822599abcf5bfbd03d36ae2e9783095db1a1037fd61000e1cd385558c18b2e9"},{"case":"pm0015","file":"pm0015.nii.gz","phases":[0,10,20,30,40,50,60,70,80,90],"ml":[[107.027,110.528,44.058,51.662,90.499,114.369,0.0,34.292,0.585,0.618],[95.891,93.253,49.783,63.03,86.897,119.0,0.0,36.973,0.407,0.494],[62.261,68.756,62.438,80.164,94.558,114.922,0.0,40.132,1.089,0.582],[41.049,51.409,77.951,96.943,96.091,115.473,0.0,41.363,1.371,1.429],[33.29,48.802,84.189,101.112,91.486,115.422,0.0,39.824,1.413,0.692],[34.589,61.985,82.231,89.11,92.213,118.892,0.0,37.269,1.426,1.368],[68.857,75.58,69.876,80.039,95.736,118.578,0.0,36.504,0.89,0.617],[81.786,86.245,67.411,79.015,97.846,120.408,0.0,33.097,1.278,0.728],[84.481,89.046,68.757,79.231,95.683,120.975,0.0,32.009,1.243,0.704],[94.095,98.755,59.027,62.516,94.531,120.196,0.0,30.866,0.394,0.645]],"spacing":[0.346,0.346,1.0],"sourceShape":[512,512,129],"dimensions":[140,104,120],"pitch":1.1,"sha256":"44a35d7c1546ef028e43359e8310cd954589666566abb953835993d40df463cf"},{"case":"pm0031","file":"pm0031.nii.gz","phases":[0,10,20,30,40,50,60,70,80,90],"ml":[[84.059,120.497,54.487,76.132,92.953,138.987,0.0,59.324,0.581,0.537],[53.08,92.951,63.491,85.97,97.856,132.309,0.0,67.595,0.524,0.813],[36.873,74.168,71.461,97.114,95.204,132.059,0.0,69.522,0.6,0.906],[31.926,72.68,79.532,105.145,95.825,133.725,0.0,64.962,0.441,0.822],[44.259,91.269,72.99,95.647,94.173,136.568,0.0,62.288,0.684,0.543],[68.918,109.062,61.861,81.717,101.305,132.745,0.0,58.43,0.45,0.828],[76.466,117.989,65.119,85.147,98.176,134.99,0.0,56.32,0.52,0.902],[77.316,119.965,68.287,88.462,98.228,136.434,0.0,54.646,0.493,0.899],[81.978,128.508,67.361,80.939,96.626,137.602,0.0,54.352,0.661,0.878],[93.933,139.607,48.693,70.358,97.219,134.861,0.0,55.741,0.589,0.703]],"spacing":[0.402344,0.402344,1.5],"sourceShape":[512,512,91],"dimensions":[140,116,124],"pitch":1.113721301872825,"sha256":"93fe582e5146419bf14e10539ba15ead2defeeae930151b0e241128d67e448cb"}], EMBED=null;
+<script>const LIBRARY=[{"case":"pm0008","file":"pm0008.nii.gz","phases":[0,10,20,30,40,50,60,70,80,90],"ml":[[122.596,127.793,92.307,61.384,95.639,135.275,55.864,44.648,1.607,1.338],[109.636,91.286,91.547,77.234,94.573,135.184,58.91,54.811,0.897,1.057],[63.893,72.883,105.874,97.569,98.146,137.184,62.779,61.621,1.889,1.109],[41.057,56.795,123.845,111.239,97.831,139.244,65.072,63.488,2.465,2.632],[35.697,58.771,132.343,117.032,92.772,141.478,65.848,59.438,1.641,1.212],[62.816,80.37,124.364,94.491,92.196,140.891,64.364,56.151,1.54,1.025],[88.327,100.967,114.299,89.53,96.477,140.087,61.304,50.167,3.054,1.38],[94.881,103.429,114.87,98.539,96.682,141.471,59.499,47.182,3.161,1.424],[99.933,102.755,115.867,99.416,97.234,142.213,58.391,44.639,2.919,1.496],[107.305,102.378,112.687,92.091,95.761,141.899,57.823,44.358,1.491,1.229]],"spacing":[0.378,0.378,2.0],"sourceShape":[512,512,64],"dimensions":[148,112,116],"pitch":1.1381947354391233,"sha256":"be32d85072897a91d9d3b108f65ca930ea63d86a554007fdb2c4dc11656d7948","native":{"file":"pm0008.native.gz","spacing":[0.3779999911785126,0.3779999911785126,2.0],"center":[227.0,251.0,34.0],"sha256":"b646df459621ff5fbe43aaf190004fea694b55b1d0455d481fc02a8531988b7a"}},{"case":"pm0021","file":"pm0021.nii.gz","phases":[0,10,20,30,40,50,60,70,80,90],"ml":[[165.544,193.659,85.79,81.838,161.79,153.116,110.849,46.258,0.875,2.395],[148.507,169.768,93.481,100.809,148.889,162.069,112.859,52.186,0.973,2.614],[94.934,135.933,118.112,123.155,155.898,164.403,119.065,59.204,0.702,1.314],[71.411,114.187,139.205,141.282,155.331,161.748,121.285,59.753,0.972,1.258],[69.373,126.03,146.054,139.549,150.684,165.819,121.189,56.934,1.046,1.139],[106.21,148.589,128.008,134.769,145.258,168.069,120.002,49.907,0.87,1.018],[124.655,182.377,119.94,112.008,154.572,164.339,117.235,46.352,0.986,1.016],[132.213,181.36,119.744,116.742,154.323,162.555,115.096,44.366,1.02,1.25],[135.543,179.169,119.692,116.123,154.658,162.751,113.75,43.544,0.986,2.682],[143.891,194.572,112.058,84.203,157.896,159.804,110.457,45.447,0.786,1.754]],"spacing":[0.468,0.468,2.0],"sourceShape":[512,512,65],"dimensions":[136,136,112],"pitch":1.3239810137371586,"sha256":"e28fce0768607ff0158301a58929d5922250b545a0b475372ce987dc5fa12bfc","native":{"file":"pm0021.native.gz","spacing":[0.46799999475479126,0.46799999475479126,2.0],"center":[243.5,264.5,32.0],"sha256":"3036babc3600f764ae75874b90bc6bbc15010bef83832cdd5e8b88a95f96e2a1"}},{"case":"pm0026","file":"pm0026.nii.gz","phases":[0,10,20,30,40,50,60,70,80,90],"ml":[[155.754,222.983,94.434,134.071,155.045,166.835,51.974,48.097,0.716,1.013],[141.93,197.674,99.007,146.65,153.286,171.776,53.195,53.25,0.49,0.7],[94.136,156.977,117.446,181.613,157.674,177.453,58.131,61.939,0.422,1.021],[61.153,121.937,140.917,213.188,161.818,171.635,111.636,64.391,0.429,1.175],[52.172,116.554,149.101,218.85,157.171,173.667,112.603,63.265,0.593,0.981],[76.123,148.835,135.264,187.834,153.928,184.951,57.859,52.804,0.083,0.661],[121.296,198.041,117.173,181.491,156.502,177.179,56.362,48.319,0.59,1.098],[128.957,195.025,121.287,183.325,157.11,176.439,55.065,45.65,0.776,1.196],[132.979,191.437,123.45,181.083,156.315,175.781,53.863,44.824,0.674,1.217],[140.165,206.909,111.75,150.435,152.254,173.413,52.917,43.033,0.455,0.999]],"spacing":[0.429,0.429,0.301025],"sourceShape":[512,512,453],"dimensions":[128,132,120],"pitch":1.2938087633363107,"sha256":"dc4cb7acf121ceefd2062e8e8db632488f9aa98fb04f541416497c588857b6db","native":{"file":"pm0026.native.gz","spacing":[0.42899999022483826,0.42899999022483826,0.301025390625],"center":[225.0,268.0,226.0002],"sha256":"3f4eb48af14b62209f627d8a47fde8d02c02fec00c03f9d193e7de3c5e964901"}},{"case":"pm0004","file":"pm0004.nii.gz","phases":[0,10,20,30,40,50,60,70,80,90],"ml":[[99.553,129.73,50.903,57.979,85.364,121.867,0.0,39.733,0.287,0.682],[88.276,110.583,56.845,66.757,81.031,122.236,0.0,47.142,0.332,0.306],[57.786,87.217,68.477,74.916,86.069,118.107,0.0,53.642,0.226,0.619],[41.281,67.177,82.657,94.276,80.099,118.04,0.0,55.122,0.258,0.719],[33.214,60.564,90.302,99.693,82.068,119.092,0.0,50.836,0.146,0.721],[36.521,68.913,89.893,96.831,69.223,126.823,0.0,47.043,0.332,0.493],[66.464,94.766,76.007,82.313,82.162,119.692,0.0,44.005,0.395,0.697],[75.336,102.949,74.717,83.248,85.58,120.583,0.0,41.986,0.429,0.689],[77.309,105.007,75.011,86.064,86.252,121.524,0.0,40.004,0.424,0.687],[87.708,103.892,71.414,76.557,84.411,124.256,0.0,40.98,0.372,0.595]],"spacing":[0.332,0.332,2.0],"sourceShape":[512,512,62],"dimensions":[144,112,120],"pitch":1.1,"sha256":"e822599abcf5bfbd03d36ae2e9783095db1a1037fd61000e1cd385558c18b2e9","native":{"file":"pm0004.native.gz","spacing":[0.3319999873638153,0.3319999873638153,2.0],"center":[227.5,245.5,32.5],"sha256":"62087d3e6a79debbd0f40887af594d235b7843de3d0e2a71a5db140f9dbf2cba"}},{"case":"pm0015","file":"pm0015.nii.gz","phases":[0,10,20,30,40,50,60,70,80,90],"ml":[[107.027,110.528,44.058,51.662,90.499,114.369,0.0,34.292,0.585,0.618],[95.891,93.253,49.783,63.03,86.897,119.0,0.0,36.973,0.407,0.494],[62.261,68.756,62.438,80.164,94.558,114.922,0.0,40.132,1.089,0.582],[41.049,51.409,77.951,96.943,96.091,115.473,0.0,41.363,1.371,1.429],[33.29,48.802,84.189,101.112,91.486,115.422,0.0,39.824,1.413,0.692],[34.589,61.985,82.231,89.11,92.213,118.892,0.0,37.269,1.426,1.368],[68.857,75.58,69.876,80.039,95.736,118.578,0.0,36.504,0.89,0.617],[81.786,86.245,67.411,79.015,97.846,120.408,0.0,33.097,1.278,0.728],[84.481,89.046,68.757,79.231,95.683,120.975,0.0,32.009,1.243,0.704],[94.095,98.755,59.027,62.516,94.531,120.196,0.0,30.866,0.394,0.645]],"spacing":[0.346,0.346,1.0],"sourceShape":[512,512,129],"dimensions":[140,104,120],"pitch":1.1,"sha256":"44a35d7c1546ef028e43359e8310cd954589666566abb953835993d40df463cf","native":{"file":"pm0015.native.gz","spacing":[0.34599998593330383,0.34599998593330383,1.0],"center":[220.5,227.0,70.0001],"sha256":"4b598cc3a6c24e31a9e9de3206640e2796ce483726ae68661449ea9d37faa19e"}},{"case":"pm0031","file":"pm0031.nii.gz","phases":[0,10,20,30,40,50,60,70,80,90],"ml":[[84.059,120.497,54.487,76.132,92.953,138.987,0.0,59.324,0.581,0.537],[53.08,92.951,63.491,85.97,97.856,132.309,0.0,67.595,0.524,0.813],[36.873,74.168,71.461,97.114,95.204,132.059,0.0,69.522,0.6,0.906],[31.926,72.68,79.532,105.145,95.825,133.725,0.0,64.962,0.441,0.822],[44.259,91.269,72.99,95.647,94.173,136.568,0.0,62.288,0.684,0.543],[68.918,109.062,61.861,81.717,101.305,132.745,0.0,58.43,0.45,0.828],[76.466,117.989,65.119,85.147,98.176,134.99,0.0,56.32,0.52,0.902],[77.316,119.965,68.287,88.462,98.228,136.434,0.0,54.646,0.493,0.899],[81.978,128.508,67.361,80.939,96.626,137.602,0.0,54.352,0.661,0.878],[93.933,139.607,48.693,70.358,97.219,134.861,0.0,55.741,0.589,0.703]],"spacing":[0.402344,0.402344,1.5],"sourceShape":[512,512,91],"dimensions":[140,116,124],"pitch":1.113721301872825,"sha256":"93fe582e5146419bf14e10539ba15ead2defeeae930151b0e241128d67e448cb","native":{"file":"pm0031.native.gz","spacing":[0.40234375,0.40234375,1.5],"center":[243.5,303.5,49.5],"sha256":"3960eb3d3771ded6feb6e1a9119277a0e4f05e1440fe0c298b4a8184ed996aea"}}], EMBED=null;
  'use strict';
 const $=id=>document.getElementById(id);
 const canvas=$('heart');
@@ -473,7 +588,7 @@ const info=[
  ['Each Duke PROMISE example contains ten gated CT segmentations at 10% intervals. Tissue color and texture are simulated. The underlying data contain no color photographs. Missing vessel labels stay absent.','每个 Duke PROMISE 内置病例有 10 组门控 CT 分割，间隔为心动周期的 10%。源数据不含彩色照片，组织颜色和纹理均为模拟。未标注的血管不会补画。'],
  ['Smoothing and interpolation are for viewing. Playback blends adjacent phases and loops back to the first. At 1× each loop lasts one second. The original heart rate and clinical status are unknown.','平滑与插值仅用于显示。相邻时相之间插值，末帧衔接首帧。1× 表示每秒播放一轮，不代表受试者的实测心率。未判定健康状况。'],
  ['Curve dots show left ventricular cavity volume counted on the original label grid. Values between dots are linear estimates. Use the arrow keys to visit measured phases, Space to play or pause, and double-click to reset the view.','曲线圆点为原始分割网格中计算的左心室腔容积，点间读数为线性估算。方向键逐帧查看，空格播放或暂停，双击重置视角。'],
- ['The outer wall is an estimated shell supplied by the segmentation pipeline. Coronary segments are incomplete and may vary between phases. Image boundaries truncate vessels. The model contains no raw CT intensities, flow measurements or diagnostic interpretation.','外壁由源分割流程估算。冠脉仅有部分分支，各时相可能不连续，血管也受扫描边界截断。本模型不包含原始 CT 灰度、血流测量或诊断结论。']
+ ['The source panel samples the original label grid at the nearest recorded phase. Only paired local CT files provide HU. The built-in cases have no source CT intensities. Outer walls are estimated and coronary branches are incomplete.','侧窗按最近的采样时相显示原始分割网格。内置数据不含 CT 灰度，仅配对导入本地 CT 后提供 HU。外壁为估算结果，冠脉分支不完整。']
 ];
 const layers=[
  ['Left ventricle','左心室','#e6576b'],['Right ventricle','右心室','#538ccd'],
@@ -541,7 +656,7 @@ $('largest').onclick=()=>go(lv.indexOf(max)/N);$('smallest').onclick=()=>go(lv.i
 $('cut').onchange=()=>{$('planes').disabled=!$('cut').checked;if($('cut').checked)align();dirty=true};
 $('axis').onchange=align;$('flip').onclick=()=>{clip=clip.map(x=>-x);$('depth').value=-Number($('depth').value);$('depth').oninput()};
 $('align').onclick=()=>{$('axis').value='view';align()};
-$('depth').oninput=()=>{$('offset').textContent=$('depth').value+' mm';dirty=true};
+$('depth').oninput=()=>{$('offset').textContent=+Number($('depth').value).toFixed(2)+' mm';dirty=true};
 $('reset').onclick=canvas.ondblclick=reset;
 $('plus').onclick=()=>resizeZoom(1.15);$('minus').onclick=()=>resizeZoom(1/1.15);
 canvas.onwheel=e=>{e.preventDefault();resizeZoom(Math.exp(-e.deltaY*.0012))};
@@ -605,6 +720,7 @@ function updateLibrary(){
 }
 function libraryLabels(){
  updateLibrary();
+ sectionLabels();
  $('guide').replaceChildren(...guide.map(g=>{const li=document.createElement('li');li.textContent=g[lang];return li}));
  $('mapping').textContent=['0 '+(lang?'背景':'Background'),...layers.slice(0,8).map((v,i)=>(i+1)+' '+v[lang]),lang?'9 右冠状动脉':'9 Right coronary artery',lang?'10 左冠状动脉':'10 Left coronary artery'].join(' · ');
  $('anatomy').hidden=natural;$('whole').hidden=!natural;
@@ -662,13 +778,18 @@ $('export').onclick=()=>{
  activeWorker.postMessage({export:visible.slice()});
 };
 async function source(item,signal){
- if(EMBED)return new Blob([Uint8Array.from(atob(EMBED[item.case]),c=>c.charCodeAt(0))]);
+ if(EMBED){
+  const str=atob(EMBED[item.file]),bytes=new Uint8Array(str.length);
+  for(let i=0;i<str.length;i++)bytes[i]=str.charCodeAt(i);
+  return new Blob([bytes]);
+ }
  const r=await fetch('cases/'+item.file,{signal});
  if(!r.ok)throw Error('fetchError');
  return r.blob();
 }
 function release(list){for(const group of list)for(const tex of group)gl.deleteTexture(tex)}
 function unlock(){
+ $('sourcePane').inert=false;$('ctFile').disabled=false;
  $('anatomy').inert=$('whole').inert=$('slicing').inert=$('cine').inert=false;
  $('segment').disabled=$('tissue').disabled=$('import').disabled=false;$('open').disabled=!$('file').files.length;
 }
@@ -682,19 +803,20 @@ function reportError(job,key){
  if(job!==pending)return;
  const importing=job.newFile;abortPending();
   if(importing){
-  $('importStatus').textContent=t(['size','labels','frames','grid','empty'].includes(key)?key:'invalid');
+  $('importStatus').textContent=t(['size','labels','frames','grid','empty','pair'].includes(key)?key:'invalid');
    $('file').disabled=false;localIndex=Math.max(0,localIndex-1);
  }else{
   $('wait').textContent=t('fetchError');$('wait').hidden=false;$('retry').hidden=false;
   $('retry').onclick=()=>chooseCase(job.id);
  }
 }
-async function chooseCase(id,file){
+async function chooseCase(id,file,ct){
  abortPending();
  const built=LIBRARY.find(b=>b.case===id);
- if(file)localFiles.set(id,file);
+ if(file)localFiles.set(id,{file,ct});
  const job={id,newFile:!!file,controller:new AbortController(),textures:[],worker:new Worker(workerURL)};
  pending=job;ready=false;document.body.dataset.ready='false';$('retry').hidden=true;
+ $('sourcePane').inert=true;$('ctFile').disabled=true;
  $('wait').hidden=false;$('wait').textContent=t('wait')+' '+optionText(id);
  $('anatomy').inert=$('whole').inert=$('slicing').inert=$('cine').inert=true;
  $('tissue').disabled=$('segment').disabled=$('import').disabled=$('open').disabled=true;
@@ -702,6 +824,7 @@ async function chooseCase(id,file){
  job.worker.onerror=()=>reportError(job,'invalid');
  job.worker.onmessage=e=>{
   const m=e.data;
+  if(m.slice){if(job.worker===activeWorker)receiveSlice(m.slice);return}
   if(job.worker===activeWorker&&(m.download||m.error)){
    exporting=false;$('export').disabled=!visible.some(Boolean);
    $('status').textContent=t(m.download?'done':'exportError');
@@ -728,26 +851,194 @@ async function chooseCase(id,file){
   $('depth').min=-extent;$('depth').max=extent;
   $('axis').value='view';$('cut').checked=false;$('planes').disabled=true;
   pending=null;ready=true;dirty=true;last=0;slow=0;rendererScale=1;
-  $('wait').hidden=true;unlock();reset();align();makeCurve();switchMode(natural);
+  $('wait').hidden=true;unlock();reset();align();makeCurve();resetSection();switchMode(natural);
   if(file){$('file').disabled=false;$('importer').close()}
   document.body.dataset.ready='true';document.body.dataset.case=id;
  };
  try{
-  const input=built?await source(built,job.controller.signal):localFiles.get(id);
-  if(job===pending)job.worker.postMessage({file:input,builtin:built});
+  let input=localFiles.get(id);
+  if(built){
+   const [file,native]=await Promise.all([built,built.native].map(item=>source(item,job.controller.signal)));
+   input={file,native,builtin:built};
+  }
+  if(job===pending)job.worker.postMessage(input);
  }catch(e){reportError(job,'fetchError')}
 }
 $('cases').onchange=()=>chooseCase($('cases').value);
 $('import').onclick=()=>{
- $('file').value='';$('file').disabled=false;$('open').disabled=true;$('importStatus').textContent='';$('importer').showModal();
+ $('file').value='';$('ctFile').value='';$('file').disabled=false;$('open').disabled=true;$('importStatus').textContent='';$('importer').showModal();
 };
 $('importer').onclose=()=>{if(pending?.newFile){abortPending();$('file').disabled=false}};
 $('cancel').onclick=()=>$('importer').close();
 $('file').onchange=()=>{$('open').disabled=!$('file').files.length;$('importStatus').textContent=''};
-$('open').onclick=()=>{if($('file').files.length)chooseCase('local-'+(++localIndex),$('file').files[0])};
+$('open').onclick=()=>{if($('file').files.length)chooseCase('local-'+(++localIndex),$('file').files[0],$('ctFile').files[0])};
 $('example').onclick=async()=>{
  try{save(await source(LIBRARY[0]),'pm0008.nii.gz')}catch(e){$('importStatus').textContent=t('fetchError')}
 };
+
+'use strict';
+Object.assign(copy,{
+ sourceTitle:['Source labels','原始分割'],sourceCT:['Source CT','原始 CT'],cutHere:['Cut 3D here','按此层面剖切 3D'],uncut:['Show whole heart','恢复完整心脏'],
+ sliceIndex:['Slice','层面'],slanted:['Oblique','斜切面'],outside:['Outside volume','超出体积范围'],background:['Background','背景'],
+ ctWindow:['CT window','CT 窗'],overlay:['Label overlay','分割叠加'],soft:['Soft tissue','软组织'],vessel:['Vascular','血管'],lung:['Lung','肺窗'],
+ chooseCT:['Matching 4D CT in HU (optional)','配套四维 CT，单位 HU（可选）'],
+ ctRule:['Use the same patient, phase order, shape and affine as the labels. Each NIfTI can be up to 384 MiB uncompressed.','请使用同一患者、时相顺序、尺寸及空间坐标均匹配的 CT。每个 NIfTI 解压后不超过 384 MiB。'],
+ pair:['The CT and labels must have matching dimensions, frame count, orientation, origin and spacing.','CT 与分割不匹配，请核对尺寸、帧数、方向、原点及体素间距。'],
+ noImage:['Original labels only. The Duke release does not include CT intensities.','原始分割标签。Duke 公开包未提供 CT 灰度影像。'],
+ localLabel:['Original labels. Import matching CT to read HU.','原始分割标签。配对导入 CT 后可读取 HU。'],
+ localImage:['CT and labels from your files. Hover or tap to read HU.','来自本地配对文件，移动指针或点按查看 HU。'],
+ probeHint:['Hover or tap to identify a structure','移动指针或点按查看结构'],sampled:['Nearest sampled phase','最近采样时相'],
+ rightCA:['Right coronary artery','右冠状动脉'],leftCA:['Left coronary artery','左冠状动脉']
+});
+const side=416,section=$('slice'),ctx=section.getContext('2d',{alpha:false}),position=$('slicePosition');
+const dirs=[[1,0,0],[0,1,0],[0,0,1]];
+const colors=[[0,0,0],...layers.map(l=>l[2].slice(1).match(/../g).map(x=>parseInt(x,16)))];colors.push(colors[9]);
+let sectionAxis=2,sectionIndex=0,requestNumber=0,waitingSlice=null,queuedSlice=null,displayed=null,probeXY=null;
+function resetSection(){
+ sectionAxis=2;sectionIndex=Math.round(META.source.center[2]);waitingSlice=queuedSlice=displayed=probeXY=null;
+ ctx.clearRect(0,0,side,side);$('probeDot').hidden=true;$('sourceTime').textContent='';$('probe').textContent=t('probeHint');
+ $('overlay').value=36;$('ctWindow').value='soft';$('overlayValue').textContent='36%';
+}
+function sectionLabels(){
+ const s=META.source,ct=s?.ct;
+ $('sourceTitle').textContent=t(ct?'sourceCT':'sourceTitle');
+ $('sourcePane').setAttribute('aria-label',$('sourceTitle').textContent);
+ $('ctControls').hidden=!ct;
+ $('sourceGrid').textContent=s?s.size.join(' × ')+'   ·   '+s.spacing.map(v=>+v.toFixed(3)).join(' × ')+' mm':'';
+ $('sourceNote').textContent=t(ct?'localImage':activeId.startsWith('local-')?'localLabel':'noImage');
+ setLabel(section,t('probeHint'));setLabel(position,t('sliceIndex'));setLabel($('sourceTime'),t('sampled'));
+ if(ready){dirty=true;if(displayed)paintSection()}
+}
+const linking=()=>$('cut').checked;
+function planeForSlice(){
+ const {center,spacing,size}=META.source;
+ const axis=linking()?'xyz'.indexOf($('axis').value):sectionAxis;
+ let n,r,u,depth;
+ if(axis===-1){
+  n=clip.slice();depth=Number($('depth').value);
+  const q=Math.hypot(n[0],n[1]);
+  r=q<.00001?dirs[0]:[n[1]/q,-n[0]/q,0];
+  u=q<.00001?dirs[1]:[-n[0]*n[2]/q,-n[1]*n[2]/q,q];
+  position.min=$('depth').min;position.max=$('depth').max;position.step=.5;position.value=depth;
+  $('sliceCount').textContent=depth+' mm';
+ }else{
+  n=dirs[axis];r=axis===0?[0,-1,0]:dirs[0];u=axis===2?dirs[1]:dirs[2];
+  depth=linking()?clip[axis]*Number($('depth').value):(sectionIndex-center[axis])*spacing[axis];
+  const slice=Math.round(depth/spacing[axis]+center[axis]);
+  position.min=1;position.max=size[axis];position.step=1;position.value=slice+1;
+  $('sliceCount').textContent=slice<0||slice>=size[axis]?'—':(slice+1)+' / '+size[axis];
+ }
+ $('sliceName').textContent=t(axis===-1?'slanted':'sliceIndex');
+ $('matchSlice').textContent=t(linking()?'uncut':'cutHere');
+ document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.view===axis)));
+ const span=Math.max(...META.dimensions)*META.pitch*1.065,pitch=span/side;
+ const du=r.map(v=>v*pitch),dv=u.map(v=>-v*pitch);
+ const origin=n.map((v,i)=>v*depth-(side-1)*.5*(du[i]+dv[i]));
+ return {axis,side,origin,du,dv,pitch,r,u,depth,phase:Math.round(phase*N)%N};
+}
+function sendSlice(req){
+ waitingSlice=req;req.seq=++requestNumber;activeWorker.postMessage({slice:req});
+}
+function refreshSection(){
+ if(!ready||!META.source)return;
+ const req=planeForSlice();
+ req.key=[activeId,req.phase,req.axis,req.depth,...req.origin,...req.du,...req.dv].join(',');
+ if(displayed&&displayed.look!==sectionLook())paintSection();
+ if(waitingSlice){queuedSlice=waitingSlice.key===req.key?null:req;return}
+ if(displayed?.key!==req.key)sendSlice(req);
+}
+function receiveSlice(result){
+ if(!waitingSlice||result.seq!==waitingSlice.seq)return;
+ displayed=Object.assign(waitingSlice,result);waitingSlice=null;
+ paintSection();
+ if(queuedSlice&&ready){const next=queuedSlice;queuedSlice=null;sendSlice(next)}
+}
+function direction(v){
+ const letters=['RL','PA','IS'];
+ const i=v.map(Math.abs).indexOf(Math.max(...v.map(Math.abs)));
+ return letters[i][+(v[i]>0)];
+}
+function sectionLook(){return [natural,...visible,$('ctWindow').value,$('overlay').value,lang].join(',')}
+function paintSection(){
+ if(!displayed)return;
+ displayed.look=sectionLook();
+ const {ids,hu,phase:sample,pitch,r,u}=displayed;
+ const im=ctx.createImageData(side,side),pixels=im.data;
+ const [low,high]=({soft:[-50,250],vessel:[-100,450],lung:[-1000,400]})[$('ctWindow').value];
+ const alpha=Number($('overlay').value)/100;
+ for(let i=0,k=0;i<ids.length;i++,k+=4){
+  const id=ids[i],valid=id!==255,inside=valid&&id>0,shown=inside&&(natural||visible[Math.min(8,id-1)]);
+  const gray=hu&&valid&&Number.isFinite(hu[i])?Math.max(0,Math.min(255,(hu[i]-low)*255/(high-low))):0;
+  const tint=shown?(hu?alpha:1):0;
+  const rgb=shown?colors[id]:null;
+  pixels[k]=gray*(1-tint)+(rgb?rgb[0]*tint:0);
+  pixels[k+1]=gray*(1-tint)+(rgb?rgb[1]*tint:0);
+  pixels[k+2]=gray*(1-tint)+(rgb?rgb[2]*tint:0);pixels[k+3]=255;
+ }
+ ctx.putImageData(im,0,0);ctx.font='600 16px Segoe UI, sans-serif';ctx.lineWidth=3;ctx.strokeStyle='#091320';ctx.fillStyle='#e8f2fa';ctx.textAlign='center';
+ function mark(label,x,y){ctx.strokeText(label,x,y);ctx.fillText(label,x,y)}
+ mark(direction(u),side/2,20);mark(direction(u.map(x=>-x)),side/2,side-8);
+ mark(direction(r),side-14,side/2);mark(direction(r.map(x=>-x)),14,side/2);
+ ctx.textAlign='left';ctx.font='14px Segoe UI';const mm=Math.max(1,Math.min(20,Math.floor(96*pitch)));
+ mark(mm+' mm',14,side-19);ctx.fillRect(14,side-13,mm/pitch,2);
+ $('sourceTime').textContent=(lang?'采样 ':'Sample ')+Number((sample*100/N).toFixed(1))+'%';
+ section.dataset.phase=sample;section.dataset.case=activeId;
+ readProbe();
+}
+function readProbe(){
+ if(!displayed||!probeXY){$('probe').textContent=t('probeHint');return}
+ const [x,y]=probeXY,k=x+y*side,{ids,hu}=displayed,id=ids[k];
+ const label=id===255?t('outside'):id===0?t('background'):id>8?t(id===9?'rightCA':'leftCA'):layers[id-1][lang];
+ $('probe').textContent=(hu&&Number.isFinite(hu[k])?Math.round(hu[k])+' HU  ·  ':'')+(id>0&&id<11?'#'+id+'  ':'')+label;
+}
+function point(e){
+ const bounds=section.getBoundingClientRect();
+ probeXY=[(e.clientX-bounds.left)/bounds.width,(e.clientY-bounds.top)/bounds.height].map(v=>Math.min(side-1,Math.max(0,Math.floor(v*side))));
+ $('probeDot').hidden=false;$('probeDot').style.left=(probeXY[0]+.5)*100/side+'%';$('probeDot').style.top=(probeXY[1]+.5)*100/side+'%';
+ readProbe();
+}
+section.onpointermove=section.onpointerdown=point;
+section.onpointerleave=e=>{if(e.pointerType==='mouse'){probeXY=null;$('probeDot').hidden=true;readProbe()}};
+function moveCut(depth){
+ const range=$('depth');range.step='any';
+ range.max=Math.max(+range.max,Math.ceil(Math.abs(depth)));range.min=-Number(range.max);
+ range.value=depth;$('offset').textContent=+depth.toFixed(2)+' mm';dirty=true;
+}
+function applyIndex(){
+ const s=META.source;
+ if(linking())moveCut((sectionIndex-s.center[sectionAxis])*s.spacing[sectionAxis]*clip[sectionAxis]);
+ dirty=true;
+}
+document.querySelectorAll('[data-view]').forEach(btn=>btn.onclick=()=>{
+ if(!ready)return;
+ sectionAxis=+btn.dataset.view;sectionIndex=Math.round(META.source.center[sectionAxis]);
+ if(linking()){$('axis').value='xyz'[sectionAxis];align()}
+ applyIndex();
+});
+position.oninput=()=>{
+ if(!ready)return;
+ if(linking()&&$('axis').value==='view'){moveCut(+position.value);return}
+ if(linking())sectionAxis='xyz'.indexOf($('axis').value);
+ sectionIndex=+position.value-1;applyIndex();
+};
+function stepSlice(dir){
+ if(!ready)return;
+ position.value=+position.value+dir*Number(position.step);position.oninput();
+}
+section.onwheel=e=>{e.preventDefault();stepSlice(Math.sign(e.deltaY))};
+section.onkeydown=e=>{if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();stepSlice(e.key==='ArrowDown'?1:-1)}};
+$('matchSlice').onclick=()=>{
+ if(!ready)return;
+ if(linking()){
+  const axis='xyz'.indexOf($('axis').value);
+  if(axis>=0){sectionAxis=axis;sectionIndex=+position.value-1}
+  $('cut').checked=false;$('cut').onchange();
+ }else{
+  $('axis').value='xyz'[sectionAxis];$('cut').checked=true;$('cut').onchange();applyIndex();
+ }
+};
+$('ctWindow').onchange=paintSection;
+$('overlay').oninput=()=>{$('overlayValue').textContent=$('overlay').value+'%';paintSection()};
 
 let gl, program, textures=[], uniform={}, rendererScale=1;
 function shader(type,source){
@@ -803,6 +1094,7 @@ function draw(){
   gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_3D,textures[i%2?b:a][i>>1]);
  }
  if(visible.some(Boolean))gl.drawArrays(gl.TRIANGLES,0,3);
+ refreshSection();
  dirty=false;
 }
 let last=0,slow=0;
