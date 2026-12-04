@@ -1,0 +1,30 @@
+Lung 4D | Data sources and changes | 数据来源和处理说明
+
+The 11 built-in cases use the TCIA 4D-Lung collection.
+Hugo GD et al. (2016). 4D-Lung. The Cancer Imaging Archive.
+https://doi.org/10.7937/K9/TCIA.2016.ELN8YGLE
+CC BY 3.0  https://creativecommons.org/licenses/by/3.0/
+
+Teaching subset, MONAI Physio, TCIA-4DLung
+https://github.com/Project-MONAI/monai-physio/blob/main/data/TCIA-4DLung/README.md
+100, 103, 104, 106, 107, 109, 110, 113, 115, 117 and 118.
+Each series has 10 sampled respiratory phases, g000 through g090.
+Hugo et al. Med Phys. 2017, 44, 762–771.
+Clark et al. J Digit Imaging. 2013, 26, 1045–1057.
+
+The original CT voxel values were repacked without the source headers.
+3D visualization uses a cropped, resampled display grid. Lobe, airway,
+vessel and aorta labels are automatic estimates from TotalSegmentator v1,
+tasks 251 and 258. Registration, temporal interpolation, tissue colors
+and surface smoothing were added for illustration. Estimates do not
+increase scan resolution. No expert tumor masks are supplied here.
+https://github.com/wasserth/TotalSegmentator/tree/v1.5.7
+
+本工作台将原始 CT 的 HU 值无损重打包，移除了源文件头。
+三维显示采用裁剪、重采样后的网格。肺叶、气道、肺内血管和主动脉
+由模型分割，未经医生逐例复核。运动插帧、表面平滑、组织颜色及纹理
+用于演示。当前教学子集无专家肿瘤轮廓。仅供研究，不用于诊断或手术规划。
+
+IWER, Copyright (c) Meta Platforms, Inc. and affiliates. MIT license.
+https://github.com/meta-quest/immersive-web-emulator
+The full MIT license is included with the simulator runtime.

@@ -1,0 +1,23 @@
+name: Package the public 4D-Lung teaching subset
+on:
+  push:
+    branches: [lung-4d-native-v1]
+    paths:
+      - ".github/workflows/lung-native.yml"
+      - "pack_native.py"
+      - "checks.json"
+permissions:
+  contents: write
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install array reader
+        run: python3 -m pip install --quiet numpy
+      - name: Verify source archives and publish native HU assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python3 -u pack_native.py

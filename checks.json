@@ -1,0 +1,662 @@
+{
+ "lung100-00": {
+  "source": "TCIA-4DLung-Part1.zip",
+  "size": 74448896,
+  "sha256": "f617f10b1f2cc63ef5c20a5e6a0a50741e96234e4dabdbdf310f31c9eb80fcb8",
+  "bytes": 30796156
+ },
+ "lung100-01": {
+  "source": "TCIA-4DLung-Part1.zip",
+  "size": 74448896,
+  "sha256": "db02e78360d6c1524b89c1b5cf2e36cc0b3054aead999b6f07451721abdde5b3",
+  "bytes": 30876535
+ },
+ "lung100-02": {
+  "source": "TCIA-4DLung-Part1.zip",
+  "size": 74448896,
+  "sha256": "62bc1c139c4cd8d8481bb18d603b4fe7e06557d9be911ef50e50ac060e20fd31",
+  "bytes": 30634265
+ },
+ "lung100-03": {
+  "source": "TCIA-4DLung-Part1.zip",
+  "size": 74448896,
+  "sha256": "c48f3c87cbda70abcbe2cf98cbc0f69e6c319b5e3961a11060c7e0dcf7adbc57",
+  "bytes": 30924592
+ },
+ "lung100-04": {
+  "source": "TCIA-4DLung-Part1.zip",
+  "size": 74448896,
+  "sha256": "ee971231f0f0162f2e4364b8f0d463f3aa5fbdb322848cf6591c4edfebf2d07e",
+  "bytes": 30628889
+ },
+ "lung100-05": {
+  "source": "TCIA-4DLung-Part1.zip",
+  "size": 74448896,
+  "sha256": "3382bbacd7924ddac15281a8a27c63b6100503d73f751d04fb60a3aef4b413c3",
+  "bytes": 30747224
+ },
+ "lung100-06": {
+  "source": "TCIA-4DLung-Part1.zip",
+  "size": 74448896,
+  "sha256": "d107c8d938cae98cad5346b82254b346dec1776be3730a9a6c22567dd46c7053",
+  "bytes": 30737321
+ },
+ "lung100-07": {
+  "source": "TCIA-4DLung-Part1.zip",
+  "size": 74448896,
+  "sha256": "6e812a9ab0c6ce2400df4d86b703703507989fffa92960bf06bf0a7394107a81",
+  "bytes": 30538624
+ },
+ "lung100-08": {
+  "source": "TCIA-4DLung-Part1.zip",
+  "size": 74448896,
+  "sha256": "6ec89dd909fced6420d7da2d89f373e71b88b5f2705f560a6ce4f4b691b3ab0b",
+  "bytes": 30790291
+ },
+ "lung100-09": {
+  "source": "TCIA-4DLung-Part1.zip",
+  "size": 74448896,
+  "sha256": "50d2b446d68646d56e49cd232b14af80bbec4f9ac89d0df4f2cb196c85aef0d2",
+  "bytes": 30562653
+ },
+ "lung103-00": {
+  "source": "TCIA-4DLung-Part1.zip",
+  "size": 61341696,
+  "sha256": "dc0aa79584cd65d339fb85bd8c382ef7e4a0ec46a6706f0a269ef346b102d7bc",
+  "bytes": 26592289
+ },
+ "lung103-01": {
+  "source": "TCIA-4DLung-Part1.zip",
+  "size": 61341696,
+  "sha256": "0a1a98caf0f85350a9f8d00e8ed46623e3e40ec85b83391800fa35e279665dad",
+  "bytes": 26524123
+ },
+ "lung103-02": {
+  "source": "TCIA-4DLung-Part1.zip",
+  "size": 61341696,
+  "sha256": "7db3d066eb974146bd68e65c2b424f1d7f893210b972bd76eef7b307737a70f0",
+  "bytes": 26628135
+ },
+ "lung103-03": {
+  "source": "TCIA-4DLung-Part1.zip",
+  "size": 61341696,
+  "sha256": "e1f2164c5cf81a294e8f325be907d1ce4fc1af1c50ffd9e662dae2903fcb502d",
+  "bytes": 26590882
+ },
+ "lung103-04": {
+  "source": "TCIA-4DLung-Part1.zip",
+  "size": 61341696,
+  "sha256": "de3ad0efd8954ac1e997c893ab323495272ed264c57e281844d7f141969d7ab9",
+  "bytes": 26637232
+ },
+ "lung103-05": {
+  "source": "TCIA-4DLung-Part1.zip",
+  "size": 61341696,
+  "sha256": "f94f852c528a1a3cb31194721f2f4f49067748aed3cda35175bb12d24afad1b7",
+  "bytes": 26548505
+ },
+ "lung103-06": {
+  "source": "TCIA-4DLung-Part1.zip",
+  "size": 61341696,
+  "sha256": "f91832de444ede6f256457c64056251e6f8a4e0bdadcd26c8222fd508841cfb4",
+  "bytes": 26668441
+ },
+ "lung103-07": {
+  "source": "TCIA-4DLung-Part1.zip",
+  "size": 61341696,
+  "sha256": "fb0295bb9cc7d16067fcab1331ce229cab7186dfead23e3e2d37acb2982cd93f",
+  "bytes": 26667113
+ },
+ "lung103-08": {
+  "source": "TCIA-4DLung-Part1.zip",
+  "size": 61341696,
+  "sha256": "e3b79bd874dbb1feac1cd54a776d8b69ecb1b021321d3caf717b07bb04eee956",
+  "bytes": 26537224
+ },
+ "lung103-09": {
+  "source": "TCIA-4DLung-Part1.zip",
+  "size": 61341696,
+  "sha256": "201b48e19d41ab252949803c5e43b24b407eeac43f9583c44806e32125690a41",
+  "bytes": 26494837
+ },
+ "lung104-00": {
+  "source": "TCIA-4DLung-Part1.zip",
+  "size": 54001664,
+  "sha256": "201797861bb8e88bacdd52360db7650044a0a00bda46afc51e5e0159b2b6ee82",
+  "bytes": 24155131
+ },
+ "lung104-01": {
+  "source": "TCIA-4DLung-Part1.zip",
+  "size": 54001664,
+  "sha256": "c1fc55dd3e800519c9b9ebc7dad6c1a5732bc0ad58eb40eedf8429f657e90abf",
+  "bytes": 24205748
+ },
+ "lung104-02": {
+  "source": "TCIA-4DLung-Part1.zip",
+  "size": 54001664,
+  "sha256": "698999cb169f6aeaa53ff81d24ee67a8a18cbc73969894f6160af44cb646c0d1",
+  "bytes": 24362501
+ },
+ "lung104-03": {
+  "source": "TCIA-4DLung-Part1.zip",
+  "size": 54001664,
+  "sha256": "1b09d333597aff72fb1a0cec1ee0d97d717de8ae7dd31a5fedc0ead5000f7fcf",
+  "bytes": 24200934
+ },
+ "lung104-04": {
+  "source": "TCIA-4DLung-Part1.zip",
+  "size": 54001664,
+  "sha256": "cb7b2fef3e2764c8bd676b75e5e684adc425b4fe1dfe0ac717d1b4b64f047182",
+  "bytes": 24279411
+ },
+ "lung104-05": {
+  "source": "TCIA-4DLung-Part1.zip",
+  "size": 54001664,
+  "sha256": "419c5831806246dcd332b29d8064e5784a1de094c6418bd57b151548a395e8e1",
+  "bytes": 24193966
+ },
+ "lung104-06": {
+  "source": "TCIA-4DLung-Part1.zip",
+  "size": 54001664,
+  "sha256": "2c2e1326c4e6adc09aa8f6e80510c8960c2c62726ef0e148305e7d3069be6feb",
+  "bytes": 24343084
+ },
+ "lung104-07": {
+  "source": "TCIA-4DLung-Part1.zip",
+  "size": 54001664,
+  "sha256": "67e1143b6165506b64c3999576aaac9e0940f9353c9fccddd48884e754fa6a1d",
+  "bytes": 24255265
+ },
+ "lung104-08": {
+  "source": "TCIA-4DLung-Part1.zip",
+  "size": 54001664,
+  "sha256": "6e493533a637a7b569e2b977bf1f17d264c7dceecfacde3cc96a635346f91d63",
+  "bytes": 24260115
+ },
+ "lung104-09": {
+  "source": "TCIA-4DLung-Part1.zip",
+  "size": 54001664,
+  "sha256": "f81e5da672e7d84e5d371a9f0307dae5d18e6d369a1852f7c596d3e6c3ad79bd",
+  "bytes": 24070402
+ },
+ "lung106-00": {
+  "source": "TCIA-4DLung-Part1.zip",
+  "size": 54001664,
+  "sha256": "6d35819cea6f37614a1c97e1cfc9aa39bf3cf82ac19bd70cfdddf0d03015a460",
+  "bytes": 23759602
+ },
+ "lung106-01": {
+  "source": "TCIA-4DLung-Part1.zip",
+  "size": 54001664,
+  "sha256": "f548ab7ae5774cca48218f4331aaa73647351b5e8c303b99042edffbdc555e55",
+  "bytes": 23875800
+ },
+ "lung106-02": {
+  "source": "TCIA-4DLung-Part1.zip",
+  "size": 54001664,
+  "sha256": "40741dc035cc423022088292863cca98db1fcf21e6bb66d096685d59e5166c7f",
+  "bytes": 23878842
+ },
+ "lung106-03": {
+  "source": "TCIA-4DLung-Part1.zip",
+  "size": 54001664,
+  "sha256": "4e09a6f77a2fba7d8314173a9bf68930e9da1b45abf2bd6bb6ed546da646a793",
+  "bytes": 23938272
+ },
+ "lung106-04": {
+  "source": "TCIA-4DLung-Part1.zip",
+  "size": 54001664,
+  "sha256": "0b00e8c51c37638c6696427a8619c6ce2dc0a048ba8b6c0d8c9e54b261678c2b",
+  "bytes": 23894286
+ },
+ "lung106-05": {
+  "source": "TCIA-4DLung-Part1.zip",
+  "size": 54001664,
+  "sha256": "3e40bf9b1727924cbc33d598e5f62f3a8b3375665c3124599c25ffac9eb71369",
+  "bytes": 23917998
+ },
+ "lung106-06": {
+  "source": "TCIA-4DLung-Part1.zip",
+  "size": 54001664,
+  "sha256": "d94c585e78a13e66324730f3777fc424bfd89e1c6394264925ae5eaaced926d3",
+  "bytes": 23865041
+ },
+ "lung106-07": {
+  "source": "TCIA-4DLung-Part1.zip",
+  "size": 54001664,
+  "sha256": "79a0306abd30830fecf18d335236fe7aa84a8f888d37c95190a8660944379df2",
+  "bytes": 23892539
+ },
+ "lung106-08": {
+  "source": "TCIA-4DLung-Part1.zip",
+  "size": 54001664,
+  "sha256": "93d1d89365dd0a8422c147eab57e73275dd24ba1e3e9be1963cc0440af133b2d",
+  "bytes": 23855011
+ },
+ "lung106-09": {
+  "source": "TCIA-4DLung-Part1.zip",
+  "size": 54001664,
+  "sha256": "688643acc88b2fb8ef792218503fee7823cf1a6ca0d14a943d7f502482b0ca79",
+  "bytes": 23890664
+ },
+ "lung107-00": {
+  "source": "TCIA-4DLung-Part1.zip",
+  "size": 57671680,
+  "sha256": "a416e97c092f70efd9156e27ecf209e11b7705bc22a2bc3910c89fac3d43647c",
+  "bytes": 24065213
+ },
+ "lung107-01": {
+  "source": "TCIA-4DLung-Part1.zip",
+  "size": 57671680,
+  "sha256": "57b1cbf8d73491287232eed53917456f3a54f407e2e409705507e3672383e61f",
+  "bytes": 24125172
+ },
+ "lung107-02": {
+  "source": "TCIA-4DLung-Part1.zip",
+  "size": 57671680,
+  "sha256": "fdd4e139a37e22dbef660b2f91fea27ba3bfda5f788d229804a2bd0b9c38e15b",
+  "bytes": 24163721
+ },
+ "lung107-03": {
+  "source": "TCIA-4DLung-Part1.zip",
+  "size": 57671680,
+  "sha256": "86784bdf4132a83dbfd67cd14e121427e31638b5f4304a248e349d87b7752a77",
+  "bytes": 24134994
+ },
+ "lung107-04": {
+  "source": "TCIA-4DLung-Part1.zip",
+  "size": 57671680,
+  "sha256": "56a705eb5c0f065f9c49bc18b108ae4bc792735cfbff36bcec6d81641e93facb",
+  "bytes": 24172200
+ },
+ "lung107-05": {
+  "source": "TCIA-4DLung-Part1.zip",
+  "size": 57671680,
+  "sha256": "781742952d056f2e60218e10596cb96268eb76316272ee718c97dc72e7a5bfd4",
+  "bytes": 24196506
+ },
+ "lung107-06": {
+  "source": "TCIA-4DLung-Part1.zip",
+  "size": 57671680,
+  "sha256": "a448ef4a9a8068a84757fa726e2dee387888bad8b8fcbec7be4e2915ba3c772e",
+  "bytes": 24173425
+ },
+ "lung107-07": {
+  "source": "TCIA-4DLung-Part1.zip",
+  "size": 57671680,
+  "sha256": "a823af5ffef5cb44b7d9c4864d3b3d69395f912cde79063584a81823d69f0729",
+  "bytes": 24165429
+ },
+ "lung107-08": {
+  "source": "TCIA-4DLung-Part1.zip",
+  "size": 57671680,
+  "sha256": "2403ede04a9dfc2c6ab273df965703a7499aa52483d857054155c66042a2324d",
+  "bytes": 24058771
+ },
+ "lung107-09": {
+  "source": "TCIA-4DLung-Part1.zip",
+  "size": 57671680,
+  "sha256": "5acfa72d92ba6e98c8c576649e175fc807873c14bc40bb6b34957948819a890f",
+  "bytes": 24116706
+ },
+ "lung109-00": {
+  "source": "TCIA-4DLung-Part1.zip",
+  "size": 56098816,
+  "sha256": "f4674c41f501d9194c303af9ac149ca014649db34a8a18c35f32a60dde841ad6",
+  "bytes": 24488965
+ },
+ "lung109-01": {
+  "source": "TCIA-4DLung-Part1.zip",
+  "size": 56098816,
+  "sha256": "c4efb2486c7ad5a1701b0642de0dcf78100c37bb2dd7c4324978179565b5654f",
+  "bytes": 24545376
+ },
+ "lung109-02": {
+  "source": "TCIA-4DLung-Part1.zip",
+  "size": 56098816,
+  "sha256": "f59f98991d4180da3934ecc2f84746df44ebd6d142b9c1e2b291955448da612e",
+  "bytes": 24529816
+ },
+ "lung109-03": {
+  "source": "TCIA-4DLung-Part1.zip",
+  "size": 56098816,
+  "sha256": "c3a4f908f008bdbc1635679b1b2773b51d891322d07fd7ac358c491a552530a7",
+  "bytes": 24510442
+ },
+ "lung109-04": {
+  "source": "TCIA-4DLung-Part1.zip",
+  "size": 56098816,
+  "sha256": "869b83ced34ea0c08343a7f140ab38a91821633529632532df0634becfd27873",
+  "bytes": 24461973
+ },
+ "lung109-05": {
+  "source": "TCIA-4DLung-Part1.zip",
+  "size": 56098816,
+  "sha256": "9a8c006fc8329c44df7dac6be8098d3b2b5aab175edc266dc6d40781fe4d7646",
+  "bytes": 24525286
+ },
+ "lung109-06": {
+  "source": "TCIA-4DLung-Part1.zip",
+  "size": 56098816,
+  "sha256": "3c412f90a2c2914bd562b32ee3ab870600e892de547f0d70586aa352348bf067",
+  "bytes": 24465044
+ },
+ "lung109-07": {
+  "source": "TCIA-4DLung-Part1.zip",
+  "size": 56098816,
+  "sha256": "d96aaa32903cf311281e3d49ccaf66dad1268f50a71f9a3a7302ebd3f8c334df",
+  "bytes": 24400689
+ },
+ "lung109-08": {
+  "source": "TCIA-4DLung-Part1.zip",
+  "size": 56098816,
+  "sha256": "d329f7ae3fa6251f72e64e4c73237739d0a822e78db16c7b38dc43b0cf797610",
+  "bytes": 24483265
+ },
+ "lung109-09": {
+  "source": "TCIA-4DLung-Part1.zip",
+  "size": 56098816,
+  "sha256": "a6e2de877ce1be828f29fbe80d76f0e6bd1e6a2ab59c98810f74c2da641b59de",
+  "bytes": 24470976
+ },
+ "lung110-00": {
+  "source": "TCIA-4DLung-Part2.zip",
+  "size": 71303168,
+  "sha256": "b1e8faf09bec9ec8d459bb7bfde59781969d64b99e89caa855cbc4d64d8cb2f0",
+  "bytes": 29017200
+ },
+ "lung110-01": {
+  "source": "TCIA-4DLung-Part2.zip",
+  "size": 71303168,
+  "sha256": "d3a08e3e9e34d2e5a34c70e2a9023b20d41711bd1f5928e385a4274d5f6cd9d5",
+  "bytes": 28990309
+ },
+ "lung110-02": {
+  "source": "TCIA-4DLung-Part2.zip",
+  "size": 71303168,
+  "sha256": "104195dad0d9527116508b5ce6c5330bf92277f9741e45fcf78c1a4ed3be597e",
+  "bytes": 29030718
+ },
+ "lung110-03": {
+  "source": "TCIA-4DLung-Part2.zip",
+  "size": 71303168,
+  "sha256": "79812d7468cc7136852d5c1f93cd1300d504663fa6051f23e32d69f0600b707b",
+  "bytes": 28937121
+ },
+ "lung110-04": {
+  "source": "TCIA-4DLung-Part2.zip",
+  "size": 71303168,
+  "sha256": "7c33db8418a7801d0997547a7fc54e51cf3351eeacdd03a0cfceda71decde7e8",
+  "bytes": 28953654
+ },
+ "lung110-05": {
+  "source": "TCIA-4DLung-Part2.zip",
+  "size": 71303168,
+  "sha256": "31c6bda44b7a4bb0b663ccff685136e35352eb318b3c0742741cadf4d3a3bd1b",
+  "bytes": 28896187
+ },
+ "lung110-06": {
+  "source": "TCIA-4DLung-Part2.zip",
+  "size": 71303168,
+  "sha256": "d67dee32c9ab967ccf876098541df9fd907da92bc89d18d51fa35a35ab8724ad",
+  "bytes": 28951628
+ },
+ "lung110-07": {
+  "source": "TCIA-4DLung-Part2.zip",
+  "size": 71303168,
+  "sha256": "a7ec2a2b747c2de170786fbfed16ec8bc372df9e10f54ef619b60f3274708192",
+  "bytes": 28889283
+ },
+ "lung110-08": {
+  "source": "TCIA-4DLung-Part2.zip",
+  "size": 71303168,
+  "sha256": "94a887c1832f1e0d9f260d6c65c387ddb646d4ccd5e63169d3390d73242b4a8b",
+  "bytes": 28877745
+ },
+ "lung110-09": {
+  "source": "TCIA-4DLung-Part2.zip",
+  "size": 71303168,
+  "sha256": "be47ac860d558d38366344e4776c75ddb17d59a2e35628d0d84535a74e533894",
+  "bytes": 28925460
+ },
+ "lung113-00": {
+  "source": "TCIA-4DLung-Part2.zip",
+  "size": 48234496,
+  "sha256": "271cdf0b13c2e7275df3332999616a5e6cdb547d674d0bfda29da137b22915d8",
+  "bytes": 21036132
+ },
+ "lung113-01": {
+  "source": "TCIA-4DLung-Part2.zip",
+  "size": 48234496,
+  "sha256": "4e6216c4b44112ce9904bf8065a1849c29819e8574e0f68e27dfdefe62834ced",
+  "bytes": 21004859
+ },
+ "lung113-02": {
+  "source": "TCIA-4DLung-Part2.zip",
+  "size": 48234496,
+  "sha256": "3664caacd36bba3da86d0f80338fc4752a51cdfb8f37a413bfb329249c98bb2e",
+  "bytes": 21076321
+ },
+ "lung113-03": {
+  "source": "TCIA-4DLung-Part2.zip",
+  "size": 48234496,
+  "sha256": "05390cffc4042b7f7aecd092ca0cd48868e7c6899ccc5c262ccc723773db1197",
+  "bytes": 21140143
+ },
+ "lung113-04": {
+  "source": "TCIA-4DLung-Part2.zip",
+  "size": 48234496,
+  "sha256": "069146ca2547d3b5746db6fc9944abf7db1f9ee10af223dedf330ec4d2b45c97",
+  "bytes": 21161267
+ },
+ "lung113-05": {
+  "source": "TCIA-4DLung-Part2.zip",
+  "size": 48234496,
+  "sha256": "032e7f1befa985241fc9c0e8488b979960159bbf6f3782df601b394a48bc7f48",
+  "bytes": 21188405
+ },
+ "lung113-06": {
+  "source": "TCIA-4DLung-Part2.zip",
+  "size": 48234496,
+  "sha256": "3238b1e01d14f35e8a13b691e2c0d71f1d5b16da5e8065d7c2c869190517a359",
+  "bytes": 21184382
+ },
+ "lung113-07": {
+  "source": "TCIA-4DLung-Part2.zip",
+  "size": 48234496,
+  "sha256": "9a03cae3d296f96848d57e9f7b947edd13afa0018276cb0bebc5b3c84f9a4326",
+  "bytes": 21161672
+ },
+ "lung113-08": {
+  "source": "TCIA-4DLung-Part2.zip",
+  "size": 48234496,
+  "sha256": "9eff81a75e2d5fe3696df38d89f1a5d103e64431e589f8b5850fadaadec14344",
+  "bytes": 21103595
+ },
+ "lung113-09": {
+  "source": "TCIA-4DLung-Part2.zip",
+  "size": 48234496,
+  "sha256": "d328578d5e30bd48079aef9a93d4ca0aeba689c20ffff116c41ea990edc32290",
+  "bytes": 21050042
+ },
+ "lung115-00": {
+  "source": "TCIA-4DLung-Part2.zip",
+  "size": 54525952,
+  "sha256": "69454f63c9e203c47e0732125e38e34f0e22bad698750f34c815161fef0bbfc3",
+  "bytes": 20499295
+ },
+ "lung115-01": {
+  "source": "TCIA-4DLung-Part2.zip",
+  "size": 54525952,
+  "sha256": "188fde48b79274513f9445536b35fd95ae641915a70eb76e02b2fba9afc42647",
+  "bytes": 20453126
+ },
+ "lung115-02": {
+  "source": "TCIA-4DLung-Part2.zip",
+  "size": 54525952,
+  "sha256": "24cfd352b7a05f15868f4d095cc177fe8d9b1699a25f94ea5bc20f755eb8bc38",
+  "bytes": 20447563
+ },
+ "lung115-03": {
+  "source": "TCIA-4DLung-Part2.zip",
+  "size": 54525952,
+  "sha256": "6251bedcfb9cf7860ed059d8ea8b8ebae8da28906d2f90309290e07023839c5b",
+  "bytes": 20467600
+ },
+ "lung115-04": {
+  "source": "TCIA-4DLung-Part2.zip",
+  "size": 54525952,
+  "sha256": "4dbb0abf0ac7ef2f45a514ba43e0a9c922fcdb9a5f37416a8302c65d7b05268d",
+  "bytes": 20453025
+ },
+ "lung115-05": {
+  "source": "TCIA-4DLung-Part2.zip",
+  "size": 54525952,
+  "sha256": "8d35f2f38bf8379c15a5993ac95872cd90e35ff9ff26863b71ba6c66e5838925",
+  "bytes": 20446680
+ },
+ "lung115-06": {
+  "source": "TCIA-4DLung-Part2.zip",
+  "size": 54525952,
+  "sha256": "20b3d1ec8eb4cb2e278b9b100baa171e8decbd65b613f17ea8e91b34960479a3",
+  "bytes": 20477761
+ },
+ "lung115-07": {
+  "source": "TCIA-4DLung-Part2.zip",
+  "size": 54525952,
+  "sha256": "0e2497089a4388d3b4bab02dfc32dc6522e9515af98d23768c8634f4e8432b10",
+  "bytes": 20447718
+ },
+ "lung115-08": {
+  "source": "TCIA-4DLung-Part2.zip",
+  "size": 54525952,
+  "sha256": "3ca261e8b10544c912d389654e4765bbf4082b83d5064cd860015be1b92d1a44",
+  "bytes": 20430691
+ },
+ "lung115-09": {
+  "source": "TCIA-4DLung-Part2.zip",
+  "size": 54525952,
+  "sha256": "70ff59c0fa53431e3036071c0de5a7cb6debd573597d165da16795ce40f163b6",
+  "bytes": 20400331
+ },
+ "lung117-00": {
+  "source": "TCIA-4DLung-Part2.zip",
+  "size": 47710208,
+  "sha256": "63b95701dd4d421609f581bcfdf02e4955ed746c9b083c0dda9d055a21484401",
+  "bytes": 21790863
+ },
+ "lung117-01": {
+  "source": "TCIA-4DLung-Part2.zip",
+  "size": 47710208,
+  "sha256": "9753704a2bac4a69e6a35210b267cb1f787d7427327513e638c2c77dac36f6dc",
+  "bytes": 21843934
+ },
+ "lung117-02": {
+  "source": "TCIA-4DLung-Part2.zip",
+  "size": 47710208,
+  "sha256": "d06fc456fe72d62711254c1bf29fc751ca4326aaae3a04be3203dbd3fc5cacb0",
+  "bytes": 21775155
+ },
+ "lung117-03": {
+  "source": "TCIA-4DLung-Part2.zip",
+  "size": 47710208,
+  "sha256": "0164f1c000fc654683ef138fdea21b202ed9d74bc9030a44de0cb8a0df87490e",
+  "bytes": 21764996
+ },
+ "lung117-04": {
+  "source": "TCIA-4DLung-Part2.zip",
+  "size": 47710208,
+  "sha256": "33e643299b9d804dcb7a188979e54f01627b66d7c03f866106b1477b621a94df",
+  "bytes": 21802510
+ },
+ "lung117-05": {
+  "source": "TCIA-4DLung-Part2.zip",
+  "size": 47710208,
+  "sha256": "df4d6eb7b3d14a8fa33ede786dc28374b00669ac3edf968ba11b01885a9d1a98",
+  "bytes": 21842102
+ },
+ "lung117-06": {
+  "source": "TCIA-4DLung-Part2.zip",
+  "size": 47710208,
+  "sha256": "96c09c54fd147f0b836e627bc6b5c64dfb7d5898a24ca2ed6326941f82f19789",
+  "bytes": 21765297
+ },
+ "lung117-07": {
+  "source": "TCIA-4DLung-Part2.zip",
+  "size": 47710208,
+  "sha256": "caf91cb5f13ac018b69ce5003575543b58b8395a337dfa79adeeca431c9fe103",
+  "bytes": 21867413
+ },
+ "lung117-08": {
+  "source": "TCIA-4DLung-Part2.zip",
+  "size": 47710208,
+  "sha256": "b9d9d8b18ae1d230204d7166c31f4ba6c0f8bf49c712a97d6b3b33f8c170133e",
+  "bytes": 21718482
+ },
+ "lung117-09": {
+  "source": "TCIA-4DLung-Part2.zip",
+  "size": 47710208,
+  "sha256": "4487f8fdb07de35bfc394f491b73277ee93880ebe69065ca83ae85197154bfc2",
+  "bytes": 21776993
+ },
+ "lung118-00": {
+  "source": "TCIA-4DLung-Part2.zip",
+  "size": 46137344,
+  "sha256": "603c3def8781db91bec6c52e3c1eaab28ff04ed532f043fcd9fe8d43feb9370c",
+  "bytes": 19887239
+ },
+ "lung118-01": {
+  "source": "TCIA-4DLung-Part2.zip",
+  "size": 46137344,
+  "sha256": "d23572b3b4bb310ed11f9dd16fb203102758cd199c243fb061fec380d752b7be",
+  "bytes": 19936408
+ },
+ "lung118-02": {
+  "source": "TCIA-4DLung-Part2.zip",
+  "size": 46137344,
+  "sha256": "2783ca28b2779a12755db6aff65929b93cdb9490b989faa4fce3fa187c00d748",
+  "bytes": 19971181
+ },
+ "lung118-03": {
+  "source": "TCIA-4DLung-Part2.zip",
+  "size": 46137344,
+  "sha256": "ccffbb85cd7a103cb6a5a64489ce9e3119a5cd15fd4632cdcd0565b3b4e9f205",
+  "bytes": 19939069
+ },
+ "lung118-04": {
+  "source": "TCIA-4DLung-Part2.zip",
+  "size": 46137344,
+  "sha256": "26d4fd41484b5193688bdf0a2d11d257115c73bb1d6faad9772131e9f67d1322",
+  "bytes": 19975993
+ },
+ "lung118-05": {
+  "source": "TCIA-4DLung-Part2.zip",
+  "size": 46137344,
+  "sha256": "b40202b7af392fe6da4c987d79da2820d1c5b856710309814dfcb7d155f4304c",
+  "bytes": 19973947
+ },
+ "lung118-06": {
+  "source": "TCIA-4DLung-Part2.zip",
+  "size": 46137344,
+  "sha256": "06e9c23c97fddb3afba3ce9e766b909765f2459f4f41d0ff291eef6c16faf70a",
+  "bytes": 19947889
+ },
+ "lung118-07": {
+  "source": "TCIA-4DLung-Part2.zip",
+  "size": 46137344,
+  "sha256": "b703ccd55abdd7259a9ca199b54fabf34b48c5a4c13dc36b8aac3ec4e8995b9b",
+  "bytes": 19936447
+ },
+ "lung118-08": {
+  "source": "TCIA-4DLung-Part2.zip",
+  "size": 46137344,
+  "sha256": "0da23a435985170adfa463e10c4f6c886d13b4af9701b9aef1be5776cf041673",
+  "bytes": 20004285
+ },
+ "lung118-09": {
+  "source": "TCIA-4DLung-Part2.zip",
+  "size": 46137344,
+  "sha256": "234ecf38c1a563875e86d087bdb7a44a4c20ca8488e9a70829a9bbe0e0810670",
+  "bytes": 19907295
+ }
+}

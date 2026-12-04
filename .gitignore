@@ -1,9 +1,0 @@
-.DS_Store
-Thumbs.db
-Desktop.ini
-.env
-.env.*
-node_modules/
-.local/
-*.docx
-*CV*
