@@ -1,0 +1,3412 @@
+[
+  {
+    "file": "lung100.nii.gz",
+    "sha256": "bb65dd90ae5543be6fffc171bf7634d4305fb20857cbaba04c319ec531e283c0",
+    "bytes": 503181,
+    "ct": {
+      "file": "lung100-ct.nii.gz",
+      "sha256": "cf13d00f7120e0c60e651891f8e87f5b0567169bf36b61bdbe6115f513da7548",
+      "bytes": 11855512
+    },
+    "owner": {
+      "file": "lung100.lobes.gz",
+      "sha256": "53bc36c191996ebf9b248ee30478a69830d476ed5e5324df88402bdb502dbcb2",
+      "bytes": 305475
+    },
+    "case": "lung100",
+    "phases": [
+      0,
+      10,
+      20,
+      30,
+      40,
+      50,
+      60,
+      70,
+      80,
+      90
+    ],
+    "dimensions": [
+      100,
+      68,
+      136
+    ],
+    "pitch": 3.1903,
+    "ml": [
+      [
+        1127.812,
+        525.899,
+        1052.35,
+        643.379,
+        817.066,
+        35.004,
+        635.423,
+        253.76
+      ],
+      [
+        1055.792,
+        554.603,
+        1038.323,
+        608.408,
+        817.098,
+        26.756,
+        562.851,
+        252.461
+      ],
+      [
+        1000.332,
+        510.151,
+        998.708,
+        548.336,
+        730.238,
+        26.756,
+        590.094,
+        248.273
+      ],
+      [
+        978.284,
+        451.833,
+        976.92,
+        506.481,
+        686.727,
+        22.502,
+        612.759,
+        248.857
+      ],
+      [
+        944.676,
+        437.059,
+        962.243,
+        481.576,
+        667.602,
+        25.587,
+        609.771,
+        249.507
+      ],
+      [
+        917.368,
+        426.506,
+        950.813,
+        471.348,
+        645.457,
+        24.71,
+        608.667,
+        251.325
+      ],
+      [
+        914.381,
+        437.773,
+        966.27,
+        496.286,
+        663.121,
+        26.529,
+        552.135,
+        249.734
+      ],
+      [
+        944.482,
+        487.161,
+        986.337,
+        541.94,
+        674.616,
+        34.549,
+        553.597,
+        251.325
+      ],
+      [
+        1030.075,
+        470.763,
+        1008.514,
+        576.878,
+        722.608,
+        32.828,
+        599.543,
+        255.254
+      ],
+      [
+        1074.073,
+        547.427,
+        1033.679,
+        623.734,
+        805.084,
+        33.965,
+        606.459,
+        252.234
+      ]
+    ],
+    "lobeML": [
+      [
+        1293.799,
+        612.083,
+        1217.733,
+        732.294,
+        946.974
+      ],
+      [
+        1207.211,
+        623.572,
+        1194.824,
+        679.85,
+        929.532
+      ],
+      [
+        1150.734,
+        582.624,
+        1161.709,
+        625.637,
+        856.154
+      ],
+      [
+        1132.805,
+        530.352,
+        1132.791,
+        594.277,
+        819.897
+      ],
+      [
+        1094.696,
+        519.13,
+        1118.291,
+        571.89,
+        798.106
+      ],
+      [
+        1067.116,
+        510.118,
+        1103.037,
+        559.331,
+        779.532
+      ],
+      [
+        1063.399,
+        513.911,
+        1112.468,
+        564.825,
+        775.643
+      ],
+      [
+        1092.22,
+        552.294,
+        1147.895,
+        619.395,
+        775.952
+      ],
+      [
+        1179.604,
+        548.528,
+        1167.964,
+        671.037,
+        846.243
+      ],
+      [
+        1224.613,
+        625.822,
+        1196.861,
+        717.506,
+        927.892
+      ]
+    ],
+    "lungML": [
+      4802.88,
+      4634.99,
+      4376.86,
+      4210.12,
+      4102.11,
+      4019.13,
+      4030.25,
+      4187.76,
+      4413.38,
+      4692.69
+    ],
+    "nativeCT": {
+      "size": [
+        512,
+        512,
+        142
+      ],
+      "spacing": [
+        0.9765999913215637,
+        0.9765999913215637,
+        3.0
+      ],
+      "center": [
+        268.94552530911744,
+        258.591439818381,
+        68.28333333333333
+      ],
+      "files": [
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung100-00.bin",
+          "bytes": 30796156,
+          "sha256": "6e3af4a713e156eae43ebb0c0ab84787d554fc2ac9ca0b5a0cf42afb7813f2ae",
+          "crc": 3949715186
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung100-01.bin",
+          "bytes": 30876535,
+          "sha256": "baaf96ce3f6067238188b91c602d1f3b527d5d1a07f24d9a7d6dded15ce2c5b3",
+          "crc": 4209101080
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung100-02.bin",
+          "bytes": 30634265,
+          "sha256": "acd621a489a368fc6b116c532ed906e000e6376c12bc288242bed72ece12c7bd",
+          "crc": 1499383190
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung100-03.bin",
+          "bytes": 30924592,
+          "sha256": "6b7e1711b432bfa35c202051f3ff325f90decb0d1777ba3297acd0acf5971265",
+          "crc": 2398586966
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung100-04.bin",
+          "bytes": 30628889,
+          "sha256": "b0d995167e90285b1edf6a1ea2deb05e9f20f01205f6d408937c17b0fca3e8c6",
+          "crc": 2398103535
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung100-05.bin",
+          "bytes": 30747224,
+          "sha256": "cf2320e3a948e25ad9b38b66e69472fec0f92df93f3229f815f81211befc17ec",
+          "crc": 2411399538
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung100-06.bin",
+          "bytes": 30737321,
+          "sha256": "616a364a72d1886a672a3507b76f348c14abe59861c4bb3cd518fa00ba5e0ac8",
+          "crc": 4149758187
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung100-07.bin",
+          "bytes": 30538624,
+          "sha256": "af305a2c7839cd0208b8045fdedde48851de6543b621c9527bc654aa6aa4aa98",
+          "crc": 3226301584
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung100-08.bin",
+          "bytes": 30790291,
+          "sha256": "bb470b6139999767dea708943c352b42187671be5d6e2f43a08aebf63026f185",
+          "crc": 1757598131
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung100-09.bin",
+          "bytes": 30562653,
+          "sha256": "4d63ec49e12ad77ceb0507247fda5049f01857acfb7b769d8be6e98fa9d70ae8",
+          "crc": 3202570708
+        }
+      ]
+    },
+    "motion": {
+      "file": "lung100.flow.gz",
+      "sha256": "8f23ff6233c66e22fb80e354fdc4e70d189b3d475adc4c56852dc3ada3ce63a9",
+      "bytes": 235182,
+      "shape": [
+        25,
+        17,
+        34
+      ],
+      "n": 10
+    }
+  },
+  {
+    "file": "lung103.nii.gz",
+    "sha256": "04cee73f6775f3c18133161b02e60d3473971ba664170641decfe4d73baf7871",
+    "bytes": 703700,
+    "ct": {
+      "file": "lung103-ct.nii.gz",
+      "sha256": "b09640e3c02e155c85fe56c508f983e50a4a2a3bf37cb887771f09053fcb6901",
+      "bytes": 16742999
+    },
+    "owner": {
+      "file": "lung103.lobes.gz",
+      "sha256": "81b2008784172649fbf4f8a503b99a3b3179207e726277bffe2d83b4852e860b",
+      "bytes": 426323
+    },
+    "case": "lung103",
+    "phases": [
+      0,
+      10,
+      20,
+      30,
+      40,
+      50,
+      60,
+      70,
+      80,
+      90
+    ],
+    "dimensions": [
+      116,
+      88,
+      128
+    ],
+    "pitch": 2.60377,
+    "ml": [
+      [
+        1057.654,
+        583.453,
+        784.109,
+        295.963,
+        538.439,
+        41.766,
+        507.317,
+        238.168
+      ],
+      [
+        1037.071,
+        551.96,
+        763.579,
+        290.243,
+        523.31,
+        40.495,
+        514.89,
+        231.213
+      ],
+      [
+        983.16,
+        523.893,
+        707.515,
+        265.424,
+        506.576,
+        38.024,
+        510.618,
+        237.321
+      ],
+      [
+        906.142,
+        492.86,
+        657.134,
+        254.974,
+        472.489,
+        37.971,
+        496.125,
+        236.05
+      ],
+      [
+        854.102,
+        471.871,
+        618.334,
+        229.589,
+        456.901,
+        35.941,
+        491.518,
+        237.445
+      ],
+      [
+        802.592,
+        457.819,
+        592.155,
+        215.961,
+        443.891,
+        34.952,
+        498.102,
+        238.627
+      ],
+      [
+        785.221,
+        455.754,
+        588.413,
+        205.035,
+        441.049,
+        36.294,
+        493.654,
+        241.505
+      ],
+      [
+        850.095,
+        492.401,
+        624.054,
+        227.277,
+        473.477,
+        36.064,
+        521.739,
+        233.596
+      ],
+      [
+        951.756,
+        536.868,
+        705.008,
+        267.842,
+        504.581,
+        37.653,
+        514.202,
+        232.52
+      ],
+      [
+        1022.472,
+        578.616,
+        754.524,
+        297.887,
+        526.594,
+        40.724,
+        517.256,
+        240.481
+      ]
+    ],
+    "lobeML": [
+      [
+        1204.509,
+        682.717,
+        903.193,
+        343.3,
+        636.769
+      ],
+      [
+        1183.754,
+        652.744,
+        886.745,
+        336.667,
+        625.397
+      ],
+      [
+        1127.551,
+        621.679,
+        829.671,
+        313.106,
+        607.893
+      ],
+      [
+        1049.036,
+        588.262,
+        780.115,
+        298.634,
+        564.523
+      ],
+      [
+        992.353,
+        563.92,
+        740.079,
+        275.039,
+        551.182
+      ],
+      [
+        944.018,
+        553.336,
+        716.21,
+        261.986,
+        538.658
+      ],
+      [
+        926.198,
+        549.173,
+        710.003,
+        253.077,
+        535.75
+      ],
+      [
+        993.979,
+        595.876,
+        747.535,
+        273.578,
+        579.119
+      ],
+      [
+        1096.144,
+        640.658,
+        827.586,
+        312.373,
+        605.499
+      ],
+      [
+        1172.724,
+        679.974,
+        877.575,
+        344.13,
+        625.856
+      ]
+    ],
+    "lungML": [
+      3770.49,
+      3685.31,
+      3499.9,
+      3280.57,
+      3122.57,
+      3014.21,
+      2974.2,
+      3190.09,
+      3482.26,
+      3700.26
+    ],
+    "nativeCT": {
+      "size": [
+        512,
+        512,
+        117
+      ],
+      "spacing": [
+        0.9765999913215637,
+        0.9765999913215637,
+        3.0
+      ],
+      "center": [
+        253.05447469088256,
+        239.29182901852707,
+        50.400000000000006
+      ],
+      "files": [
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung103-00.bin",
+          "bytes": 26592289,
+          "sha256": "3c7a00997b026034e43f399d99d468bf93f3a89167f945e1d93e6d448532a06c",
+          "crc": 3234400344
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung103-01.bin",
+          "bytes": 26524123,
+          "sha256": "bc9097d35830234b7759bfccd01be9f6e50f5c882b37af00e2391ae98353cbff",
+          "crc": 4039358874
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung103-02.bin",
+          "bytes": 26628135,
+          "sha256": "8b4a60a0b9a0a1e15412249ae8d7f0161f91579481fa61d8262d49d2fd767ea9",
+          "crc": 2257116451
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung103-03.bin",
+          "bytes": 26590882,
+          "sha256": "1f563af9b2077a6a52c739377c2fd15466bc012540092ac2ece5c2227b20640f",
+          "crc": 608699653
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung103-04.bin",
+          "bytes": 26637232,
+          "sha256": "56938bccb95cb3fc1320791953a34b3ef505daba5c8ec7e0c66fb88d815ad62a",
+          "crc": 1922931023
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung103-05.bin",
+          "bytes": 26548505,
+          "sha256": "65597a6c17b0fbd6a71a27717cc906501bfe555fc1d173c0b55bfe256ea137c7",
+          "crc": 610164745
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung103-06.bin",
+          "bytes": 26668441,
+          "sha256": "6d1162d669543555c5d0393214217960178550604950fd47353df6af2ad3f1be",
+          "crc": 4185976515
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung103-07.bin",
+          "bytes": 26667113,
+          "sha256": "6f56224a2182e3f218c91fedb511f4aec70b59b86e6008384c235a3d310fabb9",
+          "crc": 66406169
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung103-08.bin",
+          "bytes": 26537224,
+          "sha256": "e996fac22ea43947702ef160493dbd40fb7e0b638325e25fad57244c4d112deb",
+          "crc": 653483265
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung103-09.bin",
+          "bytes": 26494837,
+          "sha256": "ca788023dc71f0ab1afbacc9373cd912e79d4bbf8c267f76bed4e8520b7c1443",
+          "crc": 2647321817
+        }
+      ]
+    },
+    "motion": {
+      "file": "lung103.flow.gz",
+      "sha256": "7a265d0c3835f22b6a9a660cc6ce8f0e2cdbcff525c7078f21c38e07326dd038",
+      "bytes": 325274,
+      "shape": [
+        29,
+        22,
+        32
+      ],
+      "n": 10
+    }
+  },
+  {
+    "file": "lung104.nii.gz",
+    "sha256": "0baa7c4559772362dd5dc59f053b4c4fea1e4760dee2c1d8b504054408088425",
+    "bytes": 682670,
+    "ct": {
+      "file": "lung104-ct.nii.gz",
+      "sha256": "2e50beab973f9963fd349a19abe4900af45a3d4a1e31995bf2361b8d8f122911",
+      "bytes": 16031472
+    },
+    "owner": {
+      "file": "lung104.lobes.gz",
+      "sha256": "ba60fa577a96c91b8e2c5384aa9944c8e50c5fa7b6b4e78d418fdd4f034bf486",
+      "bytes": 418793
+    },
+    "case": "lung104",
+    "phases": [
+      0,
+      10,
+      20,
+      30,
+      40,
+      50,
+      60,
+      70,
+      80,
+      90
+    ],
+    "dimensions": [
+      116,
+      84,
+      128
+    ],
+    "pitch": 2.52725,
+    "ml": [
+      [
+        696.41,
+        528.49,
+        776.601,
+        235.247,
+        816.342,
+        32.638,
+        455.756,
+        294.777
+      ],
+      [
+        679.139,
+        507.554,
+        739.25,
+        228.354,
+        787.222,
+        20.403,
+        449.106,
+        292.0
+      ],
+      [
+        645.968,
+        476.369,
+        670.003,
+        213.036,
+        745.561,
+        13.333,
+        461.906,
+        291.532
+      ],
+      [
+        639.334,
+        468.427,
+        632.619,
+        206.951,
+        729.355,
+        10.734,
+        464.86,
+        294.793
+      ],
+      [
+        625.775,
+        459.63,
+        615.622,
+        205.143,
+        719.396,
+        11.218,
+        458.548,
+        292.081
+      ],
+      [
+        613.297,
+        454.4,
+        603.742,
+        198.621,
+        706.886,
+        9.411,
+        465.183,
+        297.827
+      ],
+      [
+        606.114,
+        452.479,
+        594.331,
+        195.7,
+        701.511,
+        7.812,
+        463.956,
+        298.053
+      ],
+      [
+        605.792,
+        454.449,
+        601.724,
+        190.744,
+        694.57,
+        13.559,
+        462.503,
+        292.791
+      ],
+      [
+        627.308,
+        465.764,
+        652.537,
+        199.735,
+        715.344,
+        20.532,
+        456.176,
+        293.146
+      ],
+      [
+        664.498,
+        504.003,
+        739.04,
+        218.702,
+        773.986,
+        30.653,
+        451.398,
+        289.773
+      ]
+    ],
+    "lobeML": [
+      [
+        818.011,
+        619.93,
+        876.663,
+        269.572,
+        941.645
+      ],
+      [
+        801.262,
+        593.42,
+        835.502,
+        260.848,
+        912.851
+      ],
+      [
+        766.219,
+        566.992,
+        768.661,
+        251.41,
+        873.199
+      ],
+      [
+        754.908,
+        559.262,
+        732.13,
+        245.991,
+        860.084
+      ],
+      [
+        742.212,
+        550.037,
+        712.492,
+        242.28,
+        847.855
+      ],
+      [
+        729.146,
+        548.288,
+        702.19,
+        237.856,
+        835.543
+      ],
+      [
+        724.358,
+        543.809,
+        690.749,
+        237.513,
+        829.239
+      ],
+      [
+        722.465,
+        547.444,
+        696.209,
+        229.742,
+        824.891
+      ],
+      [
+        745.896,
+        556.327,
+        746.76,
+        237.363,
+        844.055
+      ],
+      [
+        785.726,
+        594.586,
+        835.111,
+        251.211,
+        899.428
+      ]
+    ],
+    "lungML": [
+      3525.82,
+      3403.88,
+      3226.48,
+      3152.38,
+      3094.88,
+      3053.02,
+      3025.67,
+      3020.75,
+      3130.4,
+      3366.06
+    ],
+    "nativeCT": {
+      "size": [
+        512,
+        512,
+        103
+      ],
+      "spacing": [
+        1.0527000427246094,
+        1.0527000427246094,
+        3.0
+      ],
+      "center": [
+        263.9024413046866,
+        242.8781217499701,
+        48.78333333333333
+      ],
+      "files": [
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung104-00.bin",
+          "bytes": 24155131,
+          "sha256": "22900e36bfe06886ac0fac87eac488f8ffe0964e6f4d323a101847f3dc88aaed",
+          "crc": 4022238149
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung104-01.bin",
+          "bytes": 24205748,
+          "sha256": "641a933d594d87c60e63e8b389ed8f3589809f2324b3c8c94a3380a62a97b5e6",
+          "crc": 741928175
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung104-02.bin",
+          "bytes": 24362501,
+          "sha256": "42b57ee047cc35950eafb481164e1cca099bc566cf3e363570865308aefbcd0b",
+          "crc": 111951260
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung104-03.bin",
+          "bytes": 24200934,
+          "sha256": "f714f24a0991ee8dfe4c35cb173f8d55ba818aadac31b5dde12d58f839b639ac",
+          "crc": 1717532150
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung104-04.bin",
+          "bytes": 24279411,
+          "sha256": "acb7d21154d308c3b6cf31e2ac3df84d3c9b873fc055d1ba1fce4becc0a9f55b",
+          "crc": 2394082148
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung104-05.bin",
+          "bytes": 24193966,
+          "sha256": "9d1052185a14c8f6be4d15d70a1e3c4ea8e5808c28db4f67e44dd1438b5dbc03",
+          "crc": 1584203890
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung104-06.bin",
+          "bytes": 24343084,
+          "sha256": "ab64615a88f07d1083787c4a2f4b9c0dcdbad6732f3e90508db85516a30afa80",
+          "crc": 2702975893
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung104-07.bin",
+          "bytes": 24255265,
+          "sha256": "66d5cd06de7ce2ee8817de1412684e9cc64f8df4e7370eb45b9d8c23e355167a",
+          "crc": 2882293221
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung104-08.bin",
+          "bytes": 24260115,
+          "sha256": "6144d129665e39dcc4ce4a91940fbe7c712d7698c2c79504498e5e547a26b56c",
+          "crc": 3651418384
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung104-09.bin",
+          "bytes": 24070402,
+          "sha256": "25bcff52b8332b011a94b1f8645955d74ac55f093398aeaa33ed0f37cc1284b8",
+          "crc": 2643244352
+        }
+      ]
+    },
+    "motion": {
+      "file": "lung104.flow.gz",
+      "sha256": "8a1ccb7f912dff4f2708ed1d40c358b72a4d8d5a31a50a45e8e1f438aa4b4bba",
+      "bytes": 288013,
+      "shape": [
+        29,
+        21,
+        32
+      ],
+      "n": 10
+    }
+  },
+  {
+    "file": "lung106.nii.gz",
+    "sha256": "91e27cafd06f3635708e4716367ceb65f63af3da7117fbe72587685234ef26ca",
+    "bytes": 558555,
+    "ct": {
+      "file": "lung106-ct.nii.gz",
+      "sha256": "91e3f33dd6e8c70fb486a797c89721c96d04e884b1ced85878486b0caef38508",
+      "bytes": 11232257
+    },
+    "owner": {
+      "file": "lung106.lobes.gz",
+      "sha256": "d89d83f7588ad6c139f4ba0e670c2535e76e2fa59837950eb5f0b5527305497f",
+      "bytes": 351459
+    },
+    "case": "lung106",
+    "phases": [
+      0,
+      10,
+      20,
+      30,
+      40,
+      50,
+      60,
+      70,
+      80,
+      90
+    ],
+    "dimensions": [
+      112,
+      84,
+      96
+    ],
+    "pitch": 2.45,
+    "ml": [
+      [
+        602.083,
+        395.051,
+        498.876,
+        196.386,
+        317.726,
+        11.691,
+        365.815,
+        136.929
+      ],
+      [
+        592.098,
+        389.639,
+        499.067,
+        200.974,
+        320.667,
+        11.353,
+        345.417,
+        136.12
+      ],
+      [
+        566.553,
+        368.58,
+        468.155,
+        203.592,
+        329.961,
+        8.838,
+        339.241,
+        137.723
+      ],
+      [
+        537.171,
+        347.506,
+        442.478,
+        197.091,
+        320.976,
+        8.206,
+        347.962,
+        134.076
+      ],
+      [
+        526.332,
+        342.27,
+        424.345,
+        186.121,
+        322.608,
+        6.588,
+        334.432,
+        134.34
+      ],
+      [
+        497.038,
+        337.02,
+        419.11,
+        183.841,
+        316.579,
+        5.603,
+        337.3,
+        131.032
+      ],
+      [
+        501.155,
+        355.3,
+        440.963,
+        175.238,
+        322.446,
+        5.294,
+        326.152,
+        139.929
+      ],
+      [
+        536.524,
+        362.33,
+        465.861,
+        179.444,
+        314.064,
+        9.883,
+        337.417,
+        135.738
+      ],
+      [
+        569.245,
+        379.58,
+        472.773,
+        185.121,
+        315.961,
+        10.235,
+        348.462,
+        136.458
+      ],
+      [
+        590.598,
+        394.124,
+        493.876,
+        186.871,
+        319.741,
+        11.735,
+        352.359,
+        138.855
+      ]
+    ],
+    "lobeML": [
+      [
+        711.902,
+        479.691,
+        581.65,
+        232.019,
+        383.411
+      ],
+      [
+        697.992,
+        467.064,
+        575.738,
+        235.346,
+        382.897
+      ],
+      [
+        674.994,
+        445.163,
+        544.906,
+        235.833,
+        385.174
+      ],
+      [
+        642.119,
+        428.077,
+        515.879,
+        230.202,
+        385.174
+      ],
+      [
+        626.131,
+        415.916,
+        508.382,
+        214.111,
+        380.428
+      ],
+      [
+        592.35,
+        416.876,
+        493.67,
+        215.825,
+        380.963
+      ],
+      [
+        605.794,
+        431.507,
+        518.328,
+        196.017,
+        377.279
+      ],
+      [
+        640.713,
+        442.385,
+        532.169,
+        209.193,
+        379.083
+      ],
+      [
+        674.61,
+        458.792,
+        551.745,
+        217.814,
+        377.135
+      ],
+      [
+        696.497,
+        475.754,
+        571.801,
+        221.799,
+        383.809
+      ]
+    ],
+    "lungML": [
+      2388.67,
+      2359.04,
+      2286.07,
+      2201.45,
+      2144.97,
+      2099.68,
+      2128.93,
+      2203.54,
+      2280.1,
+      2349.66
+    ],
+    "nativeCT": {
+      "size": [
+        512,
+        512,
+        103
+      ],
+      "spacing": [
+        1.1620999574661255,
+        1.1620999574661255,
+        3.0
+      ],
+      "center": [
+        247.934971232718,
+        252.1442232833877,
+        33.266666666666666
+      ],
+      "files": [
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung106-00.bin",
+          "bytes": 23759602,
+          "sha256": "33465e50292455bc220a1d9dabdb8bc50d7352b18ec015245ef96435bdcdaf30",
+          "crc": 1214367113
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung106-01.bin",
+          "bytes": 23875800,
+          "sha256": "43bc6351ea849c5035a2c0ff8790d8184ff1c892ef6f50a62cd9b2058da60320",
+          "crc": 2824842196
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung106-02.bin",
+          "bytes": 23878842,
+          "sha256": "2954ef2cd9a3aa542b935176abd64f9a0c58ddec9396d8671e8347dae399a556",
+          "crc": 3213882360
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung106-03.bin",
+          "bytes": 23938272,
+          "sha256": "b974a7d95df606e5a75c45921cc365d070f23fba3a79ad49ccd5e3f91a0ca75a",
+          "crc": 4006797585
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung106-04.bin",
+          "bytes": 23894286,
+          "sha256": "ec760b2d27752eefed0ccf321091df176af4eff8b378a6e607378d56cb227705",
+          "crc": 1327783363
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung106-05.bin",
+          "bytes": 23917998,
+          "sha256": "46979bb022c10d9fd9bed0cbe3a4297fc56b7541ebcdb7cbb87fa60a377cb3d5",
+          "crc": 3865283619
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung106-06.bin",
+          "bytes": 23865041,
+          "sha256": "23847d72481139b938b8d9477ec502aaa1b01e71faff8d0a300d11321e2a5a64",
+          "crc": 3129862478
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung106-07.bin",
+          "bytes": 23892539,
+          "sha256": "b81f6e0acb5cf4c235a31abb9fb20547866e3818a43dcafb8a532297d349e2d3",
+          "crc": 25288637
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung106-08.bin",
+          "bytes": 23855011,
+          "sha256": "395b34b8e1b05ff85455f6f1ae4ce5b2fa66de5dfce0c30115ec5c6190f193b2",
+          "crc": 1634732336
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung106-09.bin",
+          "bytes": 23890664,
+          "sha256": "7aad020f546b3ebcf409c637f9c1e27c453ae1c0c811fe7e9729e50f2063f02e",
+          "crc": 2155052954
+        }
+      ]
+    },
+    "motion": {
+      "file": "lung106.flow.gz",
+      "sha256": "7ecb104b58bbf63ac6ca0f841e76688e27cc475ced1c23d42a3e50ccb019ea53",
+      "bytes": 219205,
+      "shape": [
+        28,
+        21,
+        24
+      ],
+      "n": 10
+    }
+  },
+  {
+    "file": "lung107.nii.gz",
+    "sha256": "cc9735adbcbf9394502075be85a921f1b7e7ebd4bedee700866ef779639170af",
+    "bytes": 514919,
+    "ct": {
+      "file": "lung107-ct.nii.gz",
+      "sha256": "7086d3cac2c3b7e8ae7d797e4db429f02d4ee04807ae54607ea086d599afb33e",
+      "bytes": 11844966
+    },
+    "owner": {
+      "file": "lung107.lobes.gz",
+      "sha256": "cd04fac27655e2f77cb4f008e7b5c886a6c16b9bf3e1fb4631a313c170902d38",
+      "bytes": 332524
+    },
+    "case": "lung107",
+    "phases": [
+      0,
+      10,
+      20,
+      30,
+      40,
+      50,
+      60,
+      70,
+      80,
+      90
+    ],
+    "dimensions": [
+      100,
+      84,
+      112
+    ],
+    "pitch": 2.45,
+    "ml": [
+      [
+        469.125,
+        402.992,
+        542.23,
+        224.445,
+        485.537,
+        24.177,
+        255.548,
+        153.635
+      ],
+      [
+        463.949,
+        404.33,
+        536.744,
+        222.827,
+        489.155,
+        23.809,
+        246.96,
+        153.826
+      ],
+      [
+        458.155,
+        405.874,
+        526.185,
+        220.724,
+        471.728,
+        23.118,
+        241.916,
+        154.37
+      ],
+      [
+        447.154,
+        379.006,
+        515.185,
+        218.033,
+        453.096,
+        22.897,
+        242.901,
+        156.341
+      ],
+      [
+        441.346,
+        366.624,
+        507.626,
+        215.121,
+        434.39,
+        22.897,
+        240.136,
+        154.238
+      ],
+      [
+        434.684,
+        356.918,
+        497.479,
+        211.209,
+        425.595,
+        22.103,
+        239.563,
+        154.532
+      ],
+      [
+        429.492,
+        360.3,
+        491.435,
+        212.077,
+        437.037,
+        21.883,
+        240.504,
+        154.208
+      ],
+      [
+        436.11,
+        376.197,
+        499.199,
+        215.739,
+        457.243,
+        22.236,
+        243.592,
+        154.105
+      ],
+      [
+        448.478,
+        385.198,
+        518.729,
+        220.592,
+        468.184,
+        23.059,
+        238.975,
+        154.12
+      ],
+      [
+        464.125,
+        401.713,
+        536.965,
+        225.018,
+        483.405,
+        24.353,
+        244.078,
+        153.958
+      ]
+    ],
+    "lobeML": [
+      [
+        529.412,
+        457.036,
+        603.132,
+        248.186,
+        549.893
+      ],
+      [
+        523.349,
+        458.147,
+        596.946,
+        245.628,
+        546.909
+      ],
+      [
+        516.64,
+        457.097,
+        586.102,
+        243.769,
+        527.34
+      ],
+      [
+        506.956,
+        429.188,
+        575.895,
+        240.922,
+        508.766
+      ],
+      [
+        497.476,
+        418.145,
+        566.773,
+        236.574,
+        490.94
+      ],
+      [
+        489.973,
+        408.152,
+        556.478,
+        233.206,
+        483.018
+      ],
+      [
+        484.143,
+        412.343,
+        550.277,
+        234.516,
+        494.479
+      ],
+      [
+        494.04,
+        429.476,
+        556.491,
+        238.625,
+        514.734
+      ],
+      [
+        506.839,
+        436.102,
+        579.044,
+        242.363,
+        522.745
+      ],
+      [
+        523.122,
+        452.426,
+        597.988,
+        248.378,
+        540.757
+      ]
+    ],
+    "lungML": [
+      2387.66,
+      2370.98,
+      2330.95,
+      2261.73,
+      2209.91,
+      2170.83,
+      2175.76,
+      2233.37,
+      2287.09,
+      2362.67
+    ],
+    "nativeCT": {
+      "size": [
+        512,
+        512,
+        110
+      ],
+      "spacing": [
+        1.048799991607666,
+        1.048799991607666,
+        3.0
+      ],
+      "center": [
+        253.3768115652107,
+        241.36231904352505,
+        41.2
+      ],
+      "files": [
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung107-00.bin",
+          "bytes": 24065213,
+          "sha256": "941b22574030967fabb69b39ef3c2dc76408bff2735130758fdee90210bdf4d1",
+          "crc": 306706238
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung107-01.bin",
+          "bytes": 24125172,
+          "sha256": "44ed1fb2dc015cb9709555b11fe2a6bdecd4523aa361d7e7032dc8c658f42f5b",
+          "crc": 1334729399
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung107-02.bin",
+          "bytes": 24163721,
+          "sha256": "184d0a21cb3e31f940ddfeb11ff03e9e0c45a6de0b847e403e35347d0a7de977",
+          "crc": 445486863
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung107-03.bin",
+          "bytes": 24134994,
+          "sha256": "5c0a73521ccc60c7515cddd6f6b5ecad30267a71e2ac6bdeaae637a037eb8be3",
+          "crc": 3057483343
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung107-04.bin",
+          "bytes": 24172200,
+          "sha256": "7bac5d29e3f8ad98aa4343fbf0acf2341dde584d665de52b592d07a9a3d2b07b",
+          "crc": 2499942649
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung107-05.bin",
+          "bytes": 24196506,
+          "sha256": "c48dea279b4fbc45d52daa00f84717712cb0e40fb2c1ae8248259ced829f2b74",
+          "crc": 1569731308
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung107-06.bin",
+          "bytes": 24173425,
+          "sha256": "378ec1fe23c6949cc9b61efba19bf303a0ed42740d3ae6f3aaf88ea6276fbad0",
+          "crc": 2288355348
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung107-07.bin",
+          "bytes": 24165429,
+          "sha256": "d01a116bb3c90f894f075c68ada71e4f93847c34f0d63145d18b2e57c15369f8",
+          "crc": 4154177286
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung107-08.bin",
+          "bytes": 24058771,
+          "sha256": "941db2886ba39b51dfd1f3dd21895d290ac448bb397e1788f0fcd4a636aff027",
+          "crc": 4059504908
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung107-09.bin",
+          "bytes": 24116706,
+          "sha256": "b47f04340832da65345c61cb38a27bc153b06727fd5276d372451095c4a091ac",
+          "crc": 2748031696
+        }
+      ]
+    },
+    "motion": {
+      "file": "lung107.flow.gz",
+      "sha256": "c58dfd796f8f75a4bb1a0e9ede4103064a1e56b8fb158bda46719deb2cb9851a",
+      "bytes": 172051,
+      "shape": [
+        25,
+        21,
+        28
+      ],
+      "n": 10
+    }
+  },
+  {
+    "file": "lung109.nii.gz",
+    "sha256": "191adeae332827f8fd272f068897aa59882b55cdebfcc6e57ad371b6405eda11",
+    "bytes": 692759,
+    "ct": {
+      "file": "lung109-ct.nii.gz",
+      "sha256": "717f7b289220628cabb64269f92e060a70d1b36368391b253915ec8f0581c181",
+      "bytes": 14812003
+    },
+    "owner": {
+      "file": "lung109.lobes.gz",
+      "sha256": "2e5a69202aa8fd303e2589f02599493369c16c726e8133d05945b06d3db9df0e",
+      "bytes": 403325
+    },
+    "case": "lung109",
+    "phases": [
+      0,
+      10,
+      20,
+      30,
+      40,
+      50,
+      60,
+      70,
+      80,
+      90
+    ],
+    "dimensions": [
+      124,
+      92,
+      108
+    ],
+    "pitch": 2.60204,
+    "ml": [
+      [
+        831.788,
+        711.585,
+        794.263,
+        373.683,
+        659.049,
+        23.273,
+        523.184,
+        169.109
+      ],
+      [
+        817.677,
+        726.154,
+        793.276,
+        369.19,
+        680.472,
+        24.153,
+        467.936,
+        170.202
+      ],
+      [
+        779.447,
+        681.159,
+        757.372,
+        351.679,
+        656.724,
+        25.193,
+        536.767,
+        168.07
+      ],
+      [
+        748.828,
+        658.398,
+        734.364,
+        347.609,
+        647.721,
+        25.986,
+        549.522,
+        170.29
+      ],
+      [
+        722.419,
+        645.695,
+        714.949,
+        344.05,
+        640.269,
+        25.898,
+        557.098,
+        169.99
+      ],
+      [
+        701.507,
+        631.654,
+        693.262,
+        338.747,
+        638.508,
+        25.316,
+        553.627,
+        170.114
+      ],
+      [
+        699.64,
+        671.963,
+        693.95,
+        348.895,
+        650.752,
+        24.823,
+        527.553,
+        169.568
+      ],
+      [
+        747.207,
+        690.408,
+        750.079,
+        363.923,
+        687.361,
+        21.07,
+        455.163,
+        167.489
+      ],
+      [
+        767.837,
+        694.795,
+        757.531,
+        355.466,
+        679.045,
+        22.497,
+        528.399,
+        170.889
+      ],
+      [
+        809.22,
+        701.472,
+        782.847,
+        359.871,
+        672.544,
+        23.643,
+        550.332,
+        166.872
+      ]
+    ],
+    "lobeML": [
+      [
+        978.306,
+        846.181,
+        948.641,
+        416.609,
+        707.684
+      ],
+      [
+        958.724,
+        847.772,
+        942.646,
+        405.141,
+        705.078
+      ],
+      [
+        927.618,
+        818.821,
+        908.749,
+        403.796,
+        707.821
+      ],
+      [
+        898.268,
+        793.662,
+        889.64,
+        399.118,
+        711.004
+      ],
+      [
+        871.827,
+        779.752,
+        874.893,
+        394.928,
+        709.234
+      ],
+      [
+        843.959,
+        766.768,
+        852.121,
+        388.377,
+        712.053
+      ],
+      [
+        838.101,
+        810.885,
+        840.714,
+        396.786,
+        711.354
+      ],
+      [
+        879.344,
+        817.572,
+        876.203,
+        401.519,
+        721.135
+      ],
+      [
+        916.061,
+        832.82,
+        904.784,
+        403.22,
+        729.098
+      ],
+      [
+        961.412,
+        845.495,
+        933.798,
+        411.204,
+        728.707
+      ]
+    ],
+    "lungML": [
+      3897.42,
+      3859.36,
+      3766.8,
+      3691.69,
+      3630.63,
+      3563.28,
+      3597.84,
+      3695.77,
+      3785.98,
+      3880.62
+    ],
+    "nativeCT": {
+      "size": [
+        512,
+        512,
+        107
+      ],
+      "spacing": [
+        0.9765999913215637,
+        0.9765999913215637,
+        3.0
+      ],
+      "center": [
+        273.1556422913207,
+        274.9105061823493,
+        43.18333333333333
+      ],
+      "files": [
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung109-00.bin",
+          "bytes": 24488965,
+          "sha256": "edbbf461987e45127aeab6ef9ae04cf5312327475a924892bfa153560fcb5d83",
+          "crc": 2662352448
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung109-01.bin",
+          "bytes": 24545376,
+          "sha256": "cd53c67b2c9b303f825f46fbe69329c502a49b7b9ae08f56b18be5a86feab193",
+          "crc": 1039237357
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung109-02.bin",
+          "bytes": 24529816,
+          "sha256": "59068ab6c576ca3d15069d6cdc4adf558e9fbf6e437342545c06b328902eac7f",
+          "crc": 2657394013
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung109-03.bin",
+          "bytes": 24510442,
+          "sha256": "8116d992946f22940d75b1393bfd7c7feb6d4a010c86566bd61dfeadabf5fcd3",
+          "crc": 2347583070
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung109-04.bin",
+          "bytes": 24461973,
+          "sha256": "818a4a70ab7ea6a61a6954989006c3964100bbfc8bc22283b49b4bd4c9edaa24",
+          "crc": 3539527773
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung109-05.bin",
+          "bytes": 24525286,
+          "sha256": "c38eac4ae903ddd679e2c17f81ec0a619fd52f80baf8c2415f75897dd44e5cf1",
+          "crc": 3936706628
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung109-06.bin",
+          "bytes": 24465044,
+          "sha256": "4b2caf21d3074cb38c0a84d6d73c4e8cea868c485510498af5646c6895ebc5f0",
+          "crc": 3507091079
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung109-07.bin",
+          "bytes": 24400689,
+          "sha256": "4ad130f9be297ff622832a4261cc6c1e337d6b7a89628dd6b213dc1272c4aa08",
+          "crc": 355320170
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung109-08.bin",
+          "bytes": 24483265,
+          "sha256": "0520d50dc940a2ba70230faf0b00ddf3479deb8861285250ffc4dc89872448fb",
+          "crc": 2046980501
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung109-09.bin",
+          "bytes": 24470976,
+          "sha256": "e4378a6e4ff3ecd2132a5c26d13ff165d2c7b5d45ec06becfc97d86881f15e93",
+          "crc": 3927795775
+        }
+      ]
+    },
+    "motion": {
+      "file": "lung109.flow.gz",
+      "sha256": "ffde7ca1a6a5688bc2c93f3967fc4f512dc66d8c38fa95c7d09f08a76acf7bfc",
+      "bytes": 272305,
+      "shape": [
+        31,
+        23,
+        27
+      ],
+      "n": 10
+    }
+  },
+  {
+    "file": "lung110.nii.gz",
+    "sha256": "a55d960e6c30878ce855a878841ced1fe4524cc5758a33a76b50066255629a85",
+    "bytes": 552175,
+    "ct": {
+      "file": "lung110-ct.nii.gz",
+      "sha256": "3648e47c35f66211b7b847fbfe070b14e42503d23c9f773cd0a8673b73bf005d",
+      "bytes": 12739850
+    },
+    "owner": {
+      "file": "lung110.lobes.gz",
+      "sha256": "7f504ceccd92e3928c214cbc838841c9f5b75c2a58d62bc580adc2873a7c1c03",
+      "bytes": 343254
+    },
+    "case": "lung110",
+    "phases": [
+      0,
+      10,
+      20,
+      30,
+      40,
+      50,
+      60,
+      70,
+      80,
+      90
+    ],
+    "dimensions": [
+      100,
+      76,
+      136
+    ],
+    "pitch": 3.13358,
+    "ml": [
+      [
+        1210.385,
+        1002.506,
+        944.043,
+        421.513,
+        1110.476,
+        24.616,
+        543.361,
+        256.588
+      ],
+      [
+        1207.924,
+        1008.106,
+        946.351,
+        409.513,
+        1109.061,
+        24.585,
+        563.884,
+        255.942
+      ],
+      [
+        1195.8,
+        1004.536,
+        930.197,
+        400.99,
+        1106.168,
+        23.2,
+        564.469,
+        256.342
+      ],
+      [
+        1155.369,
+        967.52,
+        896.012,
+        374.497,
+        1085.553,
+        22.37,
+        586.038,
+        256.773
+      ],
+      [
+        1120.415,
+        956.351,
+        853.55,
+        355.512,
+        1058.168,
+        23.262,
+        544.961,
+        259.296
+      ],
+      [
+        1101.738,
+        918.351,
+        843.827,
+        345.543,
+        1012.875,
+        23.2,
+        540.038,
+        258.65
+      ],
+      [
+        1100.414,
+        960.474,
+        848.165,
+        338.128,
+        1048.26,
+        22.277,
+        519.176,
+        258.096
+      ],
+      [
+        1121.676,
+        1007.029,
+        864.411,
+        368.836,
+        1100.014,
+        21.477,
+        513.053,
+        256.865
+      ],
+      [
+        1173.369,
+        991.982,
+        911.704,
+        433.36,
+        1090.045,
+        20.831,
+        507.053,
+        256.373
+      ],
+      [
+        1202.077,
+        996.044,
+        944.566,
+        436.898,
+        1105.676,
+        21.354,
+        522.161,
+        256.619
+      ]
+    ],
+    "lobeML": [
+      [
+        1342.636,
+        1119.505,
+        1057.233,
+        475.61,
+        1247.316
+      ],
+      [
+        1343.575,
+        1126.652,
+        1064.016,
+        465.76,
+        1251.274
+      ],
+      [
+        1329.343,
+        1126.989,
+        1052.719,
+        455.547,
+        1240.965
+      ],
+      [
+        1292.592,
+        1099.655,
+        1016.593,
+        427.0,
+        1233.454
+      ],
+      [
+        1256.713,
+        1073.145,
+        970.391,
+        405.051,
+        1188.445
+      ],
+      [
+        1237.274,
+        1032.622,
+        954.793,
+        394.605,
+        1150.282
+      ],
+      [
+        1233.509,
+        1077.782,
+        954.649,
+        388.713,
+        1182.382
+      ],
+      [
+        1253.427,
+        1107.406,
+        969.636,
+        419.531,
+        1214.509
+      ],
+      [
+        1301.818,
+        1112.036,
+        1013.705,
+        485.535,
+        1215.031
+      ],
+      [
+        1334.309,
+        1112.811,
+        1050.518,
+        488.244,
+        1232.96
+      ]
+    ],
+    "lungML": [
+      5242.3,
+      5251.28,
+      5205.56,
+      5069.29,
+      4893.74,
+      4769.58,
+      4837.04,
+      4964.51,
+      5128.12,
+      5218.84
+    ],
+    "nativeCT": {
+      "size": [
+        512,
+        512,
+        136
+      ],
+      "spacing": [
+        0.9765999913215637,
+        0.9765999913215637,
+        3.0
+      ],
+      "center": [
+        261.0,
+        230.10116760043817,
+        66.55
+      ],
+      "files": [
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung110-00.bin",
+          "bytes": 29017200,
+          "sha256": "480fe1fa6364e092519fe195df4bb0561fd1694f9d3364ed16d6c30415f6f7b1",
+          "crc": 3706474921
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung110-01.bin",
+          "bytes": 28990309,
+          "sha256": "24dab2529f9ca56314cdf41ecbb497fdf94a10465969185466e07114ae6236cf",
+          "crc": 4083193787
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung110-02.bin",
+          "bytes": 29030718,
+          "sha256": "ce6f64d5fffd2a2011b99deed4ed7879669daebeb89d2f5cfc5e848758eb348d",
+          "crc": 2463371554
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung110-03.bin",
+          "bytes": 28937121,
+          "sha256": "a0931450b994e31fb2d6c192a74702b6c72c117864aaf46ab6852c9cdd6db73f",
+          "crc": 856819391
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung110-04.bin",
+          "bytes": 28953654,
+          "sha256": "c174b2c2abce701189b1fc48fb3e2da6de6bb8a453a814d071b100ac6130bc9d",
+          "crc": 3281666116
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung110-05.bin",
+          "bytes": 28896187,
+          "sha256": "93cb9aa2a2e7cc3c7283e207d9eba54c028f5dde776a84b56e2098ee4a9a6a8b",
+          "crc": 2866271447
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung110-06.bin",
+          "bytes": 28951628,
+          "sha256": "0d7ef92cc7cbe8f29a5595efb4d7333bceed157b5d74ddb354ce237dffdfeb1c",
+          "crc": 656372669
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung110-07.bin",
+          "bytes": 28889283,
+          "sha256": "3afd4500328abae1376c3f4ca1fc807ea6baff42b4e02588021984cab7929b37",
+          "crc": 556521803
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung110-08.bin",
+          "bytes": 28877745,
+          "sha256": "90d5cbc3ac657ab04b82cee58dabdf568c4a817c3fbb6cbf4b1547c2d4c3a083",
+          "crc": 249733874
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung110-09.bin",
+          "bytes": 28925460,
+          "sha256": "e16242fabfaf14642d27087745831b2dd8a1e70a99c95395f89ef56fa08142e8",
+          "crc": 1194646009
+        }
+      ]
+    },
+    "motion": {
+      "file": "lung110.flow.gz",
+      "sha256": "254528faec3b1890fa23091f050d94a354617da4a250842d203ac896d9b89895",
+      "bytes": 220237,
+      "shape": [
+        25,
+        19,
+        34
+      ],
+      "n": 10
+    }
+  },
+  {
+    "file": "lung113.nii.gz",
+    "sha256": "65e33cab41f80b768968ade880d4cd0d51cb4264c47b3bb136ddad696d222cf6",
+    "bytes": 652858,
+    "ct": {
+      "file": "lung113-ct.nii.gz",
+      "sha256": "c031f855b93516a03c4fb6fdd2574dee3ddd296cd7d7558bb9640d3863ad1604",
+      "bytes": 15485248
+    },
+    "owner": {
+      "file": "lung113.lobes.gz",
+      "sha256": "2d2236f8b9a0afc5664b2632669b0f826c9137853cfbbdb88add218f53a4b6cb",
+      "bytes": 406615
+    },
+    "case": "lung113",
+    "phases": [
+      0,
+      10,
+      20,
+      30,
+      40,
+      50,
+      60,
+      70,
+      80,
+      90
+    ],
+    "dimensions": [
+      112,
+      92,
+      120
+    ],
+    "pitch": 2.45,
+    "ml": [
+      [
+        618.128,
+        295.373,
+        584.907,
+        262.24,
+        497.773,
+        32.574,
+        385.492,
+        256.107
+      ],
+      [
+        620.157,
+        270.681,
+        561.2,
+        261.004,
+        473.596,
+        31.589,
+        380.477,
+        257.078
+      ],
+      [
+        618.437,
+        247.504,
+        547.23,
+        255.578,
+        447.743,
+        25.53,
+        369.83,
+        250.945
+      ],
+      [
+        599.554,
+        242.828,
+        536.715,
+        256.725,
+        426.434,
+        25.324,
+        374.168,
+        254.504
+      ],
+      [
+        584.774,
+        246.578,
+        528.582,
+        247.136,
+        419.448,
+        23.0,
+        367.565,
+        254.622
+      ],
+      [
+        584.671,
+        231.195,
+        521.317,
+        242.886,
+        398.183,
+        22.75,
+        366.859,
+        255.945
+      ],
+      [
+        584.804,
+        240.798,
+        523.42,
+        238.313,
+        401.771,
+        25.515,
+        359.3,
+        252.798
+      ],
+      [
+        593.951,
+        254.195,
+        543.921,
+        235.166,
+        417.845,
+        28.236,
+        366.653,
+        252.813
+      ],
+      [
+        593.083,
+        284.858,
+        562.715,
+        245.828,
+        457.022,
+        33.045,
+        370.536,
+        253.107
+      ],
+      [
+        620.746,
+        285.637,
+        575.495,
+        260.828,
+        480.92,
+        33.78,
+        370.344,
+        255.431
+      ]
+    ],
+    "lobeML": [
+      [
+        712.952,
+        349.432,
+        678.822,
+        300.726,
+        601.445
+      ],
+      [
+        716.772,
+        321.9,
+        657.71,
+        296.453,
+        576.561
+      ],
+      [
+        715.01,
+        294.416,
+        638.772,
+        290.911,
+        549.413
+      ],
+      [
+        696.71,
+        293.949,
+        627.736,
+        291.864,
+        527.299
+      ],
+      [
+        682.505,
+        294.244,
+        619.114,
+        283.249,
+        516.688
+      ],
+      [
+        681.881,
+        281.315,
+        611.761,
+        274.559,
+        497.291
+      ],
+      [
+        679.02,
+        288.346,
+        614.58,
+        268.434,
+        499.068
+      ],
+      [
+        686.764,
+        303.387,
+        636.714,
+        268.249,
+        517.738
+      ],
+      [
+        689.206,
+        334.26,
+        655.494,
+        278.414,
+        557.136
+      ],
+      [
+        712.355,
+        335.501,
+        669.15,
+        296.412,
+        581.533
+      ]
+    ],
+    "lungML": [
+      2643.38,
+      2569.4,
+      2488.52,
+      2437.56,
+      2395.8,
+      2346.81,
+      2349.45,
+      2412.85,
+      2514.51,
+      2594.95
+    ],
+    "nativeCT": {
+      "size": [
+        512,
+        512,
+        92
+      ],
+      "spacing": [
+        0.9765999913215637,
+        0.9765999913215637,
+        3.0
+      ],
+      "center": [
+        256.35408549073645,
+        250.21011698220326,
+        44.23333333333334
+      ],
+      "files": [
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung113-00.bin",
+          "bytes": 21036132,
+          "sha256": "b342c8bba238e46bfefe0f771a062965b0702ffb6efbb6eec93e09288269c1fd",
+          "crc": 2369340405
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung113-01.bin",
+          "bytes": 21004859,
+          "sha256": "740c968871c812b85d6b816ca061ec7a44cd017e9e79d33845e7f103112d572b",
+          "crc": 2027445253
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung113-02.bin",
+          "bytes": 21076321,
+          "sha256": "bfc88b14926d83fe57c03686951a34a929b1d937d577d7d7d38ef49586226a10",
+          "crc": 1824845158
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung113-03.bin",
+          "bytes": 21140143,
+          "sha256": "4a1dbf82dcde677d790b1613b214103f180aeea8b31ee31b7eecd86e8304a005",
+          "crc": 1288464453
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung113-04.bin",
+          "bytes": 21161267,
+          "sha256": "cddd02b34a2e4a5bbb07f809ba1fb46174fbca4206ea7eebbec3a97f4dbeb4f8",
+          "crc": 3947009152
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung113-05.bin",
+          "bytes": 21188405,
+          "sha256": "8d6a104419cc1177f549006801cd5997a9fa3a36bbddfabf4efa4593154b5035",
+          "crc": 1197394709
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung113-06.bin",
+          "bytes": 21184382,
+          "sha256": "431e0669d8c3a36745413b1448fdaff6863ad80c52c8f8cd27f48e29bd05a4d1",
+          "crc": 1949877659
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung113-07.bin",
+          "bytes": 21161672,
+          "sha256": "eaf3b5f5f9384b19c66f195c69ac4a91eca05c79431f040c2e336d519e10f632",
+          "crc": 3555199940
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung113-08.bin",
+          "bytes": 21103595,
+          "sha256": "8570f8f4068f942899fd7afa6ee5e40c4e96e5704bf7f65c27034383590e0eae",
+          "crc": 3653282368
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung113-09.bin",
+          "bytes": 21050042,
+          "sha256": "fda4565be9efb5f72b0d1468292d737d7d3752718ba346959ce11cc51619a788",
+          "crc": 1853454812
+        }
+      ]
+    },
+    "motion": {
+      "file": "lung113.flow.gz",
+      "sha256": "cef7148fefc6d8cec2a9b5aafde18e049637fcb45e0cca3def9cb5d664e8a545",
+      "bytes": 254932,
+      "shape": [
+        28,
+        23,
+        30
+      ],
+      "n": 10
+    }
+  },
+  {
+    "file": "lung115.nii.gz",
+    "sha256": "2d92e5a411afddfb863b4a1a2d2bc582bbd15694e0a90ce1b23b36a1d26bafd4",
+    "bytes": 688505,
+    "ct": {
+      "file": "lung115-ct.nii.gz",
+      "sha256": "dc6fc4e624d07ee2840f943ed9e2108dd05fca3c4961e1ffdf8600f81a8986b8",
+      "bytes": 15317906
+    },
+    "owner": {
+      "file": "lung115.lobes.gz",
+      "sha256": "085c2da1124808bbf3c53fe4cf47899ecfcbfb052d1d5b245f7b744c04be0c20",
+      "bytes": 440212
+    },
+    "case": "lung115",
+    "phases": [
+      0,
+      10,
+      20,
+      30,
+      40,
+      50,
+      60,
+      70,
+      80,
+      90
+    ],
+    "dimensions": [
+      116,
+      84,
+      128
+    ],
+    "pitch": 2.45,
+    "ml": [
+      [
+        687.379,
+        691.276,
+        574.465,
+        317.52,
+        658.129,
+        35.809,
+        360.741,
+        252.489
+      ],
+      [
+        679.335,
+        677.585,
+        561.745,
+        306.579,
+        658.981,
+        34.471,
+        351.271,
+        255.195
+      ],
+      [
+        657.908,
+        630.378,
+        524.229,
+        291.387,
+        640.275,
+        32.78,
+        358.065,
+        255.49
+      ],
+      [
+        610.392,
+        592.627,
+        493.435,
+        282.637,
+        581.965,
+        33.706,
+        366.138,
+        254.431
+      ],
+      [
+        585.598,
+        562.083,
+        481.464,
+        276.769,
+        540.421,
+        34.339,
+        365.506,
+        253.269
+      ],
+      [
+        578.465,
+        544.097,
+        484.611,
+        272.254,
+        520.92,
+        34.059,
+        366.771,
+        253.945
+      ],
+      [
+        592.186,
+        557.906,
+        508.685,
+        273.196,
+        520.788,
+        33.206,
+        357.491,
+        253.813
+      ],
+      [
+        625.878,
+        605.613,
+        536.524,
+        288.814,
+        567.465,
+        33.515,
+        346.976,
+        254.078
+      ],
+      [
+        671.202,
+        647.878,
+        559.921,
+        304.226,
+        621.922,
+        34.059,
+        339.917,
+        251.357
+      ],
+      [
+        695.188,
+        679.908,
+        571.215,
+        314.373,
+        649.143,
+        35.604,
+        354.109,
+        251.813
+      ]
+    ],
+    "lobeML": [
+      [
+        781.707,
+        772.776,
+        657.01,
+        349.843,
+        734.606
+      ],
+      [
+        771.727,
+        759.161,
+        640.535,
+        339.582,
+        730.922
+      ],
+      [
+        744.702,
+        713.693,
+        603.126,
+        326.873,
+        717.643
+      ],
+      [
+        692.354,
+        676.839,
+        572.507,
+        318.964,
+        667.559
+      ],
+      [
+        666.688,
+        644.609,
+        556.759,
+        314.828,
+        630.616
+      ],
+      [
+        659.424,
+        627.502,
+        558.666,
+        310.438,
+        613.606
+      ],
+      [
+        675.927,
+        634.444,
+        583.536,
+        310.418,
+        609.011
+      ],
+      [
+        713.192,
+        676.352,
+        616.021,
+        324.54,
+        639.526
+      ],
+      [
+        753.921,
+        722.17,
+        642.249,
+        338.787,
+        691.593
+      ],
+      [
+        779.196,
+        759.463,
+        656.454,
+        348.163,
+        725.847
+      ]
+    ],
+    "lungML": [
+      3295.94,
+      3241.93,
+      3106.04,
+      2928.22,
+      2813.5,
+      2769.64,
+      2813.34,
+      2969.63,
+      3148.72,
+      3269.12
+    ],
+    "nativeCT": {
+      "size": [
+        512,
+        512,
+        104
+      ],
+      "spacing": [
+        0.9765999913215637,
+        0.9765999913215637,
+        3.0
+      ],
+      "center": [
+        251.91828796367622,
+        227.18287963676198,
+        48.65
+      ],
+      "files": [
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung115-00.bin",
+          "bytes": 20499295,
+          "sha256": "6383de57571b5a217c00b461bd66c91c2f3f255f5c9a72cd964add4395401ceb",
+          "crc": 1294643764
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung115-01.bin",
+          "bytes": 20453126,
+          "sha256": "849c44a21bc4b5d0221fde2d9e8343c333074302bb64e37d321e8c46b48396c4",
+          "crc": 2645990168
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung115-02.bin",
+          "bytes": 20447563,
+          "sha256": "65bddcc24f3a08d5c571c9692ba922b6dcd75a3eeee82ff84ef6dd371bb13b42",
+          "crc": 1410574344
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung115-03.bin",
+          "bytes": 20467600,
+          "sha256": "71059c403607afcfd32462b59d154d51e0feaf1244cb4ba3871d4b7476a34657",
+          "crc": 628275846
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung115-04.bin",
+          "bytes": 20453025,
+          "sha256": "5338f92bdc4b94fb8349862adaedeae623379f7159b876205e60f179e173cd79",
+          "crc": 1130023235
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung115-05.bin",
+          "bytes": 20446680,
+          "sha256": "11e46faaba010544ebd5ff62faf00ad93c964a71f5ae6931ca39083313c23095",
+          "crc": 4153480651
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung115-06.bin",
+          "bytes": 20477761,
+          "sha256": "78331c38a18946a0c59820167dad78a1b8ededd905a572feeab8930f05489baa",
+          "crc": 410005347
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung115-07.bin",
+          "bytes": 20447718,
+          "sha256": "b33772a572e183202ba8176367f059f65e902bafce1c380170c93f9e6b79ccbd",
+          "crc": 186106732
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung115-08.bin",
+          "bytes": 20430691,
+          "sha256": "ca1f8802433e746b698fb5e3e9c78c89598e6758323af9bea7410f2fd4191088",
+          "crc": 3043722331
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung115-09.bin",
+          "bytes": 20400331,
+          "sha256": "377010fd9823b2517ace44514fa26b75382a482a5f58711c28f6a13d9f967244",
+          "crc": 3610953616
+        }
+      ]
+    },
+    "motion": {
+      "file": "lung115.flow.gz",
+      "sha256": "a14a6a51e58ddc77dc28322ae929b6706472d406c6ed154accc3008c2b20966e",
+      "bytes": 264783,
+      "shape": [
+        29,
+        21,
+        32
+      ],
+      "n": 10
+    }
+  },
+  {
+    "file": "lung117.nii.gz",
+    "sha256": "a84d9249a97d146d6aca65395351341ce008f7dd058858f8518fa7f0a7ef6d57",
+    "bytes": 669502,
+    "ct": {
+      "file": "lung117-ct.nii.gz",
+      "sha256": "917acbdb21ba3985b8424b8f85de1e9111a05800f68eafcddf5f916d34616ba9",
+      "bytes": 15699652
+    },
+    "owner": {
+      "file": "lung117.lobes.gz",
+      "sha256": "163935378f97cd4c6856342f00d15a93eae3701affc4841049cafe8824c365b5",
+      "bytes": 401217
+    },
+    "case": "lung117",
+    "phases": [
+      0,
+      10,
+      20,
+      30,
+      40,
+      50,
+      60,
+      70,
+      80,
+      90
+    ],
+    "dimensions": [
+      120,
+      100,
+      104
+    ],
+    "pitch": 2.47319,
+    "ml": [
+      [
+        739.88,
+        520.362,
+        604.139,
+        246.294,
+        471.333,
+        33.947,
+        451.607,
+        239.577
+      ],
+      [
+        683.0,
+        502.179,
+        546.276,
+        237.611,
+        449.08,
+        30.074,
+        449.459,
+        244.433
+      ],
+      [
+        624.244,
+        471.197,
+        513.267,
+        225.085,
+        424.876,
+        29.741,
+        428.053,
+        239.456
+      ],
+      [
+        574.126,
+        460.396,
+        489.986,
+        206.326,
+        424.513,
+        30.27,
+        437.977,
+        237.021
+      ],
+      [
+        556.048,
+        447.734,
+        465.252,
+        206.72,
+        414.65,
+        30.679,
+        434.18,
+        234.797
+      ],
+      [
+        539.786,
+        447.341,
+        464.571,
+        198.914,
+        411.851,
+        30.467,
+        429.596,
+        239.471
+      ],
+      [
+        548.439,
+        443.529,
+        476.628,
+        203.452,
+        405.029,
+        31.012,
+        429.142,
+        236.415
+      ],
+      [
+        598.754,
+        457.37,
+        514.19,
+        215.101,
+        410.792,
+        32.6,
+        433.348,
+        236.083
+      ],
+      [
+        662.472,
+        476.189,
+        545.716,
+        236.476,
+        441.486,
+        34.158,
+        425.345,
+        241.559
+      ],
+      [
+        725.872,
+        506.339,
+        590.615,
+        243.132,
+        462.937,
+        36.866,
+        452.409,
+        244.705
+      ]
+    ],
+    "lobeML": [
+      [
+        864.165,
+        618.14,
+        696.964,
+        287.893,
+        569.88
+      ],
+      [
+        805.466,
+        600.67,
+        634.183,
+        277.117,
+        551.107
+      ],
+      [
+        740.71,
+        563.666,
+        602.22,
+        262.391,
+        518.143
+      ],
+      [
+        695.653,
+        555.318,
+        581.719,
+        243.741,
+        518.966
+      ],
+      [
+        673.293,
+        540.366,
+        556.436,
+        246.355,
+        511.153
+      ],
+      [
+        656.008,
+        540.139,
+        553.953,
+        238.028,
+        506.674
+      ],
+      [
+        665.248,
+        537.115,
+        562.177,
+        240.922,
+        503.855
+      ],
+      [
+        716.601,
+        551.278,
+        602.92,
+        253.193,
+        507.936
+      ],
+      [
+        778.51,
+        570.436,
+        638.676,
+        270.649,
+        533.226
+      ],
+      [
+        849.014,
+        605.814,
+        684.562,
+        282.625,
+        560.648
+      ]
+    ],
+    "lungML": [
+      3037.04,
+      2868.54,
+      2687.13,
+      2595.4,
+      2527.6,
+      2494.8,
+      2509.32,
+      2631.93,
+      2791.5,
+      2982.66
+    ],
+    "nativeCT": {
+      "size": [
+        512,
+        512,
+        91
+      ],
+      "spacing": [
+        0.9765999913215637,
+        0.9765999913215637,
+        3.0
+      ],
+      "center": [
+        270.13618672720634,
+        281.182879636762,
+        38.983333333333334
+      ],
+      "files": [
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung117-00.bin",
+          "bytes": 21790863,
+          "sha256": "03d9680706dce0dc7a27eeb54213baac1e5086ef8da53136b99bea6c8587dd61",
+          "crc": 780898540
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung117-01.bin",
+          "bytes": 21843934,
+          "sha256": "9e6f4dce745d99d665b2820166b2d99e2e0d960037c1d61a429de0ae43724bed",
+          "crc": 2206512859
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung117-02.bin",
+          "bytes": 21775155,
+          "sha256": "0863b9accec032fdc5f4a6da99ac3d5214746f7457e69624435d5953c5db6e73",
+          "crc": 536016753
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung117-03.bin",
+          "bytes": 21764996,
+          "sha256": "43d0884b4e15f9fd60eae6041cada1e98a251fe4680038fcc4e40fc673b02fbb",
+          "crc": 1134686166
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung117-04.bin",
+          "bytes": 21802510,
+          "sha256": "a559f472434dcb955336f3a3b8ea2677e5661723e8b0db1dca67cc547db8a8ed",
+          "crc": 201408641
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung117-05.bin",
+          "bytes": 21842102,
+          "sha256": "eb4df26cad11f3d0e4282eb13da834ae332ba00b2797c8700870c750a4dff35e",
+          "crc": 3412588612
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung117-06.bin",
+          "bytes": 21765297,
+          "sha256": "1e83a5d6c21f7cf0c2031ba46cf1598815dd30ed2a8887d18d01039a057e92f2",
+          "crc": 706656261
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung117-07.bin",
+          "bytes": 21867413,
+          "sha256": "9f06b33e2fdd3d3ddb1e4998f599e4c1e434578a3044f95c36ce594454f97e09",
+          "crc": 29136662
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung117-08.bin",
+          "bytes": 21718482,
+          "sha256": "06e151dd385a122ef280bba4b16225d1837b93dab2cf51fda00f0521c2d691e5",
+          "crc": 181596380
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung117-09.bin",
+          "bytes": 21776993,
+          "sha256": "b6b2f425c3ac20aed77bd62af2ec6024ea4b200bb42278037ef0064e8530cdda",
+          "crc": 396166682
+        }
+      ]
+    },
+    "motion": {
+      "file": "lung117.flow.gz",
+      "sha256": "ccfaefb0e302531c5729a81fce9c18c6cf35177e15093db7bbbc711c11e595ff",
+      "bytes": 283409,
+      "shape": [
+        30,
+        25,
+        26
+      ],
+      "n": 10
+    }
+  },
+  {
+    "file": "lung118.nii.gz",
+    "sha256": "172413d04248a2871a68f861df766d1f99a97642a9509937bb27a5aef5317392",
+    "bytes": 391474,
+    "ct": {
+      "file": "lung118-ct.nii.gz",
+      "sha256": "69b5cb3484c37ff7a8f048dd5f9bad6dac9721f913b34c144c5337ca73331ced",
+      "bytes": 9987637
+    },
+    "owner": {
+      "file": "lung118.lobes.gz",
+      "sha256": "66dbc029f34b39fdf3f40261fdea049db05d15f533d161672354cd1c3ecbbb0e",
+      "bytes": 262480
+    },
+    "case": "lung118",
+    "phases": [
+      0,
+      10,
+      20,
+      30,
+      40,
+      50,
+      60,
+      70,
+      80,
+      90
+    ],
+    "dimensions": [
+      104,
+      68,
+      108
+    ],
+    "pitch": 2.45,
+    "ml": [
+      [
+        574.083,
+        356.521,
+        374.55,
+        9.427,
+        182.679,
+        12.721,
+        200.93,
+        145.179
+      ],
+      [
+        554.244,
+        349.726,
+        366.947,
+        9.691,
+        177.165,
+        9.28,
+        200.944,
+        142.752
+      ],
+      [
+        532.626,
+        334.3,
+        351.947,
+        11.574,
+        172.944,
+        8.382,
+        196.724,
+        144.517
+      ],
+      [
+        493.949,
+        321.785,
+        342.079,
+        10.765,
+        163.885,
+        4.647,
+        193.062,
+        142.341
+      ],
+      [
+        462.434,
+        313.564,
+        323.358,
+        8.191,
+        163.606,
+        3.324,
+        196.194,
+        146.208
+      ],
+      [
+        436.331,
+        311.373,
+        306.358,
+        8.985,
+        163.694,
+        4.029,
+        201.518,
+        145.061
+      ],
+      [
+        417.86,
+        306.196,
+        303.637,
+        5.941,
+        154.811,
+        2.544,
+        203.136,
+        140.546
+      ],
+      [
+        458.993,
+        319.902,
+        322.505,
+        5.088,
+        157.106,
+        4.382,
+        204.724,
+        143.635
+      ],
+      [
+        520.479,
+        328.035,
+        349.344,
+        7.103,
+        167.267,
+        6.412,
+        193.959,
+        139.267
+      ],
+      [
+        563.877,
+        348.329,
+        364.197,
+        9.677,
+        178.944,
+        9.265,
+        198.68,
+        143.988
+      ]
+    ],
+    "lobeML": [
+      [
+        644.403,
+        402.123,
+        429.284,
+        9.589,
+        213.733
+      ],
+      [
+        621.864,
+        398.0,
+        421.883,
+        9.767,
+        207.931
+      ],
+      [
+        599.346,
+        381.113,
+        402.87,
+        11.763,
+        204.577
+      ],
+      [
+        558.096,
+        371.01,
+        391.484,
+        11.201,
+        191.4
+      ],
+      [
+        525.146,
+        363.987,
+        376.12,
+        8.526,
+        191.887
+      ],
+      [
+        503.451,
+        363.369,
+        358.211,
+        9.39,
+        193.863
+      ],
+      [
+        482.181,
+        360.605,
+        358.863,
+        6.029,
+        182.744
+      ],
+      [
+        526.627,
+        371.662,
+        376.813,
+        5.083,
+        185.721
+      ],
+      [
+        586.705,
+        376.888,
+        400.813,
+        7.133,
+        193.438
+      ],
+      [
+        632.002,
+        395.147,
+        418.811,
+        9.644,
+        207.704
+      ]
+    ],
+    "lungML": [
+      1699.13,
+      1659.45,
+      1599.67,
+      1523.19,
+      1465.67,
+      1428.28,
+      1390.42,
+      1465.91,
+      1564.98,
+      1663.31
+    ],
+    "nativeCT": {
+      "size": [
+        512,
+        512,
+        88
+      ],
+      "spacing": [
+        0.9765999913215637,
+        0.9765999913215637,
+        3.0
+      ],
+      "center": [
+        248.35408549073645,
+        226.37354105485088,
+        40.333333333333336
+      ],
+      "files": [
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung118-00.bin",
+          "bytes": 19887239,
+          "sha256": "1cff620854bd294b50b40b881339e33cf8d6e764b214435b4ab58aa30f902667",
+          "crc": 3917101891
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung118-01.bin",
+          "bytes": 19936408,
+          "sha256": "f7ac75d503fa53f381d91fda18f932ebe1256db792f1d7507b05e5a75032cdff",
+          "crc": 1495162995
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung118-02.bin",
+          "bytes": 19971181,
+          "sha256": "1b37a9b0db9e3620252edf9ecb301066dd6733e58f34be3f904f391a2b6dfb85",
+          "crc": 4020308634
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung118-03.bin",
+          "bytes": 19939069,
+          "sha256": "33d592ea61f11272cca2a407c30b439002278161423118a423ee754f6be07fdf",
+          "crc": 2362043564
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung118-04.bin",
+          "bytes": 19975993,
+          "sha256": "ddc5c523dcb8dd31520e6e0735dbd66832d813cf8e91ee284dea689e7b3611ef",
+          "crc": 3139470475
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung118-05.bin",
+          "bytes": 19973947,
+          "sha256": "f5f5051a5b59eb65c9906abb7a541a3535a99bddf8a2f3305a6db374daef8b7e",
+          "crc": 2596215973
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung118-06.bin",
+          "bytes": 19947889,
+          "sha256": "30d55a8452bef1023d0621aa0dc9b58d502f1194e6fba3abb8d85c442b2fb312",
+          "crc": 2126090613
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung118-07.bin",
+          "bytes": 19936447,
+          "sha256": "ebfc9b02affe6cb12d009c5d4cc7cb79a15f66e4cabbdd7cafd87c9ad6e3fd90",
+          "crc": 1369282797
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung118-08.bin",
+          "bytes": 20004285,
+          "sha256": "93c331f5fc78042ba5b3f45f8d1d3c1d6bf3e082f1811ddd1bbab0dbce8f2934",
+          "crc": 2131538645
+        },
+        {
+          "file": "https://raw.githubusercontent.com/NickFromBDIC/NickFromBDIC.github.io/8afde6a1b8133f36e98f3dade11716090b5e4edf/native/lung118-09.bin",
+          "bytes": 19907295,
+          "sha256": "22b137a79c22dea33b8a8cf8d24becbc59fa7088aaa030771f7d1720b6210d44",
+          "crc": 2078900354
+        }
+      ]
+    },
+    "motion": {
+      "file": "lung118.flow.gz",
+      "sha256": "9a44202b686f2709f187e179a21e02109402325cef9eee6d72fe0f5d9ee6e450",
+      "bytes": 184719,
+      "shape": [
+        26,
+        17,
+        27
+      ],
+      "n": 10
+    }
+  }
+]
