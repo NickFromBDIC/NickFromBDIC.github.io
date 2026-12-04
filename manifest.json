@@ -1,0 +1,442 @@
+{
+  "lung100-00": {
+    "bytes": 30796156,
+    "sha256": "6e3af4a713e156eae43ebb0c0ab84787d554fc2ac9ca0b5a0cf42afb7813f2ae"
+  },
+  "lung100-01": {
+    "bytes": 30876535,
+    "sha256": "baaf96ce3f6067238188b91c602d1f3b527d5d1a07f24d9a7d6dded15ce2c5b3"
+  },
+  "lung100-02": {
+    "bytes": 30634265,
+    "sha256": "acd621a489a368fc6b116c532ed906e000e6376c12bc288242bed72ece12c7bd"
+  },
+  "lung100-03": {
+    "bytes": 30924592,
+    "sha256": "6b7e1711b432bfa35c202051f3ff325f90decb0d1777ba3297acd0acf5971265"
+  },
+  "lung100-04": {
+    "bytes": 30628889,
+    "sha256": "b0d995167e90285b1edf6a1ea2deb05e9f20f01205f6d408937c17b0fca3e8c6"
+  },
+  "lung100-05": {
+    "bytes": 30747224,
+    "sha256": "cf2320e3a948e25ad9b38b66e69472fec0f92df93f3229f815f81211befc17ec"
+  },
+  "lung100-06": {
+    "bytes": 30737321,
+    "sha256": "616a364a72d1886a672a3507b76f348c14abe59861c4bb3cd518fa00ba5e0ac8"
+  },
+  "lung100-07": {
+    "bytes": 30538624,
+    "sha256": "af305a2c7839cd0208b8045fdedde48851de6543b621c9527bc654aa6aa4aa98"
+  },
+  "lung100-08": {
+    "bytes": 30790291,
+    "sha256": "bb470b6139999767dea708943c352b42187671be5d6e2f43a08aebf63026f185"
+  },
+  "lung100-09": {
+    "bytes": 30562653,
+    "sha256": "4d63ec49e12ad77ceb0507247fda5049f01857acfb7b769d8be6e98fa9d70ae8"
+  },
+  "lung103-00": {
+    "bytes": 26592289,
+    "sha256": "3c7a00997b026034e43f399d99d468bf93f3a89167f945e1d93e6d448532a06c"
+  },
+  "lung103-01": {
+    "bytes": 26524123,
+    "sha256": "bc9097d35830234b7759bfccd01be9f6e50f5c882b37af00e2391ae98353cbff"
+  },
+  "lung103-02": {
+    "bytes": 26628135,
+    "sha256": "8b4a60a0b9a0a1e15412249ae8d7f0161f91579481fa61d8262d49d2fd767ea9"
+  },
+  "lung103-03": {
+    "bytes": 26590882,
+    "sha256": "1f563af9b2077a6a52c739377c2fd15466bc012540092ac2ece5c2227b20640f"
+  },
+  "lung103-04": {
+    "bytes": 26637232,
+    "sha256": "56938bccb95cb3fc1320791953a34b3ef505daba5c8ec7e0c66fb88d815ad62a"
+  },
+  "lung103-05": {
+    "bytes": 26548505,
+    "sha256": "65597a6c17b0fbd6a71a27717cc906501bfe555fc1d173c0b55bfe256ea137c7"
+  },
+  "lung103-06": {
+    "bytes": 26668441,
+    "sha256": "6d1162d669543555c5d0393214217960178550604950fd47353df6af2ad3f1be"
+  },
+  "lung103-07": {
+    "bytes": 26667113,
+    "sha256": "6f56224a2182e3f218c91fedb511f4aec70b59b86e6008384c235a3d310fabb9"
+  },
+  "lung103-08": {
+    "bytes": 26537224,
+    "sha256": "e996fac22ea43947702ef160493dbd40fb7e0b638325e25fad57244c4d112deb"
+  },
+  "lung103-09": {
+    "bytes": 26494837,
+    "sha256": "ca788023dc71f0ab1afbacc9373cd912e79d4bbf8c267f76bed4e8520b7c1443"
+  },
+  "lung104-00": {
+    "bytes": 24155131,
+    "sha256": "22900e36bfe06886ac0fac87eac488f8ffe0964e6f4d323a101847f3dc88aaed"
+  },
+  "lung104-01": {
+    "bytes": 24205748,
+    "sha256": "641a933d594d87c60e63e8b389ed8f3589809f2324b3c8c94a3380a62a97b5e6"
+  },
+  "lung104-02": {
+    "bytes": 24362501,
+    "sha256": "42b57ee047cc35950eafb481164e1cca099bc566cf3e363570865308aefbcd0b"
+  },
+  "lung104-03": {
+    "bytes": 24200934,
+    "sha256": "f714f24a0991ee8dfe4c35cb173f8d55ba818aadac31b5dde12d58f839b639ac"
+  },
+  "lung104-04": {
+    "bytes": 24279411,
+    "sha256": "acb7d21154d308c3b6cf31e2ac3df84d3c9b873fc055d1ba1fce4becc0a9f55b"
+  },
+  "lung104-05": {
+    "bytes": 24193966,
+    "sha256": "9d1052185a14c8f6be4d15d70a1e3c4ea8e5808c28db4f67e44dd1438b5dbc03"
+  },
+  "lung104-06": {
+    "bytes": 24343084,
+    "sha256": "ab64615a88f07d1083787c4a2f4b9c0dcdbad6732f3e90508db85516a30afa80"
+  },
+  "lung104-07": {
+    "bytes": 24255265,
+    "sha256": "66d5cd06de7ce2ee8817de1412684e9cc64f8df4e7370eb45b9d8c23e355167a"
+  },
+  "lung104-08": {
+    "bytes": 24260115,
+    "sha256": "6144d129665e39dcc4ce4a91940fbe7c712d7698c2c79504498e5e547a26b56c"
+  },
+  "lung104-09": {
+    "bytes": 24070402,
+    "sha256": "25bcff52b8332b011a94b1f8645955d74ac55f093398aeaa33ed0f37cc1284b8"
+  },
+  "lung106-00": {
+    "bytes": 23759602,
+    "sha256": "33465e50292455bc220a1d9dabdb8bc50d7352b18ec015245ef96435bdcdaf30"
+  },
+  "lung106-01": {
+    "bytes": 23875800,
+    "sha256": "43bc6351ea849c5035a2c0ff8790d8184ff1c892ef6f50a62cd9b2058da60320"
+  },
+  "lung106-02": {
+    "bytes": 23878842,
+    "sha256": "2954ef2cd9a3aa542b935176abd64f9a0c58ddec9396d8671e8347dae399a556"
+  },
+  "lung106-03": {
+    "bytes": 23938272,
+    "sha256": "b974a7d95df606e5a75c45921cc365d070f23fba3a79ad49ccd5e3f91a0ca75a"
+  },
+  "lung106-04": {
+    "bytes": 23894286,
+    "sha256": "ec760b2d27752eefed0ccf321091df176af4eff8b378a6e607378d56cb227705"
+  },
+  "lung106-05": {
+    "bytes": 23917998,
+    "sha256": "46979bb022c10d9fd9bed0cbe3a4297fc56b7541ebcdb7cbb87fa60a377cb3d5"
+  },
+  "lung106-06": {
+    "bytes": 23865041,
+    "sha256": "23847d72481139b938b8d9477ec502aaa1b01e71faff8d0a300d11321e2a5a64"
+  },
+  "lung106-07": {
+    "bytes": 23892539,
+    "sha256": "b81f6e0acb5cf4c235a31abb9fb20547866e3818a43dcafb8a532297d349e2d3"
+  },
+  "lung106-08": {
+    "bytes": 23855011,
+    "sha256": "395b34b8e1b05ff85455f6f1ae4ce5b2fa66de5dfce0c30115ec5c6190f193b2"
+  },
+  "lung106-09": {
+    "bytes": 23890664,
+    "sha256": "7aad020f546b3ebcf409c637f9c1e27c453ae1c0c811fe7e9729e50f2063f02e"
+  },
+  "lung107-00": {
+    "bytes": 24065213,
+    "sha256": "941b22574030967fabb69b39ef3c2dc76408bff2735130758fdee90210bdf4d1"
+  },
+  "lung107-01": {
+    "bytes": 24125172,
+    "sha256": "44ed1fb2dc015cb9709555b11fe2a6bdecd4523aa361d7e7032dc8c658f42f5b"
+  },
+  "lung107-02": {
+    "bytes": 24163721,
+    "sha256": "184d0a21cb3e31f940ddfeb11ff03e9e0c45a6de0b847e403e35347d0a7de977"
+  },
+  "lung107-03": {
+    "bytes": 24134994,
+    "sha256": "5c0a73521ccc60c7515cddd6f6b5ecad30267a71e2ac6bdeaae637a037eb8be3"
+  },
+  "lung107-04": {
+    "bytes": 24172200,
+    "sha256": "7bac5d29e3f8ad98aa4343fbf0acf2341dde584d665de52b592d07a9a3d2b07b"
+  },
+  "lung107-05": {
+    "bytes": 24196506,
+    "sha256": "c48dea279b4fbc45d52daa00f84717712cb0e40fb2c1ae8248259ced829f2b74"
+  },
+  "lung107-06": {
+    "bytes": 24173425,
+    "sha256": "378ec1fe23c6949cc9b61efba19bf303a0ed42740d3ae6f3aaf88ea6276fbad0"
+  },
+  "lung107-07": {
+    "bytes": 24165429,
+    "sha256": "d01a116bb3c90f894f075c68ada71e4f93847c34f0d63145d18b2e57c15369f8"
+  },
+  "lung107-08": {
+    "bytes": 24058771,
+    "sha256": "941db2886ba39b51dfd1f3dd21895d290ac448bb397e1788f0fcd4a636aff027"
+  },
+  "lung107-09": {
+    "bytes": 24116706,
+    "sha256": "b47f04340832da65345c61cb38a27bc153b06727fd5276d372451095c4a091ac"
+  },
+  "lung109-00": {
+    "bytes": 24488965,
+    "sha256": "edbbf461987e45127aeab6ef9ae04cf5312327475a924892bfa153560fcb5d83"
+  },
+  "lung109-01": {
+    "bytes": 24545376,
+    "sha256": "cd53c67b2c9b303f825f46fbe69329c502a49b7b9ae08f56b18be5a86feab193"
+  },
+  "lung109-02": {
+    "bytes": 24529816,
+    "sha256": "59068ab6c576ca3d15069d6cdc4adf558e9fbf6e437342545c06b328902eac7f"
+  },
+  "lung109-03": {
+    "bytes": 24510442,
+    "sha256": "8116d992946f22940d75b1393bfd7c7feb6d4a010c86566bd61dfeadabf5fcd3"
+  },
+  "lung109-04": {
+    "bytes": 24461973,
+    "sha256": "818a4a70ab7ea6a61a6954989006c3964100bbfc8bc22283b49b4bd4c9edaa24"
+  },
+  "lung109-05": {
+    "bytes": 24525286,
+    "sha256": "c38eac4ae903ddd679e2c17f81ec0a619fd52f80baf8c2415f75897dd44e5cf1"
+  },
+  "lung109-06": {
+    "bytes": 24465044,
+    "sha256": "4b2caf21d3074cb38c0a84d6d73c4e8cea868c485510498af5646c6895ebc5f0"
+  },
+  "lung109-07": {
+    "bytes": 24400689,
+    "sha256": "4ad130f9be297ff622832a4261cc6c1e337d6b7a89628dd6b213dc1272c4aa08"
+  },
+  "lung109-08": {
+    "bytes": 24483265,
+    "sha256": "0520d50dc940a2ba70230faf0b00ddf3479deb8861285250ffc4dc89872448fb"
+  },
+  "lung109-09": {
+    "bytes": 24470976,
+    "sha256": "e4378a6e4ff3ecd2132a5c26d13ff165d2c7b5d45ec06becfc97d86881f15e93"
+  },
+  "lung110-00": {
+    "bytes": 29017200,
+    "sha256": "480fe1fa6364e092519fe195df4bb0561fd1694f9d3364ed16d6c30415f6f7b1"
+  },
+  "lung110-01": {
+    "bytes": 28990309,
+    "sha256": "24dab2529f9ca56314cdf41ecbb497fdf94a10465969185466e07114ae6236cf"
+  },
+  "lung110-02": {
+    "bytes": 29030718,
+    "sha256": "ce6f64d5fffd2a2011b99deed4ed7879669daebeb89d2f5cfc5e848758eb348d"
+  },
+  "lung110-03": {
+    "bytes": 28937121,
+    "sha256": "a0931450b994e31fb2d6c192a74702b6c72c117864aaf46ab6852c9cdd6db73f"
+  },
+  "lung110-04": {
+    "bytes": 28953654,
+    "sha256": "c174b2c2abce701189b1fc48fb3e2da6de6bb8a453a814d071b100ac6130bc9d"
+  },
+  "lung110-05": {
+    "bytes": 28896187,
+    "sha256": "93cb9aa2a2e7cc3c7283e207d9eba54c028f5dde776a84b56e2098ee4a9a6a8b"
+  },
+  "lung110-06": {
+    "bytes": 28951628,
+    "sha256": "0d7ef92cc7cbe8f29a5595efb4d7333bceed157b5d74ddb354ce237dffdfeb1c"
+  },
+  "lung110-07": {
+    "bytes": 28889283,
+    "sha256": "3afd4500328abae1376c3f4ca1fc807ea6baff42b4e02588021984cab7929b37"
+  },
+  "lung110-08": {
+    "bytes": 28877745,
+    "sha256": "90d5cbc3ac657ab04b82cee58dabdf568c4a817c3fbb6cbf4b1547c2d4c3a083"
+  },
+  "lung110-09": {
+    "bytes": 28925460,
+    "sha256": "e16242fabfaf14642d27087745831b2dd8a1e70a99c95395f89ef56fa08142e8"
+  },
+  "lung113-00": {
+    "bytes": 21036132,
+    "sha256": "b342c8bba238e46bfefe0f771a062965b0702ffb6efbb6eec93e09288269c1fd"
+  },
+  "lung113-01": {
+    "bytes": 21004859,
+    "sha256": "740c968871c812b85d6b816ca061ec7a44cd017e9e79d33845e7f103112d572b"
+  },
+  "lung113-02": {
+    "bytes": 21076321,
+    "sha256": "bfc88b14926d83fe57c03686951a34a929b1d937d577d7d7d38ef49586226a10"
+  },
+  "lung113-03": {
+    "bytes": 21140143,
+    "sha256": "4a1dbf82dcde677d790b1613b214103f180aeea8b31ee31b7eecd86e8304a005"
+  },
+  "lung113-04": {
+    "bytes": 21161267,
+    "sha256": "cddd02b34a2e4a5bbb07f809ba1fb46174fbca4206ea7eebbec3a97f4dbeb4f8"
+  },
+  "lung113-05": {
+    "bytes": 21188405,
+    "sha256": "8d6a104419cc1177f549006801cd5997a9fa3a36bbddfabf4efa4593154b5035"
+  },
+  "lung113-06": {
+    "bytes": 21184382,
+    "sha256": "431e0669d8c3a36745413b1448fdaff6863ad80c52c8f8cd27f48e29bd05a4d1"
+  },
+  "lung113-07": {
+    "bytes": 21161672,
+    "sha256": "eaf3b5f5f9384b19c66f195c69ac4a91eca05c79431f040c2e336d519e10f632"
+  },
+  "lung113-08": {
+    "bytes": 21103595,
+    "sha256": "8570f8f4068f942899fd7afa6ee5e40c4e96e5704bf7f65c27034383590e0eae"
+  },
+  "lung113-09": {
+    "bytes": 21050042,
+    "sha256": "fda4565be9efb5f72b0d1468292d737d7d3752718ba346959ce11cc51619a788"
+  },
+  "lung115-00": {
+    "bytes": 20499295,
+    "sha256": "6383de57571b5a217c00b461bd66c91c2f3f255f5c9a72cd964add4395401ceb"
+  },
+  "lung115-01": {
+    "bytes": 20453126,
+    "sha256": "849c44a21bc4b5d0221fde2d9e8343c333074302bb64e37d321e8c46b48396c4"
+  },
+  "lung115-02": {
+    "bytes": 20447563,
+    "sha256": "65bddcc24f3a08d5c571c9692ba922b6dcd75a3eeee82ff84ef6dd371bb13b42"
+  },
+  "lung115-03": {
+    "bytes": 20467600,
+    "sha256": "71059c403607afcfd32462b59d154d51e0feaf1244cb4ba3871d4b7476a34657"
+  },
+  "lung115-04": {
+    "bytes": 20453025,
+    "sha256": "5338f92bdc4b94fb8349862adaedeae623379f7159b876205e60f179e173cd79"
+  },
+  "lung115-05": {
+    "bytes": 20446680,
+    "sha256": "11e46faaba010544ebd5ff62faf00ad93c964a71f5ae6931ca39083313c23095"
+  },
+  "lung115-06": {
+    "bytes": 20477761,
+    "sha256": "78331c38a18946a0c59820167dad78a1b8ededd905a572feeab8930f05489baa"
+  },
+  "lung115-07": {
+    "bytes": 20447718,
+    "sha256": "b33772a572e183202ba8176367f059f65e902bafce1c380170c93f9e6b79ccbd"
+  },
+  "lung115-08": {
+    "bytes": 20430691,
+    "sha256": "ca1f8802433e746b698fb5e3e9c78c89598e6758323af9bea7410f2fd4191088"
+  },
+  "lung115-09": {
+    "bytes": 20400331,
+    "sha256": "377010fd9823b2517ace44514fa26b75382a482a5f58711c28f6a13d9f967244"
+  },
+  "lung117-00": {
+    "bytes": 21790863,
+    "sha256": "03d9680706dce0dc7a27eeb54213baac1e5086ef8da53136b99bea6c8587dd61"
+  },
+  "lung117-01": {
+    "bytes": 21843934,
+    "sha256": "9e6f4dce745d99d665b2820166b2d99e2e0d960037c1d61a429de0ae43724bed"
+  },
+  "lung117-02": {
+    "bytes": 21775155,
+    "sha256": "0863b9accec032fdc5f4a6da99ac3d5214746f7457e69624435d5953c5db6e73"
+  },
+  "lung117-03": {
+    "bytes": 21764996,
+    "sha256": "43d0884b4e15f9fd60eae6041cada1e98a251fe4680038fcc4e40fc673b02fbb"
+  },
+  "lung117-04": {
+    "bytes": 21802510,
+    "sha256": "a559f472434dcb955336f3a3b8ea2677e5661723e8b0db1dca67cc547db8a8ed"
+  },
+  "lung117-05": {
+    "bytes": 21842102,
+    "sha256": "eb4df26cad11f3d0e4282eb13da834ae332ba00b2797c8700870c750a4dff35e"
+  },
+  "lung117-06": {
+    "bytes": 21765297,
+    "sha256": "1e83a5d6c21f7cf0c2031ba46cf1598815dd30ed2a8887d18d01039a057e92f2"
+  },
+  "lung117-07": {
+    "bytes": 21867413,
+    "sha256": "9f06b33e2fdd3d3ddb1e4998f599e4c1e434578a3044f95c36ce594454f97e09"
+  },
+  "lung117-08": {
+    "bytes": 21718482,
+    "sha256": "06e151dd385a122ef280bba4b16225d1837b93dab2cf51fda00f0521c2d691e5"
+  },
+  "lung117-09": {
+    "bytes": 21776993,
+    "sha256": "b6b2f425c3ac20aed77bd62af2ec6024ea4b200bb42278037ef0064e8530cdda"
+  },
+  "lung118-00": {
+    "bytes": 19887239,
+    "sha256": "1cff620854bd294b50b40b881339e33cf8d6e764b214435b4ab58aa30f902667"
+  },
+  "lung118-01": {
+    "bytes": 19936408,
+    "sha256": "f7ac75d503fa53f381d91fda18f932ebe1256db792f1d7507b05e5a75032cdff"
+  },
+  "lung118-02": {
+    "bytes": 19971181,
+    "sha256": "1b37a9b0db9e3620252edf9ecb301066dd6733e58f34be3f904f391a2b6dfb85"
+  },
+  "lung118-03": {
+    "bytes": 19939069,
+    "sha256": "33d592ea61f11272cca2a407c30b439002278161423118a423ee754f6be07fdf"
+  },
+  "lung118-04": {
+    "bytes": 19975993,
+    "sha256": "ddc5c523dcb8dd31520e6e0735dbd66832d813cf8e91ee284dea689e7b3611ef"
+  },
+  "lung118-05": {
+    "bytes": 19973947,
+    "sha256": "f5f5051a5b59eb65c9906abb7a541a3535a99bddf8a2f3305a6db374daef8b7e"
+  },
+  "lung118-06": {
+    "bytes": 19947889,
+    "sha256": "30d55a8452bef1023d0621aa0dc9b58d502f1194e6fba3abb8d85c442b2fb312"
+  },
+  "lung118-07": {
+    "bytes": 19936447,
+    "sha256": "ebfc9b02affe6cb12d009c5d4cc7cb79a15f66e4cabbdd7cafd87c9ad6e3fd90"
+  },
+  "lung118-08": {
+    "bytes": 20004285,
+    "sha256": "93c331f5fc78042ba5b3f45f8d1d3c1d6bf3e082f1811ddd1bbab0dbce8f2934"
+  },
+  "lung118-09": {
+    "bytes": 19907295,
+    "sha256": "22b137a79c22dea33b8a8cf8d24becbc59fa7088aaa030771f7d1720b6210d44"
+  }
+}
