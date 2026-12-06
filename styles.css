@@ -33,6 +33,7 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .wordmark { display: flex; align-items: center; gap: 12px; white-space: nowrap; text-decoration: none; font-size: 1.125rem; font-weight: 600; line-height: 1.35; }
 .monogram { background: var(--blue); color: white; display: grid; place-items: center; width: 41px; height: 41px; border-radius: 6px; font-family: Georgia, serif; font-size: 1.25rem; font-weight: 400; }
 nav { display: flex; flex-wrap: wrap; column-gap: 25px; align-items: center; font-size: .9rem; }
+.workstations { display: flex; flex-wrap: wrap; align-items: center; column-gap: inherit; }
 nav a { display: inline-flex; align-items: center; min-height: 40px; white-space: nowrap; text-decoration: none; color: var(--muted); }
 nav .nav-contact { color: var(--blue); font-weight: 600; margin-left: 12px; gap: 6px; }
 
@@ -148,6 +149,11 @@ footer a { text-decoration: none; white-space: nowrap; }
   .portrait { width: 220px; height: 220px; }
   .site-header { margin: 0 20px; padding-inline: 18px; }
 }
+@media (max-width: 1100px) {
+  nav { column-gap: 16px; }
+  footer .workstations { flex-basis: 100%; order: -1; margin-bottom: 6px; }
+  footer .workstations a { display: inline-flex; align-items: center; min-height: 36px; }
+}
 @media (max-width: 980px) {
   .page-shell { grid-template-columns: 195px minmax(0, 1fr); gap: 35px; margin: 0 28px; padding-top: 39px; }
   .portrait { width: 195px; height: 195px; }
@@ -186,13 +192,19 @@ footer a { text-decoration: none; white-space: nowrap; }
   .availability { margin-top: 10px; padding-top: 10px; }
   .lab-link { max-width: 200px; margin-top: 8px; }
 }
+@media (min-width: 701px) and (max-width: 900px) {
+  .site-header { padding-block: 8px; }
+  nav { justify-content: flex-end; column-gap: 20px; }
+  nav .workstations { flex-basis: 100%; order: 1; justify-content: flex-end; }
+}
 @media (max-width: 700px) {
   html { scroll-padding-top: 24px; }
   .site-header { position: static; padding: 17px 8px 13px; flex-wrap: wrap; gap: 13px; }
   .wordmark { font-size: 1.0625rem; }
   .monogram { width: 35px; height: 35px; font-size: 1.0625rem; }
   nav { width: 100%; justify-content: space-between; column-gap: 8px; font-size: .875rem; }
-  nav a { min-height: 36px; }
+  nav a { min-height: 38px; }
+  .workstations { flex-basis: 100%; justify-content: space-between; }
   nav .nav-contact { display: none; }
   .page-shell { display: block; margin: 0 22px; padding-top: 26px; }
   .profile { display: grid; grid-template-columns: 95px minmax(0, 1fr); gap: 0 18px; align-items: start; padding-bottom: 20px; border-bottom: 1px solid var(--line); margin-bottom: 28px; }
@@ -230,7 +242,7 @@ footer a { text-decoration: none; white-space: nowrap; }
   footer { font-size: .8125rem; }
 }
 @media (max-width: 380px) {
-  nav { display: grid; grid-template-columns: repeat(3, max-content); }
+  nav { font-size: .8125rem; column-gap: 6px; }
 }
 @media (max-width: 360px) {
   .page-shell { margin-inline: 18px; }
