@@ -1899,8 +1899,9 @@ async function startVR(simulated,handsOnly=false){
    xr.sim.stereoEnabled=false;
   }
   xr.handsOnly=handsOnly;xr.trackedHands=0;xr.waitOpen=new Set(['left','right']);xr.ctHD=false;
+  xr.pinchStarts=new Set();xr.warnedHand=false;handStatus('handNone');
   session=await navigator.xr.requestSession('immersive-vr',handsOnly?
-   {requiredFeatures:['hand-tracking'],optionalFeatures:['local-floor','layers']}:
+   {requiredFeatures:['hand-tracking'],optionalFeatures:['local-floor','layers','tracked-sources']}:
    {optionalFeatures:simulated?['local-floor','hand-tracking']:['local-floor','hand-tracking','layers']});
   xr.session=session;
   session.addEventListener('end',()=>{if(xr.session===session)finishXR()},{once:true});
@@ -1922,12 +1923,23 @@ async function startVR(simulated,handsOnly=false){
   xr.ref=ref;
   xr.ref.addEventListener('reset',()=>{xr.anchorNext=true});
   for(const name of ['select','squeeze']){
-   session.addEventListener(name+'start',e=>xr.selected.add(e.inputSource));
-   session.addEventListener(name+'end',e=>xr.selected.delete(e.inputSource));
+   session.addEventListener(name+'start',e=>{
+    const src=e.inputSource;
+    if(session!==xr.session||session.visibilityState==='hidden')return;
+    if(handSource(src)){
+     if(name!=='select')return;
+     // Preserve short native pinches that start and end between rendered frames.
+     xr.pinchStarts.add(src);
+    }
+    xr.selected.add(src);
+   });
+   session.addEventListener(name+'end',e=>{
+    if(name==='select'||!handSource(e.inputSource))xr.selected.delete(e.inputSource);
+   });
   }
   session.addEventListener('visibilitychange',()=>{
    if(xr.session!==session)return;
-   if(session.visibilityState!=='visible')releaseInputs();
+   if(session.visibilityState!=='visible'){releaseInputs();handStatus('handFocus')}
    else if(!xr.frameCount)xr.anchorNext=true;
    watchXR(session);
   });
@@ -1940,7 +1952,13 @@ async function startVR(simulated,handsOnly=false){
  }catch(e){
   console.warn('XR entry',xr.stage,e);
   if(session&&xr.session===session)stopXRWithNotice(xr.stage+' / '+e.name);
-  else if(!session){if(xr.sim)finishXR();xrMessage(t(simulated?'simFailed':handsOnly?'handsMissing':'needHeadset'))}
+  else if(!session){
+   if(xr.sim)finishXR();
+   if(handsOnly){
+    const denied=e.name==='SecurityError'||e.name==='NotAllowedError';
+    xrMessage(t(denied?'handPermission':'handsMissing')+'  ·  '+e.name);
+   }else xrMessage(t(simulated?'simFailed':'needHeadset'));
+  }
  }finally{if(!session||xr.session===session){xr.starting=false;xrLabels()}}
 }
 async function endVR(){
@@ -2081,12 +2099,26 @@ function renderTables(eye){
  }
  gl.bindVertexArray(null);gl.activeTexture(gl.TEXTURE0);
 }
+function drawHand(eye,joints,col){
+ // Draw measured joints only. Missing bones stay open instead of snapping to the wrist.
+ const pts=joints.map(p=>p&&project(eye,p)),lines=[],dots=[];
+ for(let k=0;k<pts.length;k++){
+  const p=pts[k];if(!p||p[3]<.04)continue;
+  dots.push(...p,0,0);
+  if(k===0)continue;
+  const prev=pts[k===1||k%5===0?0:k-1];
+  if(prev&&prev[3]>.04)lines.push(...prev,0,0,...p,0,0);
+ }
+ if(lines.length)simpleDraw(lines,gl.LINES,1,col);
+ if(dots.length)simpleDraw(dots,gl.POINTS,2,col,clampXR(eye.vp.height*.0045,4,9));
+}
 function renderCursors(eye){
  const g=xr.graphics;gl.useProgram(g.solid);gl.bindVertexArray(g.vao);gl.bindBuffer(gl.ARRAY_BUFFER,g.buffer);
  gl.disable(gl.DEPTH_TEST);
  for(const s of xr.inputs.values()){
   if(!s.cursor)continue;
   const a=project(eye,s.ray.o),b=project(eye,s.cursor),col=s.down?[1,.69,.37,1]:s.left?[.32,.86,.78,1]:[.97,.96,.76,1];
+  if(s.joints)drawHand(eye,s.joints,col);
   if(!xr.sim&&a[3]>.01)simpleDraw([...a,0,0,...b,0,0],gl.LINES,1,col);
   if(s.tips){
    const tips=s.tips.map(v=>project(eye,v)).filter(v=>v[3]>.03);
@@ -2318,9 +2350,9 @@ function xrLoop(now,frameXR){
     if(!questBrowser||!useMotion()||before!==sampledIndex())dirty=true;
    }
    if(xr.sim)simInput(dt);
-   else if(xr.session.visibilityState==='visible'){
+   else if(!xr.session.visibilityState||xr.session.visibilityState==='visible'){
     try{hardwareInput(frameXR)}catch(e){
-     releaseInputs();if(!xr.inputWarning)console.warn('XR tracking',e);xr.inputWarning=true;
+     releaseInputs();handStatus('handError');if(!xr.inputWarning)console.warn('XR tracking',e);xr.inputWarning=true;
     }
    }
    if(ready&&dirty){refreshSection();dirty=false}
@@ -2359,7 +2391,15 @@ function xrLoop(now,frameXR){
 Object.assign(copy,{
  handsVR:['Hands VR','纯手势 VR'],handsHelp:['Enter VR with hands only. Point and pinch to select, hold to drag, use two pinches to zoom.','纯手势进入 VR。指向后捏合选择，持续捏合拖动，双手捏合缩放。'],
  handsMissing:['Hands VR needs hand tracking. Enable it on your headset and allow hand access in the browser.','请在头显开启手部追踪，并允许浏览器使用手部数据。'],
- findHands:['Hands VR  ·  Hold open hands in front of you','纯手势 VR  ·  请将双手在面前张开'],
+ handPermission:['Hand access blocked. Check site permissions in Quest Browser, then reopen Hands VR.','手部权限受限。请检查 Quest 浏览器网站权限，再打开纯手势 VR。'],
+ handNone:['No hand data','未收到手部数据'],handControllers:['Controllers only','仅检测到手柄'],
+ handPose:['Hand detected · No pose','已发现手部，暂无位置'],handOpen:['Open your hand','请张开手指'],
+ handReady:['Tracking','正在追踪'],handRayOnly:['Hand pointer','手部指针'],handPinch:['Pinching','正在捏合'],
+ handError:['Hand input interrupted','手部输入中断'],handFocus:['VR is out of focus','VR 未获得焦点'],
+ findHands:['Enable hand tracking and raise your hands','请开启手部追踪，将双手抬到视野内'],
+ restPads:['Put controllers down, then raise open hands','请放下手柄，在面前张开双手'],
+ showHands:['Keep your hands in view and spread your fingers','请将手保持在视野内，并张开手指'],
+ focusHands:['Close the system overlay to resume','请关闭系统浮窗，返回 VR'],
  pinchHelp:['Pinch to select or drag  ·  Two pinches to zoom','捏合选取或拖动  ·  双手捏合缩放'],
  cutHelp:['Pinch and drag to cut  ·  Open to stop','捏合拖动切割  ·  松开停止'],
  hdOn:['HD CT  ·  Finer sampling. Playback may slow down.','高清 CT  ·  采样更细，播放可能变慢。'],
@@ -2489,9 +2529,13 @@ function makePanel(b){
   const msg=performance.now()<xr.noticeUntil?xr.noticeText:t(xr.tool)+'    /    '+xr.scale.toFixed(2)+'×    /    '+(lang?'仅供研究':'Research only');
   const status=ready&&useMotion()&&frame()[2]>0&&performance.now()>=xr.noticeUntil?
     t('motionText')+' '+(visualIndex()+1)+' / 120   ·   '+(xr.tool==='blade'?t('previewOnly'):t(xr.tool)):msg;
-  const hands=xr.handsOnly||xr.trackedHands;
-  const hint=xr.trackedHands?t(xr.tool==='blade'?'cutHelp':'pinchHelp'):t('findHands');
-  textAt(hands&&performance.now()>=xr.noticeUntil&&(!playing||!xr.trackedHands)?hint:status,23,960,26,mint,594);
+  if(!xr.sim&&(xr.handsOnly||xr.trackedHands)){
+   const code=xr.handCode||'handNone';
+   const hint=({handNone:'findHands',handControllers:'restPads',handOpen:'showHands',handPose:'showHands',handFocus:'focusHands',handError:'findHands'})[code];
+   const line=hint?t(hint):playing||performance.now()<xr.noticeUntil?status:t(xr.tool==='blade'?'cutHelp':'pinchHelp');
+   textAt(t(code)+(xr.handLabel?'    '+xr.handLabel:''),23,944,25,hint?'#ffd196':mint,594,'left',650);
+   textAt(line,23,978,23,sub,594);
+  }else textAt(status,23,960,26,mint,594);
  }else{
   textAt($('sourceTitle').textContent,24,46,34,'#f5fbff',360,'left',650);
   textAt(ready?$('sourceTime').textContent:'…',615,46,26,mint,220,'right');
@@ -2716,7 +2760,8 @@ function bladeActive(){
  return false;
 }
 function releaseInputs(){
- for(const [key,s] of xr.inputs)if(key.hand&&s.down)xr.waitOpen?.add(key.handedness);
+ for(const [key,s] of xr.inputs)if(s.hand&&s.down)xr.waitOpen?.add(key.handedness);
+ xr.pinchStarts?.clear();
  xr.inputs.clear();xr.selected.clear();xr.double=null;xr.keys.clear();xr.tracePair=null;
  if(xr.pointers)for(const p of xr.pointers){p.held=false;p.pressed=false;p.events=[]}
 }
@@ -2731,13 +2776,13 @@ function handleRays(rays){
   let st=xr.inputs.get(key);
   if(!st){st={down:false,action:null,left};xr.inputs.set(key,st)}
   const rising=down&&!st.down;
-  st.ray=ray;st.p=p;st.down=down;st.tips=device.tips;
+  st.ray=ray;st.p=p;st.down=down;st.tips=device.tips;st.joints=device.joints;st.hand=device.hand;
   // A drag remains owned by its initial target until release, even across a panel.
   if(!down){st.action=null;st.stroke=null}
   let ui=st.action&&st.action!=='panel'?null:boardAt(ray);
   // A second pinch can join a grab without aiming both rays at a small organ.
-  const join=rising&&device.tips&&!ui&&(xr.tool==='turn'||xr.tool==='move')&&
-   [...xr.inputs.values()].some(v=>v!==st&&v.down&&v.tips&&v.action===xr.tool);
+  const join=rising&&device.hand&&!ui&&(xr.tool==='turn'||xr.tool==='move')&&
+   [...xr.inputs.values()].some(v=>v!==st&&v.down&&v.hand&&v.action===xr.tool);
   const hit=rising&&ready&&!join?(questBrowser&&xr.tool==='blade'?bladeHit(ray):pickLungs(ray,xr.tool==='blade')):null;
   if(hit&&ui&&hit.dist<ui.dist)ui=null;
   if(st.hover?.button!==ui?.button&&st.hover?.button?.label!==ui?.button?.label)xr.repaint=true;
@@ -2770,7 +2815,8 @@ function handleRays(rays){
  }
  if(!pointed&&probeXY){probeXY=null;readProbe()}
  for(const [key,s] of xr.inputs)if(!seen.has(key)){
-  if(key.hand&&s.down)xr.waitOpen?.add(key.handedness);
+  if(s.hand&&s.down)xr.waitOpen?.add(key.handedness);
+  xr.selected.delete(key);
   xr.inputs.delete(key);xr.repaint=true;
  }
  if(grabs.length>1){
@@ -2795,38 +2841,119 @@ function handleRays(rays){
   dirty=true;
  }
 }
-function hardwareInput(frameXR){
- const rays=[];
- let tracked=0;
- for(const src of frameXR.session.inputSources){
-  if(xr.handsOnly&&!src.hand)continue;
-  const pose=src.targetRaySpace&&frameXR.getPose(src.targetRaySpace,xr.ref);
-  let ray=pose?{o:xyz(pose.transform.position),d:mul(axis3(pose.transform.matrix,2),-1)}:null;
-  let down=xr.selected.has(src)||!!src.gamepad?.buttons[0]?.pressed||!!src.gamepad?.buttons[1]?.pressed;
-  let p=ray?.o,tips;
-  if(src.hand&&frameXR.getJointPose){
-   const index=src.hand.get('index-finger-tip'),thumb=src.hand.get('thumb-tip');
-   if(!index||!thumb)continue;
-   const a=frameXR.getJointPose(index,xr.ref),b=frameXR.getJointPose(thumb,xr.ref);
-   if(!a||!b)continue;
-   const i=xyz(a.transform.position),j=xyz(b.transform.position);
-   p=mul(vadd(i,j),.5);tips=[i,j];
-   if(!ray&&xr.head){
-    const delta=vsub(p,xyz(xr.head.position));
-    if(mag(delta)>.08)ray={o:p,d:unit(delta)};
-   }
-   if(!ray)continue;
-   const gap=mag(vsub(i,j)),last=xr.inputs.get(src);
-   // Require an open hand after entry or tracking loss, even if the device ID changed.
-   if(gap>.031)xr.waitOpen?.delete(src.handedness);
-   down=!xr.waitOpen?.has(src.handedness)&&gap<(last?.down ? .031 : .021);
-   tracked++;
-  }else if(src.gripSpace){const grip=frameXR.getPose(src.gripSpace,xr.ref);if(grip)p=xyz(grip.transform.position)}
-  if(!ray||!p)continue;
-  rays.push({key:src,left:src.handedness==='left',ray,p,down,tips});
+// A hand can arrive as a joint set, a native pinch pointer, or a pose-only
+// tracked source. Never promote a generic controller to a hand.
+function handSource(src){
+ return !!src.hand||Array.from(src.profiles||[]).some(name=>/(^|-)hands?(-|$)/i.test(name));
+}
+const handJointNames=['wrist','thumb-metacarpal','thumb-phalanx-proximal','thumb-phalanx-distal','thumb-tip',
+ ...['index-finger','middle-finger','ring-finger','pinky-finger'].flatMap(f=>['metacarpal','phalanx-proximal','phalanx-intermediate','phalanx-distal','tip'].map(j=>f+'-'+j))];
+const jointLayouts=new WeakMap();
+function handPoints(frame,hand){
+ if(!hand)return null;
+ let layout=jointLayouts.get(hand);
+ if(!layout){
+  const spaces=[],indices=[];
+  handJointNames.forEach((name,i)=>{
+   const space=hand.get?.(name)||hand[name];
+   if(space){indices.push(i);spaces.push(space)}
+  });
+  if(!spaces.length)return null;
+  layout={spaces,indices,data:new Float32Array(spaces.length*16)};
+  jointLayouts.set(hand,layout);
  }
- if(tracked!==xr.trackedHands){xr.trackedHands=tracked;xr.repaint=true}
- handleRays(rays);
+ const {spaces,indices,data}=layout,points=new Array(25).fill(null);
+ let bulk=false;
+ if(frame.fillPoses){
+  data.fill(NaN);
+  try{frame.fillPoses(spaces,xr.ref,data);bulk=true}catch{}
+ }
+ for(let i=0;i<spaces.length;i++){
+  const k=indices[i],j=16*i+12;
+  if(bulk&&data[j+3]===1&&Number.isFinite(data[j]+data[j+1]+data[j+2])){
+   points[k]=[data[j],data[j+1],data[j+2]];continue;
+  }
+  // A single hidden joint may cause fillPoses to return false for the batch.
+  // Recover the pointer and pinch joints independently.
+  if(bulk&&k!==0&&k!==4&&k!==5&&k!==9)continue;
+  let pose;
+  try{pose=frame.getJointPose?.(spaces[i],xr.ref)}catch{}
+  if(!pose)try{pose=frame.getPose?.(spaces[i],xr.ref)}catch{}
+  const v=pose?.transform?.position;
+  if(v&&Number.isFinite(v.x+v.y+v.z))points[k]=xyz(v);
+ }
+ return points;
+}
+function safePose(frame,space){
+ if(!space)return null;
+ try{return frame.getPose(space,xr.ref)?.transform||null}catch{return null}
+}
+function handRay(frame,src,ray){
+ let joints;
+ try{joints=handPoints(frame,src.hand)}catch(e){if(!ray&&!src.gripSpace)throw e}
+ const i=joints?.[9],j=joints?.[4];
+ const pair=i&&j,grip=safePose(frame,src.gripSpace);
+ const p=pair?mul(vadd(i,j),.5):i||j||joints?.[5]||joints?.[0]||(grip&&xyz(grip.position))||ray?.o;
+ if(!p)return null;
+ if(!ray&&xr.head){
+  const delta=vsub(p,xyz(xr.head.position));
+  if(mag(delta)>.06)ray={o:p,d:unit(delta)};
+ }
+ if(!ray)return null;
+ const btn=src.gamepad?.buttons?.[0],held=xr.selected.has(src)||!!btn?.pressed||btn?.value>.8;
+ const active=held||xr.pinchStarts?.has(src),last=xr.inputs.get(src);
+ const gap=pair?mag(vsub(i,j)):Infinity;
+ // Never start a drag from a pinch held across launch, tracking loss or a case switch.
+ // A pointer-only hand can rearm on an idle frame even without joint data.
+ if(!pair&&!active&&last?.down&&last.tips)xr.waitOpen?.add(src.handedness);
+ if(!active&&(pair?gap>.026:!last?.down))xr.waitOpen?.delete(src.handedness);
+ const blocked=!!xr.waitOpen?.has(src.handedness);
+ const down=!blocked&&(active||gap<(last?.down ? .028 : .021));
+ return {key:src,hand:true,left:src.handedness==='left',ray,p,down,blocked,joints,tips:pair?[i,j]:null};
+}
+function handStatus(code,label='',n=0){
+ if(xr.handCode!==code||xr.handLabel!==label||xr.trackedHands!==n)xr.repaint=true;
+ xr.handCode=code;xr.handLabel=label;xr.trackedHands=n;
+}
+function hardwareInput(frameXR){
+ const rays=[],session=frameXR.session,active=Array.from(session.inputSources||[]);
+ const sources=new Set(active);
+ // Some runtimes expose trackedSources only when the optional feature is granted.
+ try{for(const src of Array.from(session.trackedSources||[]))if(handSource(src))sources.add(src)}catch{}
+ const hands=new Map();
+ let reported=0,failed=false,controllers=false;
+ for(const src of sources){
+  try{
+   const hand=handSource(src);
+   if(!hand&&(src.gripSpace||src.gamepad||src.profiles?.some(p=>p.includes('touch'))))controllers=true;
+   if(!hand&&xr.handsOnly)continue;
+   if(hand)reported++;
+   const pose=safePose(frameXR,src.targetRaySpace);
+   let ray=pose?.matrix&&pose.position?{o:xyz(pose.position),d:mul(axis3(pose.matrix,2),-1)}:null;
+   if(ray&&(!ray.o.every(Number.isFinite)||!(mag(ray.d)>.5)))ray=null;
+   if(hand){
+    const result=handRay(frameXR,src,ray);
+    if(!result)continue;
+    const side=src.handedness==='left'||src.handedness==='right'?src.handedness:src;
+    // Some browsers expose the same hand through both lists. Prefer the active pointer.
+    if(!hands.has(side))hands.set(side,result);
+   }else if(ray){
+    const grip=safePose(frameXR,src.gripSpace);
+    const down=xr.selected.has(src)||!!src.gamepad?.buttons[0]?.pressed||!!src.gamepad?.buttons[1]?.pressed;
+    rays.push({key:src,left:src.handedness==='left',ray,p:grip?xyz(grip.position):ray.o,down});
+   }
+  }catch(e){
+   failed=true;
+   if(!xr.warnedHand){xr.warnedHand=true;console.warn('XR input source',e)}
+  }
+ }
+ xr.pinchStarts?.clear();
+ const usable=[...hands.values()];
+ const label=usable.map(h=>(h.left?'L':'R')+(h.down?' ●':h.blocked?' …':' ✓')).join('   ');
+ const code=!usable.length?(failed?'handError':reported?'handPose':controllers?'handControllers':'handNone'):
+  usable.every(h=>h.blocked)?'handOpen':usable.some(h=>h.down)?'handPinch':usable.some(h=>h.tips)?'handReady':'handRayOnly';
+ handStatus(code,label,usable.length);
+ handleRays(rays.concat(usable));
 }
 function fitSim(){
  if(!xr.sim)return;
