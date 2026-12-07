@@ -2913,10 +2913,11 @@ function cutPoint(st,hit){
  else{
   const delta=vsub(p,prev),length=mag(delta);
   const jump=Math.abs(dot3(delta,dir)),across=Math.sqrt(Math.max(0,length*length-jump*jump));
-  // No disconnected restart, depth cliff or deep drift around a silhouette.
+  // Allow a little more travel along a curved surface. Keep the original
+  // local cliff limit and sample spacing, including on longer drags.
   const maxStep=Math.max(3.2,1.55*META.pitch);
-  if(length>24||jump>maxStep+Math.min(3,across*.65)||
-     dot3(vsub(p,s.points[0]),s.axis)>Math.max(12,5*META.pitch))return stopStroke(st);
+  if(length>27||jump>maxStep+Math.min(3.75,across*.78)||
+     dot3(vsub(p,s.points[0]),s.axis)>Math.max(14.4,6*META.pitch))return stopStroke(st);
   if(length<.7){st.cursor=hit.world;return}
   // A fast mouse or hand can cross a gap between two valid end samples.
   // Validate the intervening rays before committing any part of this segment.
