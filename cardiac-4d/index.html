@@ -441,7 +441,7 @@ int cineMaterial(vec3 q,vec3 d){
     return clamp(int((cineAlt?cell.a:cell.g)*255.+.5),0,7);
 }
 #endif
-uniform bool ctMode, cineCT;
+uniform bool ctMode, cineCT, hdCT;
 uniform vec2 ctRange;
 uniform float ctDensity;
 float windowAt(vec3 q,vec3 d){
@@ -621,10 +621,11 @@ void main(){
             vec3 n=normalAt(p,id);
             float light=.47+.44*max(0.,dot(n,normalize(-across*.55+up*.78+eye*.72)))+.23*max(0.,dot(n,-ray));
             float sum=0.,remain=1.;
-            // Coarser HU integration is limited to Quest smooth playback.
-            float stepLen=cineCT?2.55:(spatial?1.6:1.15);
+            // Use a finer HU integration step for HD inspection, restoring it after each stroke.
+            float stepLen=hdCT?(cineCT?1.6:1.15):cineCT?2.55:(spatial?1.6:1.15);
             float d=t+.18;
-            for(int k=0;k<135;k++){
+            for(int k=0;k<260;k++){
+                if(!hdCT&&k>=135)break;
                 if(d>=finish||remain<.018)break;
                 vec3 pos=src+ray*d;
                 // Sample both adjacent masks and HU using one shared warp.
@@ -1725,11 +1726,18 @@ function watchXR(session){
 function xrLabels(){
  $('simulate').disabled=xr.starting||!!xr.session||!ready;
  $('enterVr').disabled=xr.starting||!!xr.session||!ready;
+ const hands=$('handsVr');
+ if(hands){
+  hands.disabled=$('enterVr').disabled;hands.hidden=!questBrowser&&!xr.available;
+  hands.textContent=t('handsVR');setLabel(hands,t('handsHelp'));
+ }
  setLabel($('enterVr'),t(xr.available?'headsetOK':'needHeadset'));
  $('simTutor').textContent=t('simInstructions');
  xr.repaint=true;
 }
 function setupXR(){
+ const hands=document.createElement('button');hands.id='handsVr';hands.style.color='var(--mint)';
+ hands.onclick=()=>startVR(false,true);$('vrControls').append(hands);xrLabels();
  $('simulate').onclick=()=>startVR(true);$('enterVr').onclick=()=>startVR(false);
  $('exitSim').onclick=endVR;
  $('leftHand').onclick=()=>changeHand(0);$('rightHand').onclick=()=>changeHand(1);
@@ -1748,7 +1756,7 @@ function loadIwer(){
   const js=document.createElement('script');js.src=SIM_SCRIPT;js.onload=resolve;js.onerror=()=>reject(Error('IWER'));document.head.append(js);
  });
 }
-async function startVR(simulated){
+async function startVR(simulated,handsOnly=false){
  if(xr.session||xr.starting||!ready)return;
  if(!simulated&&(!navigator.xr||!isSecureContext)){xrMessage(t('needHeadset'));return}
  xr.starting=true;xr.failure='';xr.stage='session';xrLabels();$('vrNotice').hidden=true;
@@ -1761,7 +1769,10 @@ async function startVR(simulated){
    xr.sim.installRuntime({forceInstall:true});xr.sim.position.set(0,1.6,0);xr.sim.quaternion.set(0,0,0,1);
    xr.sim.stereoEnabled=false;
   }
-  session=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:simulated?['local-floor','hand-tracking']:['local-floor','hand-tracking','layers']});
+  xr.handsOnly=handsOnly;xr.trackedHands=0;xr.waitOpen=new Set(['left','right']);xr.ctHD=false;
+  session=await navigator.xr.requestSession('immersive-vr',handsOnly?
+   {requiredFeatures:['hand-tracking'],optionalFeatures:['local-floor','layers']}:
+   {optionalFeatures:simulated?['local-floor','hand-tracking']:['local-floor','hand-tracking','layers']});
   xr.session=session;
   session.addEventListener('end',()=>{if(xr.session===session)finishXR()},{once:true});
   xr.stage='adapter';watchXR(session);
@@ -1800,7 +1811,7 @@ async function startVR(simulated){
  }catch(e){
   console.warn('XR entry',xr.stage,e);
   if(session&&xr.session===session)stopXRWithNotice(xr.stage+' / '+e.name);
-  else if(!session){if(xr.sim)finishXR();xrMessage(t(simulated?'simFailed':'needHeadset'))}
+  else if(!session){if(xr.sim)finishXR();xrMessage(t(simulated?'simFailed':handsOnly?'handsMissing':'needHeadset'))}
  }finally{if(!session||xr.session===session){xr.starting=false;xrLabels()}}
 }
 async function endVR(){
@@ -1948,6 +1959,10 @@ function renderCursors(eye){
   if(!s.cursor)continue;
   const a=project(eye,s.ray.o),b=project(eye,s.cursor),col=s.down?[1,.69,.37,1]:s.left?[.32,.86,.78,1]:[.97,.96,.76,1];
   if(!xr.sim&&a[3]>.01)simpleDraw([...a,0,0,...b,0,0],gl.LINES,1,col);
+  if(s.tips){
+   const tips=s.tips.map(v=>project(eye,v)).filter(v=>v[3]>.03);
+   if(tips.length)simpleDraw(tips.flatMap(v=>[...v,0,0]),gl.POINTS,2,col,clampXR(eye.vp.height*.008,5,14));
+  }
   if(b[3]>.01){
    const px=clampXR(eye.vp.height*.007/Math.max(.25,b[3]),6,19);
    simpleDraw([...b,0,0],gl.POINTS,2,[.04,.12,.16,1],px+3);simpleDraw([...b,0,0],gl.POINTS,2,col,px);
@@ -2106,13 +2121,15 @@ function presentXR(a){
 }
 function adaptVolumeQuality(dt){
  const smooth=questBrowser&&playing&&useMotion();
- const mode=!playing?'paused':smooth?(ctMode?'cine':'motion'):ctMode?'ct':'surface';
- const [low,high]=({paused:[1100000,2600000],cine:[420000,1050000],motion:[640000,1750000],ct:[720000,1550000],surface:[1000000,2100000]})[mode];
+ const hd=ctMode&&xr.ctHD,cutting=bladeActive();
+ const mode=cutting?'stroke':!playing?(hd?'inspect':'paused'):hd?'hd':smooth?(ctMode?'cine':'motion'):ctMode?'ct':'surface';
+ const [low,high]=({stroke:[540000,1050000],inspect:[1700000,3650000],hd:[820000,1760000],
+  paused:[1100000,2600000],cine:[420000,1050000],motion:[640000,1750000],ct:[720000,1550000],surface:[1000000,2100000]})[mode];
  if(xr.qualityMode!==mode){
   xr.qualityMode=mode;xr.budget=high;xr.slowFrames=xr.fastFrames=0;return;
  }
  if(xr.layerFrames<6||dt<=0)return;
- if(smooth){
+ if(smooth||cutting||(questBrowser&&xr.tool==='blade')||hd){
   // Count missed display intervals, including intermittent drops at 90/120 Hz.
   // Only the organ buffer changes. Panels and pointer rays stay at XR resolution.
   const interval=1/(xr.session?.frameRate||72);
@@ -2211,6 +2228,13 @@ function xrLoop(now,frameXR){
 
 'use strict';
 Object.assign(copy,{
+ handsVR:['Hands VR','纯手势 VR'],handsHelp:['Enter VR with hands only. Point and pinch to select, hold to drag, use two pinches to zoom.','纯手势进入 VR。指向后捏合选择，持续捏合拖动，双手捏合缩放。'],
+ handsMissing:['Hands VR needs hand tracking. Enable it on your headset and allow hand access in the browser.','请在头显开启手部追踪，并允许浏览器使用手部数据。'],
+ findHands:['Hands VR  ·  Hold open hands in front of you','纯手势 VR  ·  请将双手在面前张开'],
+ pinchHelp:['Pinch to select or drag  ·  Two pinches to zoom','捏合选取或拖动  ·  双手捏合缩放'],
+ cutHelp:['Pinch and drag to cut  ·  Open to stop','捏合拖动切割  ·  松开停止'],
+ hdOn:['HD CT  ·  Finer sampling. Playback may slow down.','高清 CT  ·  采样更细，播放可能变慢。'],
+ hdOff:['Auto CT  ·  Adaptive playback quality','自动 CT  ·  根据播放负载调整清晰度'],
  xrStopped:['VR stopped. Return to the browser and try Enter VR again. Code','VR 已停止，请回到浏览器重试进入 VR。错误代码'],
  simulate:['VR simulator','VR 模拟器'],enterVr:['Enter VR','进入 VR'],exitSim:['Exit VR','退出 VR'],simHelp:['Controls','操作说明'],
  leftHand:['Left · 1','左手 · 1'],rightHand:['Right · 2','右手 · 2'],lockGrab:['Hold · F','锁定 · F'],stereo:['Stereo','双目'],
@@ -2288,7 +2312,7 @@ function makePanel(b){
   row(266,[['main','tools'],['layers','vrLayers'],['cases','vrCases']].map(([key,name])=>[t(name),()=>{
    if(key==='cases'){
     const ids=[...LIBRARY.map(v=>v.case),...localFiles.keys()];
-    xr.casePage=Math.max(0,Math.floor(ids.indexOf(activeId)/7));
+    xr.casePage=Math.max(0,Math.floor(ids.indexOf(activeId)/12));
    }
    xr.page=key;
   },xr.page===key]));
@@ -2306,15 +2330,25 @@ function makePanel(b){
     row(616,[['−',()=>xrZoom(.85)],[xr.scale.toFixed(2)+'×',()=>{xr.scale=1}],['+',()=>xrZoom(1/.85)]]);
    }
    row(697,[[t('realSize'),()=>{xr.scale=1}],[t('center'),recenter]]);
-   row(779,[...(META.slicer?[['CT',doClick('ctMode'),ctMode]]:[]),[t('tissue'),()=>switchMode(true),natural],[t('segment'),()=>switchMode(false),!natural&&!ctMode]]);
+   const modes=[...(META.slicer?[['CT',doClick('ctMode'),ctMode]]:[]),[t('tissue'),()=>switchMode(true),natural],[t('segment'),()=>switchMode(false),!natural&&!ctMode]];
+   if(ctMode)modes.push([lang?'高清 CT':'HD CT',()=>{xr.ctHD=!xr.ctHD;xrNote(t(xr.ctHD?'hdOn':'hdOff'))},!!xr.ctHD]);
+   row(779,modes);
    if(flowTextures.length)row(855,[[t('motionSource'),doClick('original'),!useMotion()],[t('motionSmooth')+' · 120',doClick('smooth'),useMotion()]],56);
    else textAt(t(xr.tool==='blade'?'previewOnly':xr.sim?'mouseHint':'handHint'),24,885,24,sub);
   }else if(xr.page==='cases'){
-   const ids=[...LIBRARY.map(v=>v.case),...localFiles.keys()],pageMax=Math.ceil(ids.length/7);
+   const ids=[...LIBRARY.map(v=>v.case),...localFiles.keys()],pageMax=Math.ceil(ids.length/12);
    const n=clampXR(xr.casePage||0,0,pageMax-1);
-   const stride=pageMax>1?60:69;
-   ids.slice(n*7,n*7+7).forEach((s,i)=>button(optionText(s),22,351+i*stride,596,stride-7,()=>vrSwitchCase(s),s===id));
-   if(pageMax>1)row(776,[['◀',()=>{xr.casePage=(n+pageMax-1)%pageMax}],[(n+1)+' / '+pageMax,()=>{}],['▶',()=>{xr.casePage=(n+1)%pageMax}]],57);
+   const summary=ids.length+(lang?' 例':' cases')+(lang?'   ·   Duke 仅含分割数据':'   ·   Duke cases contain labels only');
+   textAt(summary,23,360,24,sub,594);
+   const stride=pageMax>1?65:75;
+   ids.slice(n*12,n*12+12).forEach((s,i)=>{
+    const label=s==='ctcardio'?(lang?'冠脉 CT':'Coronary CT'):s==='ctp'?(lang?'灌注 CT':'Perfusion CT'):s==='slicerheart'?'SlicerHeart CT':optionText(s);
+    button(label,22+i%2*303,386+Math.floor(i/2)*stride,293,stride-8,()=>vrSwitchCase(s),s===id);
+   });
+   if(pageMax>1){
+    const pageBy=k=>{xr.casePage=(n+k+pageMax)%pageMax;xr.repaint=true};
+    row(778,[[lang?'上一页':'Prev page',()=>pageBy(-1)],[(n+1)+' / '+pageMax,()=>pageBy(1)],[lang?'下一页':'Next page',()=>pageBy(1)]],55);
+   }
    row(844,[[t('vrBack'),()=>{xr.importAfter=true;endVR()}]],64);
   }else{
    row(346,[[t('all'),doClick('all')],[t('pools'),doClick('pools')],[t('restore'),doClick('restore')]],57);
@@ -2326,7 +2360,9 @@ function makePanel(b){
   const msg=performance.now()<xr.noticeUntil?xr.noticeText:t(xr.tool)+'    /    '+xr.scale.toFixed(2)+'×    /    '+(lang?'仅供研究':'Research only');
   const status=ready&&useMotion()&&frame()[2]>0&&performance.now()>=xr.noticeUntil?
     t('motionText')+' '+(visualIndex()+1)+' / 120   ·   '+(xr.tool==='blade'?t('previewOnly'):t(xr.tool)):msg;
-  textAt(status,23,960,26,mint,594);
+  const hands=xr.handsOnly||xr.trackedHands;
+  const hint=xr.trackedHands?t(xr.tool==='blade'?'cutHelp':'pinchHelp'):t('findHands');
+  textAt(hands&&performance.now()>=xr.noticeUntil&&(!playing||!xr.trackedHands)?hint:status,23,960,26,mint,594);
  }else{
   textAt($('sourceTitle').textContent,24,46,34,'#f5fbff',360,'left',650);
   textAt(ready?$('sourceTime').textContent:'…',615,46,26,mint,220,'right');
@@ -2360,7 +2396,7 @@ function updatePanels(now){
    // Upload plain RGBA bytes. Canvas-to-GL copies can involve an internal framebuffer.
    const {width:w,height:h}=b.page;
    const upload=(y,rows)=>gl.texSubImage2D(gl.TEXTURE_2D,0,0,y,w,rows,gl.RGBA,gl.UNSIGNED_BYTE,b.ctx.getImageData(0,y,w,rows).data);
-   const state=[activeId,lang,xr.page,xr.tool,xr.scale,xr.radius,xr.history.length,playing,natural,ctMode,useMotion(),...visible].join('|');
+   const state=[activeId,lang,xr.page,xr.casePage,xr.tool,xr.scale,xr.radius,xr.history.length,playing,natural,ctMode,xr.ctHD,useMotion(),...visible].join('|');
    if(partial&&b.index===0&&b.controlsKey===state){upload(82,175);upload(925,h-925)}
    else upload(0,h);
    b.controlsKey=state;
@@ -2399,20 +2435,109 @@ function pickHeart(ray,unmodified=false){
  const p=xrSize().map((mm,i)=>(data[i]/255-.5)*mm),world=worldPoint(p);
  return {p,world,id:data[3]-1,dist:mag(vsub(world,ray.o))};
 }
+// Match the full shader's front intersection on the retained Quest CPU fields.
+// Read the sparse 32-byte blocks in place. Only index the current phase pair.
+function bladeGrid(field){
+ if(!field.mask)return {bytes:field};
+ const {mask,words}=field,offset=new Uint32Array(mask.length);
+ for(let i=0,p=1;i<mask.length;i++)if(mask[i]){offset[i]=p;p+=32}
+ return {bytes:new Uint8Array(words.buffer,words.byteOffset,words.byteLength),offset};
+}
+function bladeSample(grid,dims,channels,q,out,start){
+ const [w,h,d]=dims,{bytes,offset}=grid;
+ const x=clampXR(q[0]*w-.5,0,w-1),y=clampXR(q[1]*h-.5,0,h-1),z=clampXR(q[2]*d-.5,0,d-1);
+ const a=Math.floor(x),b=Math.floor(y),c=Math.floor(z),u=x-a,v=y-b,t=z-c;
+ out.fill(0,start,start+channels);
+ for(let i=0;i<8;i++){
+  const weight=(i&1?u:1-u)*(i&2?v:1-v)*(i&4?t:1-t);
+  if(!weight)continue;
+  let j=channels*(a+(i&1)+w*(b+((i>>1)&1)+h*(c+(i>>2))));
+  if(offset){
+   const p=offset[j>>5];if(!p)continue;
+   j=p-1+(j&31);
+  }
+  for(let n=0;n<channels;n++)out[start+n]+=weight*bytes[j+n];
+ }
+}
+function bladeHit(ray){
+ if(!ready||!visible.some(Boolean))return null;
+ const [a,b,f]=frame(),warp=useMotion()&&f>0;
+ const dims=META.dimensions,size=xrSize(),o=objectPoint(ray.o),dir=unit(objectDir(ray.d));
+ let t=0,end=Infinity;
+ for(let i=0;i<3;i++){
+  const inv=1/(dir[i]+1e-7),lo=(-.5*size[i]-o[i])*inv,hi=(.5*size[i]-o[i])*inv;
+  t=Math.max(t,Math.min(lo,hi));end=Math.min(end,Math.max(lo,hi));
+ }
+ if($('cut').checked){
+  const side=dot3(o,clip)-Number($('depth').value),slope=dot3(dir,clip);
+  if(Math.abs(slope)<1e-6){if(side>0)return null}
+  else if(slope<0)t=Math.max(t,-side/slope);else end=Math.min(end,-side/slope);
+ }
+ if(t>=end)return null;
+ const pair=xr.tracePair;
+ if(!pair||pair.source!==textures||pair.a!==a||pair.b!==b||pair.warp!==warp){
+  xr.tracePair={source:textures,a,b,warp,first:textures[a].slice(0,3).map(bladeGrid),
+   second:warp?textures[b].slice(0,3).map(bladeGrid):null,
+   flow:warp?{bytes:textures.traceFlow[a]}:null};
+ }
+ const {first,second,flow}=xr.tracePair,flowDims=warp?MOTION[activeId].shape:null;
+ const aux=!!visible[8],fa=new Float64Array(9),fb=new Float64Array(9),vec=new Float64Array(4);
+ const q=[0,0,0],r=[0,0,0],s=[0,0,0];
+ function sample(fields,uv,out){
+  bladeSample(fields[0],dims,4,uv,out,0);bladeSample(fields[1],dims,4,uv,out,4);
+  if(aux)bladeSample(fields[2],dims,1,uv,out,8);
+ }
+ function distance(at){
+  for(let i=0;i<3;i++)q[i]=(o[i]+dir[i]*at)/size[i]+.5;
+  if(warp){
+   bladeSample(flow,flowDims,4,q,vec,0);
+   for(let i=0;i<3;i++)r[i]=q[i]+(.5-f)*(vec[i]-128)*.125/size[i];
+   bladeSample(flow,flowDims,4,r,vec,0);
+   for(let i=0;i<3;i++){
+    const d=(vec[i]-128)*.125/size[i];r[i]=q[i]-f*d;s[i]=q[i]+(1-f)*d;
+   }
+   sample(first,r,fa);sample(second,s,fb);
+   for(let i=0;i<9;i++)fa[i]+=f*(fb[i]-fa[i]);
+  }else sample(first,q,fa);
+  fa[4]=Math.min(fa[4],255-fa[0]);fa[5]=Math.min(fa[5],255-Math.max(fa[1],fa[2],fa[3]));
+  let peak=aux?fa[8]:0;
+  for(let i=0;i<8;i++)if(visible[i])peak=Math.max(peak,fa[i]);
+  return (.5-peak/255)*2*META.truncation;
+ }
+ let prev=t;
+ for(let k=0;k<190&&t<=end;k++){
+  const d=distance(t);
+  if(d<0){
+   for(let j=0;j<4;j++){const mid=(prev+t)*.5;if(distance(mid)>0)prev=mid;else t=mid}
+   const p=inc(o,dir,t),world=worldPoint(p);
+   return {p,world,dist:mag(vsub(world,ray.o))};
+  }
+  prev=t;t+=Math.max(.42,d*.84);
+ }
+ return null;
+}
 function clearCarving(){
  if(xr.carveTex)gl.deleteTexture(xr.carveTex);
- xr.carveTex=null;xr.carveData=null;
+ xr.carveTex=null;xr.carveData=null;xr.carvePatch=null;xr.tracePair=null;
 }
 function resetCuts(){
  clearCarving();xr.history=xr.history.filter(h=>!h.points);xr.repaint=true;
 }
-function uploadCarving(){
+function uploadCarving(box){
  const dims=META.dimensions;
  gl.activeTexture(gl.TEXTURE6);
  if(!xr.carveTex)xr.carveTex=texture(xr.carveData,1,dims);
  else{
   gl.bindTexture(gl.TEXTURE_3D,xr.carveTex);
-  gl.texSubImage3D(gl.TEXTURE_3D,0,0,0,0,...dims,gl.RED,gl.UNSIGNED_BYTE,xr.carveData);
+  const {min:[x,y,z],max}=box;
+  const w=max[0]-x+1,h=max[1]-y+1,d=max[2]-z+1,count=w*h*d;
+  if(!xr.carvePatch||xr.carvePatch.length<count)xr.carvePatch=new Uint8Array(count);
+  let j=0;
+  for(let k=z;k<=max[2];k++)for(let row=y;row<=max[1];row++){
+   const off=x+dims[0]*(row+dims[1]*k);
+   xr.carvePatch.set(xr.carveData.subarray(off,off+w),j);j+=w;
+  }
+  gl.texSubImage3D(gl.TEXTURE_3D,0,x,y,z,w,h,d,gl.RED,gl.UNSIGNED_BYTE,xr.carvePatch);
  }
  gl.activeTexture(gl.TEXTURE0);
 }
@@ -2430,6 +2555,7 @@ function carveSegment(a,b,r){
   const index=x+w*(y+h*z),value=Math.round(127.5+(r-dist)*255/18);
   if(value>xr.carveData[index])xr.carveData[index]=Math.min(255,value);
  }
+ return {min,max};
 }
 function undoVR(){
  const h=xr.history.pop();
@@ -2448,13 +2574,19 @@ function cutPoint(st,hit){
  }
  const p=hit.p;
  if(prev&&mag(vsub(prev,p))<.7)return;
- if(!s.points.length)xr.history.push(s);
+ if(!s.points.length){xr.history.push(s);xr.repaint=true}
  if(prev&&mag(vsub(prev,p))>28)s.points.push(null);
- carveSegment(s.points.at(-1)||p,p,s.radius);s.points.push(p);
- st.cursor=hit.world;uploadCarving();xr.repaint=true;
+ const box=carveSegment(s.points.at(-1)||p,p,s.radius);s.points.push(p);
+ st.cursor=hit.world;uploadCarving(box);
+}
+function bladeActive(){
+ if(xr.tool!=='blade')return false;
+ for(const st of xr.inputs.values())if(st.down&&st.action==='blade')return true;
+ return false;
 }
 function releaseInputs(){
- xr.inputs.clear();xr.selected.clear();xr.double=null;xr.keys.clear();
+ for(const [key,s] of xr.inputs)if(key.hand&&s.down)xr.waitOpen?.add(key.handedness);
+ xr.inputs.clear();xr.selected.clear();xr.double=null;xr.keys.clear();xr.tracePair=null;
  if(xr.pointers)for(const p of xr.pointers){p.held=false;p.pressed=false;p.events=[]}
 }
 function grabStart(s){
@@ -2468,11 +2600,14 @@ function handleRays(rays){
   let st=xr.inputs.get(key);
   if(!st){st={down:false,action:null,left};xr.inputs.set(key,st)}
   const rising=down&&!st.down;
-  st.ray=ray;st.p=p;st.down=down;
+  st.ray=ray;st.p=p;st.down=down;st.tips=device.tips;
   // A drag remains owned by its initial target until release, even across a panel.
   if(!down){st.action=null;st.stroke=null}
   let ui=st.action&&st.action!=='panel'?null:boardAt(ray);
-  const hit=rising&&ready?pickHeart(ray,xr.tool==='blade'):null;
+  // A second pinch can join a grab without aiming both rays at a small organ.
+  const join=rising&&device.tips&&!ui&&(xr.tool==='turn'||xr.tool==='move')&&
+   [...xr.inputs.values()].some(v=>v!==st&&v.down&&v.tips&&v.action===xr.tool);
+  const hit=rising&&ready&&!join?(questBrowser&&xr.tool==='blade'?bladeHit(ray):pickHeart(ray,xr.tool==='blade')):null;
   if(hit&&ui&&hit.dist<ui.dist)ui=null;
   if(st.hover?.button!==ui?.button&&st.hover?.button?.label!==ui?.button?.label)xr.repaint=true;
   st.hover=ui;
@@ -2484,6 +2619,8 @@ function handleRays(rays){
   if(rising){
    if(ui){
     st.action='panel';st.scrub=ui.button?.scrub;ui.button?.run(ui.x);xr.repaint=true;
+   }else if(join){
+    st.action=xr.tool;st.startDistance=distance;grabStart(st);
    }else if(hit){
     st.startDistance=hit.dist;st.action=xr.tool;
     if(st.action==='turn'||st.action==='move')grabStart(st);
@@ -2497,11 +2634,14 @@ function handleRays(rays){
     }
    }else st.action='empty';
   }else if(down&&st.action==='panel'&&st.scrub&&ui?.button?.scrub)ui.button.run(ui.x);
-  else if(down&&st.action==='blade'&&ready)cutPoint(st,pickHeart(ray,true));
+  else if(down&&st.action==='blade'&&ready)cutPoint(st,questBrowser?bladeHit(ray):pickHeart(ray,true));
   if(st.action==='turn'||st.action==='move')grabs.push(st);
  }
  if(!pointed&&probeXY){probeXY=null;readProbe()}
- for(const key of xr.inputs.keys())if(!seen.has(key))xr.inputs.delete(key);
+ for(const [key,s] of xr.inputs)if(!seen.has(key)){
+  if(key.hand&&s.down)xr.waitOpen?.add(key.handedness);
+  xr.inputs.delete(key);xr.repaint=true;
+ }
  if(grabs.length>1){
   const [a,b]=grabs.map(s=>xr.sim?rayPoint(s.ray,s.startDistance):s.p);
   const mid=mul(vadd(a,b),.5),delta=vsub(b,a),len=mag(delta);
@@ -2526,22 +2666,35 @@ function handleRays(rays){
 }
 function hardwareInput(frameXR){
  const rays=[];
+ let tracked=0;
  for(const src of frameXR.session.inputSources){
-  if(!src.targetRaySpace)continue;
-  const pose=frameXR.getPose(src.targetRaySpace,xr.ref);if(!pose)continue;
-  const ray={o:xyz(pose.transform.position),d:mul(axis3(pose.transform.matrix,2),-1)};
+  if(xr.handsOnly&&!src.hand)continue;
+  const pose=src.targetRaySpace&&frameXR.getPose(src.targetRaySpace,xr.ref);
+  let ray=pose?{o:xyz(pose.transform.position),d:mul(axis3(pose.transform.matrix,2),-1)}:null;
   let down=xr.selected.has(src)||!!src.gamepad?.buttons[0]?.pressed||!!src.gamepad?.buttons[1]?.pressed;
-  let p=ray.o;
+  let p=ray?.o,tips;
   if(src.hand&&frameXR.getJointPose){
    const index=src.hand.get('index-finger-tip'),thumb=src.hand.get('thumb-tip');
    if(!index||!thumb)continue;
    const a=frameXR.getJointPose(index,xr.ref),b=frameXR.getJointPose(thumb,xr.ref);
    if(!a||!b)continue;
    const i=xyz(a.transform.position),j=xyz(b.transform.position);
-   p=mul(vadd(i,j),.5);down=mag(vsub(i,j))<(xr.inputs.get(src)?.down?.031:.021);
+   p=mul(vadd(i,j),.5);tips=[i,j];
+   if(!ray&&xr.head){
+    const delta=vsub(p,xyz(xr.head.position));
+    if(mag(delta)>.08)ray={o:p,d:unit(delta)};
+   }
+   if(!ray)continue;
+   const gap=mag(vsub(i,j)),last=xr.inputs.get(src);
+   // Require an open hand after entry or tracking loss, even if the device ID changed.
+   if(gap>.031)xr.waitOpen?.delete(src.handedness);
+   down=!xr.waitOpen?.has(src.handedness)&&gap<(last?.down ? .031 : .021);
+   tracked++;
   }else if(src.gripSpace){const grip=frameXR.getPose(src.gripSpace,xr.ref);if(grip)p=xyz(grip.transform.position)}
-  rays.push({key:src,left:src.handedness==='left',ray,p,down});
+  if(!ray||!p)continue;
+  rays.push({key:src,left:src.handedness==='left',ray,p,down,tips});
  }
+ if(tracked!==xr.trackedHands){xr.trackedHands=tracked;xr.repaint=true}
  handleRays(rays);
 }
 function fitSim(){
@@ -2755,7 +2908,7 @@ function installMotion(job){
  if(!desc)return;
  if(f&&f.length===desc.n&&desc.n===N){
   for(const bytes of f)flowTextures.push(texture(bytes,4,desc.shape));
-  if(gl.getError()===gl.NO_ERROR)return;
+  if(gl.getError()===gl.NO_ERROR){if(questBrowser)textures.traceFlow=f;return}
   for(const tex of flowTextures)gl.deleteTexture(tex);
   flowTextures=[];
  }
@@ -2799,6 +2952,7 @@ function makeVolumeProgram(vert,source){
  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
  gl.useProgram(program);gl.clearColor(0,0,0,0);
  uniform.cineCT=gl.getUniformLocation(program,'cineCT');
+ uniform.hdCT=gl.getUniformLocation(program,'hdCT');
  for(const k of ['canvasSize','sizeMM','across','up','eye','heightMM','blend','limit','enabledA','enabledB','plane','palette[0]','coronary','section','tissueMode','detail','ctMode','ctRange','ctDensity','motionActive'])uniform[k]=gl.getUniformLocation(program,k);
  ['chamber0','chamber1','envelope0','envelope1','branch0','branch1'].forEach((name,i)=>gl.uniform1i(gl.getUniformLocation(program,name),i));
  for(const k of ['spatial','picking','carved','viewportStart','projectionZ','rayOrigin','rayCenter','rayX','rayY','meterPerMM'])uniform[k]=gl.getUniformLocation(program,k);
@@ -2928,7 +3082,9 @@ function bindVolume(mask){
   start=phaseTextures(a,b);end=motion?phaseTextures(b,a):start;
  }
  gl.uniform1i(uniform.motionActive,+motion);
- gl.uniform1i(uniform.cineCT,+smoothCTPlayback());
+ const stroke=mask&&bladeActive();
+ gl.uniform1i(uniform.cineCT,+(smoothCTPlayback()||stroke));
+ gl.uniform1i(uniform.hdCT,+(mask&&ctMode&&!!xr.ctHD&&!stroke));
  gl.activeTexture(gl.TEXTURE9);gl.bindTexture(gl.TEXTURE_3D,motion?flowTextures[a]:xr.empty);
  gl.activeTexture(gl.TEXTURE8);gl.bindTexture(gl.TEXTURE_3D,end[3]||xr.empty);
  gl.uniform1f(uniform.blend,f);
