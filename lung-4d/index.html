@@ -107,7 +107,16 @@ aside{background:#182635;border-left:1px solid var(--line);padding:clamp(16px,2.
 #deskCutTools button{flex:1;padding:7px 6px;white-space:nowrap;font-size:13px}
 #deskBlade[aria-pressed=true]{background:#255a57;border-color:var(--mint);color:#d9fff8}
 #deskCutTools button:disabled{opacity:.45;cursor:default}
-#heart.cutting{cursor:crosshair}
+#heart.cutting,#heart.cutting:active{cursor:crosshair}
+#cine.timeLocked :is(button,select,input):disabled{opacity:.45;cursor:not-allowed}
+#cine.timeLocked #trace{opacity:.55;cursor:not-allowed}
+#bladeLock{margin-top:8px;font-size:13px;color:var(--mint);line-height:1.45}
+#deskDimensions{margin-top:12px}
+#deskDimensions label{display:grid;grid-template-columns:auto minmax(40px,1fr) 50px;gap:8px;align-items:center;font-size:13px}
+#deskDimensions label+label{margin-top:8px}
+#deskDimensions input{width:100%;min-width:0;margin:0}
+#deskDimensions output{color:var(--mint);text-align:right;font-variant-numeric:tabular-nums}
+#bladeMark{position:absolute;pointer-events:none;transform:translate(-50%,-50%);border:2px solid #82ffe1;box-shadow:0 0 0 1px #06251e,inset 0 0 0 1px #06251e;border-radius:50%}
 #deskCutHint{color:var(--mint);margin-bottom:0}
 #simulate{color:#102f35;background:#7bdfd0;font-weight:600;border-color:#7bdfd0}
 #simulate:enabled:hover{background:#9defe0}
@@ -490,15 +499,7 @@ body.simulating #heart{position:fixed!important;inset:0!important;width:100vw!im
 <script id="fragment" type="x-shader/x-fragment">#version 300 es
 precision highp float;
 precision highp sampler3D;
-#ifdef PAUSE_VOLUME
-layout(location=0) out vec4 frozenA;
-layout(location=1) out vec4 frozenB;
-layout(location=2) out vec4 frozenUnion;
-layout(location=3) out vec4 frozenHU;
-uniform float freezeSlice;
-#else
 out vec4 color;
-#endif
 uniform vec2 canvasSize;
 uniform vec3 sizeMM, across, up, eye;
 uniform float heightMM, blend, limit;
@@ -552,23 +553,13 @@ float motionHU(vec3 q,vec3 d){
     }
     return hu;
 }
-#ifdef PAUSE_VOLUME
-// Resample the paused phase once at voxel centres. Keep all layers separate,
-// before clipping, carving, visibility, density or CT windowing.
-void main(){
-    vec3 q=vec3(gl_FragCoord.xy,freezeSlice+.5)/vec3(textureSize(chamber0,0));
-    vec3 d=motionAt(q),q0=q-blend*d,q1=q+(1.-blend)*d;
-    frozenA=mix(texture(chamber0,q0),texture(chamber1,q1),blend);
-    frozenB=mix(texture(envelope0,q0),texture(envelope1,q1),blend);
-    frozenUnion=mix(texture(branch0,q0),texture(branch1,q1),blend);
-    float code=clamp(floor(motionHU(q,d)+32768.5),0.,65535.);
-    frozenHU=vec4(floor(code/256.),mod(code,256.),0.,255.)/255.;
-}
-#else
 float windowAt(vec3 q,vec3 d){
     return clamp((motionHU(q,d)-ctRange.x)/(ctRange.y-ctRange.x),0.,1.);
 }
 uniform bool spatial, picking, carved;
+#ifdef DESK_PICK
+uniform float probeMM;
+#endif
 uniform vec2 viewportStart, projectionZ;
 uniform vec3 rayOrigin,rayCenter,rayX,rayY;
 uniform float meterPerMM;
@@ -708,6 +699,22 @@ void main(){
 #endif
     gl_FragDepth=.5;
     if(picking){
+#ifdef DESK_PICK
+        if(probeMM!=0.){
+            // Pack ray distance in 1/256 mm and uninterrupted tissue depth in 0.5 mm.
+            // A negative request is hover only. Alpha zero always indicates a miss.
+            float depth=0.;
+            for(int k=1;k<=80;k++){
+                float u=.5*float(k);
+                if(u>probeMM || t+u>finish)break;
+                if(sdf(p+ray*u)>=0.)break;
+                depth=u;
+            }
+            float n=floor(t*256.+.5);
+            color=vec4(mod(n,256.),mod(floor(n/256.),256.),floor(n/65536.),1.+depth*2.)/255.;
+            return;
+        }
+#endif
         color=vec4(p/sizeMM+.5,float(id+1)/255.);
         return;
     }
@@ -789,7 +796,6 @@ void main(){
 #endif
     color=vec4(c,1.);
 }
-#endif
 </script>
 <script id="worker" type="text/plain">'use strict';
 // View coordinates are millimeters from the same fixed LAS origin as the 3D model.
@@ -1177,7 +1183,9 @@ function sampledIndex(){
  if(META.sequential)return Math.min(N-1,Math.round(phase*(N-1)));
  return Math.round(useMotion()?visualIndex()*N/motionSteps:phase*N)%N;
 }
+function playbackLocked(){return !!xr.deskBlade||xr.tool==='blade'}
 function advanceTime(seconds){
+ if(playbackLocked())return;
  const dt=seconds*Number($('speed').value);
  if(!META.sequential){phase=(phase+dt/4)%1;return}
  phase=Math.min(1,phase+dt*4/(N-1));
@@ -1208,7 +1216,7 @@ function playButton(){
  $('play').innerHTML='<svg viewBox="0 0 24 24">'+(playing?'<path d="M6 5H10V19H6ZM14 5H18V19H14Z"/>':'<path d="M7 4L20 12L7 20Z"/>')+'</svg>';
  setLabel($('play'),t(playing?'pause':'play')+' (Space)');
 }
-function go(p){playing=false;phase=p;playButton();readout();dirty=true}
+function go(p){if(playbackLocked())return;playing=false;phase=p;playButton();readout();dirty=true}
 function step(dir){
  if(META.sequential){go(Math.max(0,Math.min(N-1,sampledIndex()+dir))/(N-1));return}
  const steps=useMotion()?motionSteps:N;go((Math.round(phase*steps)+dir+steps)%steps/steps)
@@ -1225,7 +1233,7 @@ function align(){
 }
 $('lang').onclick=()=>{lang=1-lang;labels()};
 $('about').onclick=()=>$('info').showModal();$('close').onclick=()=>$('info').close();
-$('play').onclick=()=>{
+$('play').onclick=()=>{if(playbackLocked())return;
  if(META.sequential&&!playing&&sampledIndex()===N-1)phase=0;
  playing=!playing;playButton();readout();dirty=true;
 };
@@ -1856,7 +1864,7 @@ $('nativeCycle').onclick=()=>{
 'use strict';
 // XR world in meters, lung space in millimeters (left, anterior, superior).
 const xr={session:null,starting:false,sim:null,available:false,tool:'turn',page:'main',inputs:new Map(),selected:new Set(),
- panels:[],activeSide:1,keys:new Set(),scale:1.15,history:[],radius:6,stereo:false,frameCount:0,carveTex:null,noticeUntil:0};
+ panels:[],activeSide:1,keys:new Set(),scale:1.15,history:[],radius:6,cutDepth:6,stereo:false,frameCount:0,carveTex:null,noticeUntil:0};
 const vadd=(a,b)=>a.map((x,i)=>x+b[i]),vsub=(a,b)=>a.map((x,i)=>x-b[i]),mul=(a,s)=>a.map(x=>x*s);
 const dot3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],mag=a=>Math.hypot(...a),unit=a=>mul(a,1/(mag(a)||1));
 const cross3=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
@@ -2001,12 +2009,11 @@ async function endVR(){
  try{await session.end()}catch(e){console.warn('XR end',e)}finally{if(xr.session===session)finishXR()}
 }
 function finishXR(){
- releasePausedVolume();
  clearTimeout(xr.watch);xr.starting=false;
  releaseXRTarget();releaseXRLayer();xr.ref=null;xr.head=null;
  releaseInputs();xr.events?.abort();xr.events=null;
  if(xr.sim){xr.sim.uninstallRuntime();xr.sim=null}
- xr.session=null;xr.ending=false;xr.activeSide=1;xr.views=[];xr.last=0;
+ xr.session=null;xr.tool='turn';xr.ending=false;xr.activeSide=1;xr.views=[];xr.last=0;
  for(const el of document.querySelectorAll('body>header,body>main'))el.inert=false;
  document.body.classList.remove('simulating');delete document.body.dataset.xr;
  $('simStrip').hidden=$('simTutor').hidden=$('simStatus').hidden=true;
@@ -2026,9 +2033,8 @@ function finishXR(){
  if(xr.importAfter){xr.importAfter=false;requestAnimationFrame(()=>$('import').click())}
 }
 function xrCaseChanged(){
- releasePausedVolume();
  if(!xr.session){clearCarving();xr.history=[];deskScalpel(false);return}
- releaseInputs();clearCarving();xr.history=[];xr.tool='turn';xr.repaint=true;xr.noticeText='';
+ releaseInputs();clearCarving();xr.history=[];xr.tool='turn';syncPlaybackLock();xr.repaint=true;xr.noticeText='';
  if(xr.head)anchorRoom(xr.head);
 }
 function anchorRoom(head){
@@ -2153,7 +2159,7 @@ function renderCursors(eye){
  gl.disable(gl.DEPTH_TEST);
  for(const s of xr.inputs.values()){
   if(!s.cursor)continue;
-  const a=project(eye,s.ray.o),b=project(eye,s.cursor),col=s.down?[1,.69,.37,1]:s.left?[.32,.86,.78,1]:[.97,.96,.76,1];
+  const a=project(eye,s.ray.o),b=project(eye,s.cursor),col=s.action==='edge'?[1,.37,.25,1]:s.down?[1,.69,.37,1]:s.onSurface?[.36,1,.83,1]:s.left?[.32,.86,.78,1]:[.97,.96,.76,1];
   if(s.joints)drawHand(eye,s.joints,col);
   if(!xr.sim&&a[3]>.01)simpleDraw([...a,0,0,...b,0,0],gl.LINES,1,col);
   if(s.tips){
@@ -2168,7 +2174,7 @@ function renderCursors(eye){
  gl.bindVertexArray(null);gl.enable(gl.DEPTH_TEST);
 }
 function rayUniforms(origin,d,rx,ry,axes,w,h,x,y,mask,pick=false){
- selectVolume(!pick&&cineEligible(true));gl.bindVertexArray(null);bindVolume(mask,false,!pick);
+ selectVolume(!pick&&cineEligible(true));gl.bindVertexArray(null);bindVolume(mask);
  gl.uniform1i(uniform.spatial,1);gl.uniform1i(uniform.picking,+pick);gl.uniform2f(uniform.viewportStart,x,y);gl.uniform2f(uniform.canvasSize,w,h);
  gl.uniform3fv(uniform.rayOrigin,objectPoint(origin));gl.uniform3fv(uniform.rayCenter,objectDir(d));
  gl.uniform3fv(uniform.rayX,objectDir(rx));gl.uniform3fv(uniform.rayY,objectDir(ry));
@@ -2320,7 +2326,7 @@ function adaptVolumeQuality(dt){
  const smooth=questBrowser&&playing&&useMotion();
  const hd=ctMode&&xr.ctHD,cutting=bladeActive();
  const mode=cutting?'stroke':!playing?(hd?'inspect':'paused'):hd?'hd':smooth?(ctMode?'cine':'motion'):ctMode?'ct':'surface';
- const editing=xr.tool==='blade'&&pausedMotion();
+ const editing=xr.tool==='blade'&&!playing;
  const [low,high]=editing?(hd?[820000,1760000]:[540000,1300000]):({stroke:[540000,1050000],inspect:[1700000,3650000],hd:[820000,1760000],
   paused:[1100000,2600000],cine:[420000,1050000],motion:[640000,1750000],ct:[720000,1550000],surface:[1000000,2100000]})[mode];
  const band=editing?(hd?'editHD':'edit'):mode;
@@ -2401,10 +2407,7 @@ function xrLoop(now,frameXR){
   updatePanels(now);
   checkXRDraw('panels');
   xr.stage='scene';
-  if(!xr.sim){
-   adaptVolumeQuality(dt);
-   if(!roomOnly)preparePausedVolume();
-  }
+  if(!xr.sim)adaptVolumeQuality(dt);
   const target=xr.sim?null:sceneTarget();
   if(!xr.sim&&!target)return;
   gl.bindFramebuffer(gl.FRAMEBUFFER,target?target.fb:xr.layer.framebuffer);
@@ -2431,6 +2434,10 @@ function xrLoop(now,frameXR){
 
 'use strict';
 Object.assign(copy,{
+ cutDepth:['Cut depth','切入深度'],
+ bladeLocked:['Playback locked. Turn off Scalpel to change frames.','已锁定播放。关闭手术刀后可切换时相。'],
+ bladeFrozen:['Playback locked  ·  Original frame','播放已锁定  ·  原始时相'],
+ bladeUnlock:['Select Rotate to unlock playback','选择旋转工具可恢复播放控制'],
  bladeEdge:['Edge reached. Release to start a new cut.','已到组织边缘，松开后可重新起刀。'],
  bladeDesk:['Drag on the surface to cut. Release before starting another cut. Preview only.','在组织表面拖动切割，松开后可重新起刀。仅供预览。'],
  handsVR:['Hands VR','纯手势 VR'],handsHelp:['Enter VR with hands only. Point and pinch to select, hold to drag, use two pinches to zoom.','纯手势进入 VR。指向后捏合选择，持续捏合拖动，双手捏合缩放。'],
@@ -2459,7 +2466,7 @@ Object.assign(copy,{
  turn:['Rotate','旋转'],move:['Move','移动'],hide:['Hide part','隐藏结构'],blade:['Scalpel','手术刀'],undo:['Undo','撤销'],center:['Recenter','重新居中'],resetCuts:['Clear cuts','清除切口'],
  handHint:['Trigger or pinch to grab. Use two hands to resize.','扳机或捏合抓取，双手拉开可缩放。'],mouseHint:['Drag the lungs · Scroll to zoom','拖动肺部 · 滚轮缩放'],
  previewOnly:['Cut preview in fixed space · Original data intact','固定空间切割预览 · 原始数据保持不变'],
- width:['Cut width','切口宽度'],realSize:['Life size','实际大小'],pausedCut:['Paused for cutting','已暂停，便于切割'],
+ width:['Cut width','切口宽度'],realSize:['Life size','实际大小'],pausedCut:['Paused at the nearest original phase','已暂停在最近的原始时相'],
  hiddenPart:['Hidden','已隐藏'],sourceVR:['Source section','原始切片'],probeVR:['Aim at the slice to inspect','指向切片查看结构'],
  showCT:['CT only','仅 CT'],showTint:['Overlay','叠加分割'],loadingVR:['Loading','正在载入'],vrRetry:['Retry case','重试载入'],
  noCuts:['No changes to undo','暂无可撤销操作'],vrBack:['Return to desk to import','返回桌面导入病例'],
@@ -2469,7 +2476,11 @@ Object.assign(copy,{
 function xrNote(s){xr.noticeText=s;xr.noticeUntil=performance.now()+2600;xr.repaint=true}
 function setTool(name){
  xr.tool=name;xr.repaint=true;
- if(name==='blade'&&playing){go(phase);xrNote(t('pausedCut'))}
+ if(name==='blade'){pauseForBlade();xrNote(t('pausedCut'))}
+ else for(const st of xr.inputs.values())if(st.action==='blade'){
+  st.action='edge';st.stroke.stopped=true;releaseSurface(st);
+ }
+ syncPlaybackLock();
 }
 function xrZoom(f){xr.scale=clampXR(xr.scale*f,.55,5.5);xr.repaint=true}
 function recenter(){
@@ -2517,11 +2528,17 @@ function makePanel(b){
   button(t('exitSim'),499,16,119,64,endVR);
   textAt(optionText(id),24,112,28,mint,323);
   textAt(ready?$('pct').value+(META.sequential?'':'    '+$('ml').value+' mL'):t('loadingVR'),616,112,27,sub,277,'right');
-  row(146,[['◀',()=>step(-1),false,!ready],[t(playing?'pause':'play'),doClick('play'),playing,!ready],['▶',()=>step(1),false,!ready],[$('speed').value+'×',()=>{
-   const speed=$('speed');speed.selectedIndex=(speed.selectedIndex+1)%speed.length;
-  }]],66);
-  rect(24,234,592,8,'#325165',4);rect(24,234,Math.max(2,phase*592),8,mint,4);rect(21+phase*584,225,26,26,'#d6fff6',13);
-  if(ready)b.buttons.push({x:17,y:214,w:606,h:45,label:t(META.sequential?'frameNumber':'cycle'),run:u=>go(clampXR((u-24)/592,0,1)),scrub:true});
+  if(xr.tool==='blade'){
+   rect(22,147,596,102,'#203f45');
+   textAt(t('bladeFrozen'),320,178,29,mint,556,'center',650);
+   textAt(t('bladeUnlock'),320,218,24,sub,556,'center');
+  }else{
+   row(146,[['◀',()=>step(-1),false,!ready],[t(playing?'pause':'play'),doClick('play'),playing,!ready],['▶',()=>step(1),false,!ready],[$('speed').value+'×',()=>{
+    const speed=$('speed');speed.selectedIndex=(speed.selectedIndex+1)%speed.length;
+   }]],66);
+   rect(24,234,592,8,'#325165',4);rect(24,234,Math.max(2,phase*592),8,mint,4);rect(21+phase*584,225,26,26,'#d6fff6',13);
+   if(ready)b.buttons.push({x:17,y:214,w:606,h:45,label:t(META.sequential?'frameNumber':'cycle'),run:u=>go(clampXR((u-24)/592,0,1)),scrub:true});
+  }
   row(266,[['main','tools'],['layers','vrLayers'],['cases','vrCases']].map(([key,name])=>[t(name),()=>{
    if(key==='cases'){
     const ids=[...LIBRARY.map(v=>v.case),...localFiles.keys()];
@@ -2538,16 +2555,24 @@ function makePanel(b){
    row(447,['hide','blade'].map(k=>[t(k),()=>setTool(k),xr.tool===k]),74);
    row(534,[[t('undo'),undoVR,false,!xr.history.length],[t('resetCuts'),resetCuts,false,!xr.carveTex]]);
    if(xr.tool==='blade'){
-    row(616,[['−',()=>{xr.radius=Math.max(2,xr.radius-1)}],[t('width')+' '+xr.radius*2+' mm',()=>{}],['+',()=>{xr.radius=Math.min(15,xr.radius+1)}]]);
+    const adjust=(y,key,label,scale,step,lo,hi)=>{
+     const change=d=>{xr[key]=clampXR(xr[key]+d,lo,hi);xr.repaint=true};
+     button('−',22,y,117,67,()=>change(-step),false,xr[key]<=lo);
+     textAt(t(label)+'  '+xr[key]*scale+' mm',320,y+34,28,mint,330,'center',600);
+     button('+',501,y,117,67,()=>change(step),false,xr[key]>=hi);
+    };
+    adjust(616,'radius','width',2,1,2,15);
+    adjust(697,'cutDepth','cutDepth',1,2,2,40);
    }else{
     row(616,[['−',()=>xrZoom(.85)],[xr.scale.toFixed(2)+'×',()=>{xr.scale=1}],['+',()=>xrZoom(1/.85)]]);
    }
-   row(697,[[t('realSize'),()=>{xr.scale=1}],[t('center'),recenter]]);
+   if(xr.tool!=='blade')row(697,[[t('realSize'),()=>{xr.scale=1}],[t('center'),recenter]]);
    const modes=[...(META.hasCT?[['CT',doClick('ctMode'),ctMode]]:[]),[t('tissue'),()=>switchMode(true),natural],[t('segment'),()=>switchMode(false),!natural&&!ctMode]];
    if(ctMode)modes.push([lang?'高清 CT':'HD CT',()=>{xr.ctHD=!xr.ctHD;xrNote(t(xr.ctHD?'hdOn':'hdOff'))},!!xr.ctHD]);
    row(779,modes);
-   if(flowTextures.length)row(855,[[t('motionSource'),doClick('original'),!useMotion()],[t('motionSmooth')+' · 120',doClick('smooth'),useMotion()]],56);
-   else textAt(t(xr.tool==='blade'?'previewOnly':xr.sim?'mouseHint':'handHint'),24,885,24,sub);
+   if(xr.tool==='blade')textAt(t('previewOnly'),320,885,24,sub,592,'center');
+   else if(flowTextures.length)row(855,[[t('motionSource'),doClick('original'),!useMotion()],[t('motionSmooth')+' · 120',doClick('smooth'),useMotion()]],56);
+   else textAt(t(xr.sim?'mouseHint':'handHint'),24,885,24,sub);
   }else if(xr.page==='cases'){
    const ids=[...LIBRARY.map(v=>v.case),...localFiles.keys()],pageMax=Math.ceil(ids.length/12);
    const n=clampXR(xr.casePage||0,0,pageMax-1);
@@ -2616,7 +2641,7 @@ function updatePanels(now){
    // Upload plain RGBA bytes. Canvas-to-GL copies can involve an internal framebuffer.
    const {width:w,height:h}=b.page;
    const upload=(y,rows)=>gl.texSubImage2D(gl.TEXTURE_2D,0,0,y,w,rows,gl.RGBA,gl.UNSIGNED_BYTE,b.ctx.getImageData(0,y,w,rows).data);
-   const state=[activeId,lang,xr.page,xr.casePage,xr.tool,xr.scale,xr.radius,xr.history.length,playing,natural,ctMode,xr.ctHD,useMotion(),...visible].join('|');
+   const state=[activeId,lang,xr.page,xr.casePage,xr.tool,xr.scale,xr.radius,xr.cutDepth,xr.history.length,playing,natural,ctMode,xr.ctHD,useMotion(),...visible].join('|');
    if(partial&&b.index===0&&b.controlsKey===state){upload(82,175);upload(925,h-925)}
    else upload(0,h);
    b.controlsKey=state;
@@ -2642,7 +2667,7 @@ function boardAt(ray){
  return best;
 }
 // Sample the first visible voxel with the very same shader and phase as the eye views.
-function pickLungs(ray,unmodified=false){
+function pickLungs(ray,unmodified=false,probe=0,surface=null){
  if(!ready||!visible.some(Boolean))return null;
  const g=xr.graphics;
  gl.bindFramebuffer(gl.FRAMEBUFFER,g.pickFB);gl.disable(gl.DEPTH_TEST);gl.disable(gl.SCISSOR_TEST);gl.disable(gl.BLEND);
@@ -2654,10 +2679,20 @@ function pickLungs(ray,unmodified=false){
   gl.uniform3fv(uniform.rayOrigin,ray.o);gl.uniform3fv(uniform.rayCenter,ray.d);
   gl.uniform3f(uniform.rayX,0,0,0);gl.uniform3f(uniform.rayY,0,0,0);
  }else rayUniforms(ray.o,ray.d,[0,0,0],[0,0,0],xr.axes,1,1,0,0,!unmodified,true);
+ if(probe){
+  gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_3D,surface||xr.empty);gl.activeTexture(gl.TEXTURE0);
+  gl.uniform1i(uniform.carved,+!!surface);
+ }
+ gl.uniform1f(uniform.probeMM,probe);
  gl.drawArrays(gl.TRIANGLES,0,3);
  const data=new Uint8Array(4);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,data);
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.uniform1i(uniform.picking,0);gl.enable(gl.DITHER);
  if(!data[3])return null;
+ if(probe){
+  const mm=(data[0]+256*data[1]+65536*data[2])/256;
+  const dist=ray.desk?mm:mm*xr.scale*.001,world=rayPoint(ray,dist);
+  return {world,p:ray.desk?world:objectPoint(world),dist,thickness:(data[3]-1)*.5};
+ }
  const p=xrSize().map((mm,i)=>(data[i]/255-.5)*mm),world=ray.desk?p:worldPoint(p);
  return {p,world,id:data[3]-1,dist:mag(vsub(world,ray.o))};
 }
@@ -2685,7 +2720,7 @@ function bladeSample(grid,dims,channels,q,out,start){
   for(let n=0;n<channels;n++)out[start+n]+=weight*bytes[j+n];
  }
 }
-function bladeHit(ray){
+function bladeHit(ray,surface=null,probe=0){
  if(!ready||!visible.some(Boolean))return null;
  const [a,b,f]=frame(),warp=useMotion()&&f>0;
  const dims=META.dimensions,size=xrSize(),o=ray.desk?ray.o:objectPoint(ray.o),dir=ray.desk?ray.d:unit(objectDir(ray.d));
@@ -2708,7 +2743,7 @@ function bladeHit(ray){
  }
  const {first,second,flow}=xr.tracePair,flowDims=warp?MOTION[activeId].shape:null;
  const aux=visible.slice(0,5).every(Boolean),fa=new Float64Array(9),fb=new Float64Array(9),vec=new Float64Array(4);
- const q=[0,0,0],r=[0,0,0],s=[0,0,0];
+ const q=[0,0,0],r=[0,0,0],s=[0,0,0],mask=surface?{bytes:surface}:null;
  function sample(fields,uv,out){
   bladeSample(fields[0],dims,4,uv,out,0);bladeSample(fields[1],dims,4,uv,out,4);
   if(aux)bladeSample(fields[2],dims,1,uv,out,8);
@@ -2727,6 +2762,10 @@ function bladeHit(ray){
   }else sample(first,q,fa);
   let peak=aux?fa[8]:0;
   for(let i=0;i<8;i++)if(visible[i])peak=Math.max(peak,fa[i]);
+  if(mask){
+   bladeSample(mask,dims,1,q,vec,0);
+   peak=Math.min(peak,255-vec[0]);
+  }
   return (.5-peak/255)*2*META.truncation;
  }
  let prev=t;
@@ -2735,13 +2774,19 @@ function bladeHit(ray){
   if(d<0){
    for(let j=0;j<4;j++){const mid=(prev+t)*.5;if(distance(mid)>0)prev=mid;else t=mid}
    const p=inc(o,dir,t),world=ray.desk?p:worldPoint(p);
-   return {p,world,dist:mag(vsub(world,ray.o))};
+   let thickness=0;
+   for(let u=.5;u<=probe&&t+u<=end;u+=.5){
+    if(distance(t+u)>=0)break;
+    thickness=u;
+   }
+   return {p,world,dist:mag(vsub(world,ray.o)),thickness};
   }
   prev=t;t+=Math.max(.42,d*.84);
  }
  return null;
 }
 function clearCarving(){
+ xr.maskRevision=(xr.maskRevision||0)+1;
  if(xr.carveTex)gl.deleteTexture(xr.carveTex);
  xr.carveTex=null;xr.carveData=null;xr.carvePatch=null;xr.tracePair=null;
 }
@@ -2749,6 +2794,7 @@ function resetCuts(){
  clearCarving();xr.history=xr.history.filter(h=>!h.points);xr.repaint=true;
 }
 function uploadCarving(box){
+ xr.maskRevision=(xr.maskRevision||0)+1;
  const dims=META.dimensions;
  gl.activeTexture(gl.TEXTURE6);
  if(!xr.carveTex)xr.carveTex=texture(xr.carveData,1,dims);
@@ -2766,19 +2812,31 @@ function uploadCarving(box){
  }
  gl.activeTexture(gl.TEXTURE0);
 }
-function carveSegment(a,b,r){
+// Sweep a flat-ended tool in model millimetres. Lateral width and the
+// distance from the contacted surface to the floor are independent.
+function carveSegment(a,b,r,axis,depth){
  const [w,h,d]=META.dimensions,pitch=META.pitch;
  if(!xr.carveData)xr.carveData=new Uint8Array(w*h*d);
- const A=a.map((v,i)=>v/pitch+.5*(META.dimensions[i]-1));
- const B=b.map((v,i)=>v/pitch+.5*(META.dimensions[i]-1));
- const diff=vsub(B,A),den=dot3(diff,diff)||1,pad=(r+9)/pitch+1;
- const min=A.map((v,i)=>Math.max(0,Math.floor(Math.min(v,B[i])-pad)));
- const max=A.map((v,i)=>Math.min(META.dimensions[i]-1,Math.ceil(Math.max(v,B[i])+pad)));
- for(let z=min[2];z<=max[2];z++)for(let y=min[1];y<=max[1];y++)for(let x=min[0];x<=max[0];x++){
-  const u=x-A[0],v=y-A[1],k=z-A[2],f=clampXR((u*diff[0]+v*diff[1]+k*diff[2])/den,0,1);
-  const dist=pitch*Math.sqrt((u-f*diff[0])**2+(v-f*diff[1])**2+(k-f*diff[2])**2);
-  const index=x+w*(y+h*z),value=Math.round(127.5+(r-dist)*255/18);
-  if(value>xr.carveData[index])xr.carveData[index]=Math.min(255,value);
+ const delta=vsub(b,a),rise=dot3(delta,axis),side=inc(delta,axis,-rise);
+ const den=dot3(side,side),inv=den>1e-6?1/den:0;
+ const min=[],max=[],zero=META.dimensions.map(n=>(1-n)*pitch*.5);
+ for(let i=0;i<3;i++){
+  const near=-r*axis[i],far=depth*axis[i],pad=r+9+pitch;
+  min[i]=Math.max(0,Math.floor((Math.min(a[i],b[i])+Math.min(near,far)-pad-zero[i])/pitch));
+  max[i]=Math.min(META.dimensions[i]-1,Math.ceil((Math.max(a[i],b[i])+Math.max(near,far)+pad-zero[i])/pitch));
+ }
+ const [dx,dy,dz]=axis,[sx,sy,sz]=side;
+ for(let z=min[2];z<=max[2];z++)for(let y=min[1];y<=max[1];y++){
+  const v=zero[1]+y*pitch-a[1],k=zero[2]+z*pitch-a[2],offset=w*(y+h*z);
+  for(let x=min[0];x<=max[0];x++){
+   const u=zero[0]+x*pitch-a[0],t=clampXR((u*sx+v*sy+k*sz)*inv,0,1);
+   const along=u*dx+v*dy+k*dz,into=along-rise*t;
+   if(into>depth+9||into< -r-9)continue;
+   const radial=Math.sqrt((u-sx*t-dx*along)**2+(v-sy*t-dy*along)**2+(k-sz*t-dz*along)**2);
+   const inside=Math.min(r-radial,depth-into,into+r);
+   const index=x+offset,value=Math.round(127.5+inside*255/18);
+   if(value>xr.carveData[index])xr.carveData[index]=Math.min(255,value);
+  }
  }
  return {min,max};
 }
@@ -2787,16 +2845,51 @@ function undoVR(){
  if(!h){xrNote(t('noCuts'));return}
  if(h.points){
   clearCarving();
-  for(const stroke of xr.history)if(stroke.points)stroke.points.forEach((p,i)=>{if(p)carveSegment(stroke.points[i-1]||p,p,stroke.radius)});
+  for(const stroke of xr.history)if(stroke.points)stroke.points.forEach((p,i)=>{carveSegment(stroke.points[i-1]||p,p,stroke.radius,stroke.dirs[i],stroke.depths[i])});
   if(xr.carveData)uploadCarving();
  }else setVisible(h.before);
  xr.repaint=true;
 }
-function bladeRayHit(ray){return questBrowser?bladeHit(ray):pickLungs(ray,true)}
+function syncPlaybackLock(){
+ const lock=playbackLocked();
+ for(const id of ['play','prev','next','speed','seek','smooth','original'])$(id).disabled=lock;
+ $('largest').disabled=$('smallest').disabled=lock||$('trace').classList.contains('muted');
+ $('cine').classList.toggle('timeLocked',lock);
+ if($('bladeLock'))$('bladeLock').hidden=!lock;
+}
+function pauseForBlade(){
+ if(!ready)return;
+ // Resolve the acquired frame before leaving interpolation, including wraparound.
+ const index=sampledIndex(),smooth=useMotion();
+ playing=false;
+ phase=META.sequential?index/Math.max(1,N-1):index/N;
+ if(smooth){smoothChoice=false;labels()}
+ else{playButton();readout()}
+ dirty=true;xr.repaint=true;
+}
+function releaseSurface(st){
+ if(!st)return;
+ if(st.surface&&!questBrowser&&!gl.isContextLost())gl.deleteTexture(st.surface);
+ delete st.surface;
+}
+function bladeRayHit(ray,st=null,measure=false){
+ const surface=st&&'surface' in st?st.surface:questBrowser?xr.carveData:xr.carveTex;
+ const probe=measure?(st?.stroke?.depth??xr.cutDepth):-1;
+ return questBrowser?bladeHit(ray,surface,probe):pickLungs(ray,true,probe,surface);
+}
+// An idle simulator mouse must not force a synchronous GPU readback every frame.
+function hoverBlade(st,ray){
+ if(questBrowser)return bladeRayHit(ray);
+ const key=[...ray.o,...ray.d,...xr.pos,...xr.axes.flat(),xr.scale,yaw,pitch,phase,...visible,
+  $('cut').checked,...clip,$('depth').value,xr.maskRevision].join('|');
+ if(st.hoverKey!==key){st.hoverKey=key;st.hoverHit=bladeRayHit(ray)}
+ return st.hoverHit;
+}
 // Test continuity in model millimetres. Controller distance changes when the
 // user moves their hand, even when it still points at the very same voxel.
 function stopStroke(st){
- st.action='edge';st.stroke.stopped=true;
+ st.action='edge';st.stroke.stopped=true;releaseSurface(st);
+ if(st.desk)$('bladeMark').hidden=true;
  if(st.desk)deskBladeUI(true);else xrNote(t('bladeEdge'));
 }
 // A panel press outside the volume should never stall the headset for a GPU readback.
@@ -2814,13 +2907,15 @@ function cutPoint(st,hit){
  if(s.stopped)return;
  if(!hit||playing||s.step!==visualIndex())return stopStroke(st);
  const p=hit.p,dir=st.desk?st.ray.d:unit(objectDir(st.ray.d));
+ let depth=Math.min(s.depth,hit.thickness??s.depth);
+ if(depth<.5)return stopStroke(st);
  if(!prev)s.axis=dir;
  else{
   const delta=vsub(p,prev),length=mag(delta);
-  const depth=Math.abs(dot3(delta,dir)),across=Math.sqrt(Math.max(0,length*length-depth*depth));
+  const jump=Math.abs(dot3(delta,dir)),across=Math.sqrt(Math.max(0,length*length-jump*jump));
   // No disconnected restart, depth cliff or deep drift around a silhouette.
   const maxStep=Math.max(3.2,1.55*META.pitch);
-  if(length>24||depth>maxStep+Math.min(3,across*.65)||
+  if(length>24||jump>maxStep+Math.min(3,across*.65)||
      dot3(vsub(p,s.points[0]),s.axis)>Math.max(12,5*META.pitch))return stopStroke(st);
   if(length<.7){st.cursor=hit.world;return}
   // A fast mouse or hand can cross a gap between two valid end samples.
@@ -2832,8 +2927,10 @@ function cutPoint(st,hit){
    if(k<steps){
     const mix=(x,y)=>inc(x,vsub(y,x),k/steps);
     const ray={o:mix(s.lastRay.o,st.ray.o),d:unit(mix(s.lastRay.d,st.ray.d)),desk:st.desk};
-    const mid=bladeRayHit(ray);
+    const mid=bladeRayHit(ray,st,true);
     if(!mid)return stopStroke(st);
+    depth=Math.min(depth,mid.thickness??depth);
+    if(depth<.5)return stopStroke(st);
     point=mid.p;
    }
    if(Math.abs(dot3(vsub(point,before),dir))>maxStep+1.3||
@@ -2842,13 +2939,20 @@ function cutPoint(st,hit){
   }
  }
  if(!s.points.length){xr.history.push(s);xr.repaint=true}
- const box=carveSegment(prev||p,p,s.radius);s.points.push(p);s.lastRay=st.ray;
+ const axis=prev?unit(vadd(s.lastDir,dir)):dir;
+ const reach=Math.min(depth,s.lastDepth??depth);
+ const box=carveSegment(prev||p,p,s.radius,axis,reach);
+ s.points.push(p);s.depths.push(reach);s.dirs.push(axis);
+ s.lastRay=st.ray;s.lastDir=dir;s.lastDepth=Math.min(s.depth,hit.thickness??s.depth);
  st.cursor=hit.world;uploadCarving(box);
  if(st.desk){dirty=true;if(!prev)deskBladeUI()}
 }
 function startStroke(st,hit){
- if(playing)go(phase);
- st.stroke={points:[],radius:xr.radius,step:visualIndex()};
+ // Freeze just the pre-stroke cut mask. A held blade cannot chase its own
+ // newly exposed floor, even after the first stroke or when the ray is still.
+ releaseSurface(st);
+ st.surface=!hit||!xr.carveData?null:questBrowser?xr.carveData.slice():texture(xr.carveData,1,META.dimensions);
+ st.stroke={points:[],dirs:[],depths:[],radius:xr.radius,depth:xr.cutDepth,step:visualIndex()};
  cutPoint(st,hit);
 }
 function bladeActive(){
@@ -2857,6 +2961,7 @@ function bladeActive(){
  return false;
 }
 function releaseInputs(){
+ for(const st of xr.inputs.values())releaseSurface(st);
  for(const [key,s] of xr.inputs)if(s.hand&&s.down)xr.waitOpen?.add(key.handedness);
  xr.pinchStarts?.clear();
  xr.inputs.clear();xr.selected.clear();xr.double=null;xr.keys.clear();xr.tracePair=null;
@@ -2875,18 +2980,20 @@ function handleRays(rays){
   const rising=down&&!st.down;
   st.ray=ray;st.p=p;st.down=down;st.tips=device.tips;st.joints=device.joints;st.hand=device.hand;
   // A drag remains owned by its initial target until release, even across a panel.
-  if(!down){st.action=null;st.stroke=null}
+  if(!down){releaseSurface(st);st.action=null;st.stroke=null}
   let ui=st.action&&st.action!=='panel'?null:boardAt(ray);
   // A second pinch can join a grab without aiming both rays at a small organ.
   const join=rising&&device.hand&&!ui&&(xr.tool==='turn'||xr.tool==='move')&&
    [...xr.inputs.values()].some(v=>v!==st&&v.down&&v.hand&&v.action===xr.tool);
-  const pick=rising&&ready&&!join&&(!ui||volumeBeforePanel(ray,ui.dist));
-  const hit=pick?(xr.tool==='blade'?bladeRayHit(ray):pickLungs(ray)):null;
+  const blade=xr.tool==='blade',hover=blade&&!down;
+  const pick=(rising||hover)&&ready&&!join&&(!ui||volumeBeforePanel(ray,ui.dist));
+  const hit=pick?(blade?(hover?hoverBlade(st,ray):bladeRayHit(ray,null,true)):pickLungs(ray)):null;
+  st.onSurface=!!(blade&&hit&&(!ui||hit.dist<ui.dist));
   if(hit&&ui&&hit.dist<ui.dist)ui=null;
   if(st.hover?.button!==ui?.button&&st.hover?.button?.label!==ui?.button?.label)xr.repaint=true;
   st.hover=ui;
   const distance=clampXR(dot3(vsub(xr.pos,ray.o),ray.d),.05,3);
-  st.cursor=ui?.world||hit?.world||rayPoint(ray,distance);
+  if(st.action!=='edge'&&st.action!=='blade')st.cursor=ui?.world||hit?.world||rayPoint(ray,distance);
   if(ui?.probe&&displayed&&ready){
    probeXY=[ui.x-82,ui.y-84].map(k=>clampXR(Math.floor(k*side/476),0,side-1));readProbe();pointed=true;
   }
@@ -2905,14 +3012,14 @@ function handleRays(rays){
     if(st.action==='blade')startStroke(st,hit);
    }else st.action='empty';
   }else if(down&&st.action==='panel'&&st.scrub&&ui?.button?.scrub)ui.button.run(ui.x);
-  else if(down&&st.action==='blade'&&ready)cutPoint(st,bladeRayHit(ray));
+  else if(down&&st.action==='blade'&&ready)cutPoint(st,bladeRayHit(ray,st,true));
   if(st.action==='turn'||st.action==='move')grabs.push(st);
  }
  if(!pointed&&probeXY){probeXY=null;readProbe()}
  for(const [key,s] of xr.inputs)if(!seen.has(key)){
   if(s.hand&&s.down)xr.waitOpen?.add(key.handedness);
   if(!s.hand&&s.down&&(s.action==='blade'||s.action==='edge'))(xr.waitRelease??=new Set()).add(key.handedness);
-  xr.selected.delete(key);
+  releaseSurface(s);xr.selected.delete(key);
   xr.inputs.delete(key);xr.repaint=true;
  }
  if(grabs.length>1){
@@ -3063,27 +3170,54 @@ function deskRay(e){
 }
 function deskBladeUI(edge=false){
  const button=$('deskBlade');if(!button)return;
- const enabled=!!xr.deskBlade;
+ const enabled=!!xr.deskBlade;syncPlaybackLock();
  button.setAttribute('aria-pressed',String(enabled));
  button.disabled=!ready;
  $('deskUndo').disabled=$('deskClear').disabled=!ready||!xr.history.length;
- $('deskCutHint').hidden=!enabled;
+ $('deskDimensions').hidden=$('deskCutHint').hidden=!enabled;
+ if(!enabled||edge)$('bladeMark').hidden=true;
+ for(const [key,value] of [['bladeWidth',xr.radius*2],['bladeDepth',xr.cutDepth]]){
+  $(key).value=value;$(key+'Value').textContent=value+' mm';
+ }
  $('deskCutHint').textContent=t(edge?'bladeEdge':'bladeDesk');
  canvas.classList.toggle('cutting',enabled);
 }
 function endDeskStroke(){
  if(!xr.deskStroke)return;
- xr.deskStroke=null;deskBladeUI();dirty=true;
+ releaseSurface(xr.deskStroke);xr.deskStroke=null;deskBladeUI();dirty=true;
 }
 function deskScalpel(on){
  endDeskStroke();xr.deskBlade=on;
- if(on&&playing)go(phase);
+ if(on)pauseForBlade();
  fingers.clear();deskBladeUI();
+}
+function markDeskHit(e,hit){
+ const mark=$('bladeMark');mark.hidden=!hit;
+ if(!hit)return;
+ const b=canvas.getBoundingClientRect(),size=Math.max(8,xr.radius*2*b.height/xr.deskView.heightMM);
+ mark.style.width=mark.style.height=size+'px';
+ mark.style.left=(e.clientX-b.left)+'px';mark.style.top=(e.clientY-b.top)+'px';
 }
 function setupDeskBlade(){
  const box=document.createElement('div');box.id='deskCutTools';
  box.innerHTML='<div class="row"><button id="deskBlade" data-t="blade"></button><button id="deskUndo" data-t="undo"></button><button id="deskClear" data-t="resetCuts"></button></div><p class="hint" id="deskCutHint" role="status" hidden></p>';
- $('slicing').append(box);
+ const dimensions=document.createElement('div');dimensions.id='deskDimensions';dimensions.hidden=true;
+ for(const [key,label,min,max] of [['bladeWidth','width',4,30],['bladeDepth','cutDepth',2,40]]){
+  const row=document.createElement('label');
+  row.innerHTML='<span data-t="'+label+'"></span><input type="range" min="'+min+'" max="'+max+'" step="2" id="'+key+'"><output id="'+key+'Value" for="'+key+'"></output>';
+  row.querySelector('span').textContent=t(label);
+  row.querySelector('input').oninput=e=>{
+   endDeskStroke();const n=Number(e.target.value);
+   if(key==='bladeWidth')xr.radius=n/2;else xr.cutDepth=n;
+   $('bladeMark').hidden=true;deskBladeUI();
+  };
+  dimensions.append(row);
+ }
+ box.insertBefore(dimensions,box.lastElementChild);
+ const mark=document.createElement('div');mark.id='bladeMark';mark.hidden=true;mark.setAttribute('aria-hidden','true');
+ $('stage').append(mark);$('slicing').append(box);
+ const note=document.createElement('p');note.id='bladeLock';note.hidden=true;note.dataset.t='bladeLocked';
+ note.textContent=t('bladeLocked');$('cine').append(note);
  for(const b of box.querySelectorAll('button'))b.textContent=t(b.dataset.t);
  $('deskBlade').onclick=()=>deskScalpel(!xr.deskBlade);
  $('deskUndo').onclick=()=>{endDeskStroke();undoVR();dirty=true;deskBladeUI()};
@@ -3094,19 +3228,27 @@ function setupDeskBlade(){
  };
  canvas.addEventListener('pointerdown',e=>{
   if(!capture(e)||xr.deskStroke||e.button!==0||!xr.deskView)return;
-  if(playing)go(phase);
+  if(playing||useMotion())pauseForBlade();
   if(!questBrowser)initXRGraphics();
   canvas.setPointerCapture(e.pointerId);
   const ray=deskRay(e),st=xr.deskStroke={id:e.pointerId,desk:true,ray,action:'blade'};
-  startStroke(st,ray&&bladeRayHit(ray));
+  const hit=ray&&bladeRayHit(ray,null,true);markDeskHit(e,hit);startStroke(st,hit);
  },true);
  canvas.addEventListener('pointermove',e=>{
   const st=xr.deskStroke;
-  if(!st||!capture(e)||e.pointerId!==st.id||st.action!=='blade')return;
-  st.ray=deskRay(e);cutPoint(st,st.ray&&bladeRayHit(st.ray));
+  if(!capture(e)||!xr.deskView)return;
+  if(!st){
+   if(!questBrowser)initXRGraphics();
+   const ray=deskRay(e);markDeskHit(e,ray&&bladeRayHit(ray));return;
+  }
+  if(e.pointerId!==st.id||st.action!=='blade')return;
+  st.ray=deskRay(e);
+  const hit=st.ray&&bladeRayHit(st.ray,st,true);
+  markDeskHit(e,hit);cutPoint(st,hit);
  },true);
+ canvas.addEventListener('pointerleave',()=>{$('bladeMark').hidden=true});
  for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,e=>{
-  if(xr.deskStroke?.id===e.pointerId)endDeskStroke();
+  if(xr.deskStroke?.id===e.pointerId){endDeskStroke();$('bladeMark').hidden=true}
  },true);
  canvas.addEventListener('dblclick',capture,true);
  window.addEventListener('blur',endDeskStroke);
@@ -3325,7 +3467,7 @@ function motionLabels(){
  }
 }
 function setMotion(on){
- if(!ready||!flowTextures.length)return;
+ if(playbackLocked()||!ready||!flowTextures.length)return;
  if(!on)phase=sampledIndex()/N;
  smoothChoice=on;labels();dirty=true;xr.repaint=true;
 }
@@ -3347,7 +3489,6 @@ function installMotion(job){
 }
 
 let gl, program, textures=[], uniform={}, rendererScale=1,fullVolume,cineProgram;
-let pauseProgram,pausedVolume;
 function shader(type,source){
  const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);
  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));
@@ -3369,12 +3510,8 @@ function initGL(){
  gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
  xr.empty=texture(new Uint8Array(1),1,[1,1,1]);
  const source=$('fragment').textContent;
- fullVolume=makeVolumeProgram(vert,source);
- pauseProgram=pausedVolume=null;
- if(questBrowser){
-  try{pauseProgram=makeVolumeProgram(vert,source.replace('#version 300 es','#version 300 es\n#define PAUSE_VOLUME'))}
-  catch(e){console.warn('Using direct motion sampling',e)}
- }
+ // Quest traces scalpel rays on retained CPU fields. Keep the depth loop off its eye shader.
+ fullVolume=makeVolumeProgram(vert,questBrowser?source:source.replace('#version 300 es','#version 300 es\n#define DESK_PICK'));
  cineProgram=null;
  if(questBrowser){
   try{cineProgram=makeVolumeProgram(vert,source.replace('#version 300 es','#version 300 es\n#define CINE_EXTERIOR'))}
@@ -3390,7 +3527,7 @@ function makeVolumeProgram(vert,source){
  gl.useProgram(program);gl.clearColor(0,0,0,0);
  uniform.cineCT=gl.getUniformLocation(program,'cineCT');
  uniform.hdCT=gl.getUniformLocation(program,'hdCT');
- uniform.freezeSlice=gl.getUniformLocation(program,'freezeSlice');
+ uniform.probeMM=gl.getUniformLocation(program,'probeMM');
  for(const k of ['canvasSize','sizeMM','across','up','eye','heightMM','blend','limit','enabledA','enabledB','plane','palette[0]','coronary','section','tissueMode','detail','ctMode','ctRange','ctDensity','motionActive'])uniform[k]=gl.getUniformLocation(program,k);
  ['chamber0','chamber1','envelope0','envelope1','branch0','branch1'].forEach((name,i)=>gl.uniform1i(gl.getUniformLocation(program,name),i));
  for(const k of ['spatial','picking','carved','viewportStart','projectionZ','rayOrigin','rayCenter','rayX','rayY','meterPerMM'])uniform[k]=gl.getUniformLocation(program,k);
@@ -3509,63 +3646,11 @@ function cinePair(a,b,spatial){
  return [first,second];
 }
 function smoothCTPlayback(){return questBrowser&&playing&&ctMode&&useMotion()}
-function releasePausedVolume(){
- const cache=pausedVolume;pausedVolume=null;
- if(!cache||gl.isContextLost())return;
- gl.deleteFramebuffer(cache.fb);
- for(const tex of cache.gpu)gl.deleteTexture(tex);
-}
-function pausedMotion(){
- return questBrowser&&!xr.sim&&ready&&!playing&&useMotion()&&frame()[2]>0;
-}
-function preparePausedVolume(){
- if(!pauseProgram||!pausedMotion())return;
- const [w,h,d]=META.dimensions,key=visualIndex();
- if(pausedVolume&&pausedVolume.source!==textures)releasePausedVolume();
- if(pausedVolume?.key===key&&pausedVolume.z===d)return;
- // Work once per XR frame, before either eye. Never display partially filled layers.
- try{
-  gl.activeTexture(gl.TEXTURE0);
-  if(!pausedVolume){
-   pausedVolume={source:textures,fb:gl.createFramebuffer(),gpu:[]};
-   if(!pausedVolume.fb)throw Error('No pause framebuffer');
-   for(const n of [4,4,1,2])pausedVolume.gpu.push(texture(null,n,META.dimensions));
-  }
-  const cache=pausedVolume;
-  if(cache.key!==key){cache.key=key;cache.z=0}
-  program=pauseProgram.program;uniform=pauseProgram.uniform;
-  gl.useProgram(program);gl.bindVertexArray(null);bindVolume(false);
-  gl.uniform3fv(uniform.sizeMM,xrSize());
-  gl.bindFramebuffer(gl.FRAMEBUFFER,cache.fb);
-  gl.disable(gl.SCISSOR_TEST);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.disable(gl.DITHER);
-  gl.colorMask(true,true,true,true);gl.viewport(0,0,w,h);
-  const attachments=[gl.COLOR_ATTACHMENT0,gl.COLOR_ATTACHMENT1,gl.COLOR_ATTACHMENT2,gl.COLOR_ATTACHMENT3];
-  const stop=Math.min(d,cache.z+8);
-  for(;cache.z<stop;cache.z++){
-   for(let i=0;i<4;i++)gl.framebufferTextureLayer(gl.FRAMEBUFFER,attachments[i],cache.gpu[i],0,cache.z);
-   if(!cache.z){
-    gl.drawBuffers(attachments);
-    if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('Unsupported volume attachments');
-   }
-   gl.uniform1f(uniform.freezeSlice,cache.z);gl.drawArrays(gl.TRIANGLES,0,3);
-  }
-  if((stop===8||stop===d)&&gl.getError()!==gl.NO_ERROR)throw Error('Pause texture unavailable');
- }catch(e){
-  releasePausedVolume();pauseProgram=null;console.warn('Using direct motion sampling',e);
- }finally{
-  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.enable(gl.DITHER);selectVolume(false);
- }
-}
-function bindVolume(mask,deskMask=false,allowPaused=false){
- let [a,b,f]=frame();
- const cached=allowPaused&&pausedMotion()&&xr.tool==='blade'&&pausedVolume?.source===textures&&
-  pausedVolume.key===visualIndex()&&pausedVolume.z===META.dimensions[2];
- const motion=!cached&&useMotion()&&f>0;
+function bindVolume(mask,deskMask=false){
+ const [a,b,f]=frame(),motion=useMotion()&&f>0;
  const fast=program===cineProgram?.program;
  let start,end;
- if(cached){
-  start=end=pausedVolume.gpu;f=0;
- }else if(fast){
+ if(fast){
   [start,end]=cinePair(a,b,mask);
   gl.uniform1i(uniform.cineAlt,0);
  }else{
