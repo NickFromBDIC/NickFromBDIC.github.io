@@ -504,6 +504,24 @@ vec3 motionAt(vec3 q){
     return displacement(q+(.5-blend)*d);
 }
 float huAt(vec2 rg){return dot(rg,vec2(65280.,255.))-32768.;}
+#ifdef CINE_EXTERIOR
+// Whole-organ motion preview. Keep categorical labels out of linear filtering.
+uniform bool cineAlt;
+float shell(vec4 cell){return cineAlt?cell.b:cell.r;}
+float cineField(vec3 q,vec3 d){
+    float v=shell(texture(chamber0,q-blend*d));
+    if(!motionActive)return v;
+    return mix(v,shell(texture(chamber1,q+(1.-blend)*d)),blend);
+}
+int cineMaterial(vec3 q,vec3 d){
+    bool later=motionActive&&blend>=.5;
+    vec3 uv=q+(later?1.-blend:-blend)*d;
+    ivec3 dim=textureSize(chamber0,0);
+    ivec3 p=clamp(ivec3(uv*vec3(dim)),ivec3(0),dim-1);
+    vec4 cell=later?texelFetch(chamber1,p,0):texelFetch(chamber0,p,0);
+    return clamp(int((cineAlt?cell.a:cell.g)*255.+.5),0,7);
+}
+#endif
 uniform bool ctMode, cineCT;
 uniform vec2 ctRange;
 uniform float ctDensity;
@@ -543,7 +561,14 @@ Sample fields(vec3 p){
 float peak(vec4 a){return max(max(a.x,a.y),max(a.z,a.w));}
 float value(Sample s){return max(peak(s.a), max(peak(s.b),s.c));}
 float blade(vec3 p){return carved ? texture(carving,p/sizeMM+.5).r : 0.;}
+#ifdef CINE_EXTERIOR
+float sdf(vec3 p){
+    vec3 q=p/sizeMM+.5;
+    return (.5-cineField(q,motionActive?motionAt(q):vec3(0.)))*(2.*limit);
+}
+#else
 float sdf(vec3 p){return max(0.5-value(fields(p)),blade(p)-.5)*(2.*limit);}
+#endif
 int material(Sample s){
     float m=max(peak(s.a),peak(s.b));
     // Thin structures retain their identity on exposed cross-sections.
@@ -566,9 +591,18 @@ float scalar(vec3 p, int id){
 vec3 normalAt(vec3 p,int id){
     float stepMM = (id==5||id==6) ? 1.3 : 2.2;
     vec3 h = vec3(stepMM,0.,0.);
+#ifdef CINE_EXTERIOR
+    // A locally constant displacement saves six extra motion lookups per normal.
+    vec3 q=p/sizeMM+.5,d=motionActive?motionAt(q):vec3(0.);
+    vec3 x=h.xyy/sizeMM,y=h.yxy/sizeMM,z=h.yyx/sizeMM;
+    return normalize(vec3(cineField(q-x,d)-cineField(q+x,d),
+                          cineField(q-y,d)-cineField(q+y,d),
+                          cineField(q-z,d)-cineField(q+z,d))+eye*.0001);
+#else
     return normalize(vec3(scalar(p-h.xyy,id)-scalar(p+h.xyy,id),
                           scalar(p-h.yxy,id)-scalar(p+h.yxy,id),
                           scalar(p-h.yyx,id)-scalar(p+h.yyx,id))+eye*.0001);
+#endif
 }
 float hash3(vec3 p){
     p=fract(p*vec3(.1031,.1030,.0973));
@@ -635,8 +669,12 @@ void main(){
     vec3 p=src+ray*t;
     vec3 surfaceQ=p/sizeMM+.5;
     vec3 surfaceD=motionActive?motionAt(surfaceQ):vec3(0.);
+#ifdef CINE_EXTERIOR
+    int id=cineMaterial(surfaceQ,surfaceD);
+#else
     Sample s=fieldsAt(surfaceQ,surfaceD);
     int id=material(s);
+#endif
     gl_FragDepth=.5;
     if(picking){
         color=vec4(p/sizeMM+.5,float(id+1)/255.);
@@ -655,8 +693,7 @@ void main(){
             vec3 n=normalAt(p,id);
             float light=.47+.44*max(0.,dot(n,normalize(-across*.55+up*.78+eye*.72)))+.23*max(0.,dot(n,-ray));
             float sum=0.,remain=1.;
-            // Only Quest smooth cine coarsens interior integration. The exact
-            // surface, pick path, section and paused rendering stay full quality.
+            // Coarser HU integration is limited to Quest smooth playback.
             float stepLen=cineCT?4.0:(spatial?2.45:1.95);
             float d=t+.18;
             for(int k=0;k<165;k++){
@@ -665,7 +702,11 @@ void main(){
                 // Sample both adjacent masks and HU using one shared warp.
                 vec3 q=pos/sizeMM+.5;
                 vec3 offset=motionActive?motionAt(q):vec3(0.);
+#ifdef CINE_EXTERIOR
+                float dist=(.5-cineField(q,offset))*(2.*limit);
+#else
                 float dist=max(.5-value(fieldsAt(q,offset)),blade(pos)-.5)*(2.*limit);
+#endif
                 if(dist>.55){d+=max(stepLen,dist*.83);continue;}
                 float g=windowAt(q,offset);
                 float opacity=1.-exp(-stepLen*(.0025+.21*ctDensity*ctDensity)*(.095+3.8*g*g));
@@ -707,11 +748,13 @@ void main(){
     }
     c+=ambient*(vec3(1.,.92,.84)*gloss*.24+vec3(.58,.78,.99)*soft*.115);
     c+=vec3(.37,.54,.62)*rim*(.27+.20*max(dot(n,up),0.))*ambient;
+#ifndef CINE_EXTERIOR
     if(cap){
         float outline=smoothstep(0.,1.15,(value(s)-.5)*(2.*limit));
         c=mix(pigment*.62,pigment*1.03+.065,outline);
         c*=.91+.09*facing;
     }
+#endif
     color=vec4(c,1.);
 }
 </script>
@@ -910,6 +953,22 @@ function packPhaseField(a,channel){
  }
  return {words,mask};
 }
+// Playback only. Combine the default exterior and its nearest material in RG.
+// Reuse the existing RG8 HU volume.
+function cineVolume(blocks){
+ const [a,b,c,hu]=blocks,stride=hu?2:4,n=c.length,out=new Uint8Array(n*stride);
+ for(let k=0,j=0,p=0;k<n;k++,j+=4,p+=stride){
+  let peak=a[j],id=0;
+  for(let i=1;i<4;i++)if(a[j+i]>peak){peak=a[j+i];id=i}
+  for(let i=0;i<4;i++)if(b[j+i]>peak){peak=b[j+i];id=4+i}
+  peak=Math.max(peak,c[k]);
+  if(b[j+1]>=128)id=5;
+  else if(b[j+2]>=128)id=6;
+  else if(b[j+3]>=128)id=7;
+  out[p]=peak;out[p+1]=id;
+ }
+ return out;
+}
 function compute(a,meta,owner=a){
  const [w,h,d]=meta.dimensions,n=w*h*d;
  const boxes=Array.from({length:11},()=>[w,h,d,-1,-1,-1]);
@@ -973,6 +1032,7 @@ self.onmessage=async({data})=>{
    check(series.owners.length===series.vox.length,'size');
   }
   if(data.builtin?.nativeCT){series.nativeSpec=data.builtin.nativeCT;series.nativeFrames=[]}
+  let preview=false;
   if(data.flow){
    try{
     const spec=data.flowSpec,n=spec.shape.reduce((a,b)=>a*b);
@@ -989,6 +1049,7 @@ self.onmessage=async({data})=>{
      return out;
     });
     postMessage({flow},flow.map(a=>a.buffer));
+    preview=data.questCache&&data.preview;
    }catch(_){/* The original samples remain available if motion data is missing. */}
   }
   postMessage({meta:series.meta});
@@ -1011,8 +1072,11 @@ self.onmessage=async({data})=>{
     }
     blocks.push(rg);
    }
+   const cine=preview?cineVolume(blocks):null;
    const fields=data.questCache?blocks.map(packPhaseField):blocks;
-   postMessage({blocks:fields},fields.flatMap(a=>a.mask?[a.mask.buffer,a.words.buffer]:[a.buffer]));
+   const transfers=fields.flatMap(a=>a.mask?[a.mask.buffer,a.words.buffer]:[a.buffer]);
+   if(cine)transfers.push(cine.buffer);
+   postMessage({blocks:fields,cine},transfers);
   }
   postMessage({done:true});
  }catch(e){postMessage({error:e.message})}
@@ -1295,6 +1359,7 @@ async function source(item,signal){
  return r.blob();
 }
 function release(list){
+ for(const slot of list.cineSlots||[]){gl.deleteTexture(slot.tex);if(slot.hu)gl.deleteTexture(slot.hu)}
  const groups=questBrowser?(list.slots||[]).map(slot=>slot.gpu):list;
  for(const group of groups)for(const tex of group)gl.deleteTexture(tex);
 }
@@ -1351,6 +1416,7 @@ async function chooseCase(id,file,ct){
   if(m.blocks){
    const group=questBrowser?m.blocks:m.blocks.map((a,k)=>texture(a,k===3?2:k===2?1:4,job.meta.dimensions));
    job.textures.push(group);
+   if(m.cine)(job.textures.cine??=[]).push(m.cine);
    const message=t('wait')+' '+job.textures.length+' / '+job.meta.phases.length;
    $('wait').textContent=message;if(file)$('importStatus').textContent=message;
    if(gl.getError()!==gl.NO_ERROR)reportError(job,'size');
@@ -1386,7 +1452,7 @@ async function chooseCase(id,file,ct){
    input={file,ct:aux,builtin:built,owner};
    if(flow){input.flow=flow;input.flowSpec=spec}
   }
-  if(job===pending)job.worker.postMessage({...input,questCache:questBrowser});
+  if(job===pending)job.worker.postMessage({...input,questCache:questBrowser,preview:!!cineProgram});
  }catch(e){reportError(job,'fetchError')}
 }
 $('cases').onchange=()=>chooseCase($('cases').value);
@@ -2019,7 +2085,7 @@ function renderCursors(eye){
  gl.bindVertexArray(null);gl.enable(gl.DEPTH_TEST);
 }
 function rayUniforms(origin,d,rx,ry,axes,w,h,x,y,mask,pick=false){
- gl.useProgram(program);gl.bindVertexArray(null);bindVolume(mask);
+ selectVolume(!pick&&cineEligible(true));gl.bindVertexArray(null);bindVolume(mask);
  gl.uniform1i(uniform.spatial,1);gl.uniform1i(uniform.picking,+pick);gl.uniform2f(uniform.viewportStart,x,y);gl.uniform2f(uniform.canvasSize,w,h);
  gl.uniform3fv(uniform.rayOrigin,objectPoint(origin));gl.uniform3fv(uniform.rayCenter,objectDir(d));
  gl.uniform3fv(uniform.rayX,objectDir(rx));gl.uniform3fv(uniform.rayY,objectDir(ry));
@@ -2168,12 +2234,26 @@ function presentXR(a){
  checkXRDraw('present');
 }
 function adaptVolumeQuality(dt){
- const mode=!playing?'paused':smoothCTPlayback()?'cine':ctMode?'ct':'surface';
- const [low,high]=({paused:[1100000,2600000],cine:[500000,1050000],ct:[720000,1550000],surface:[1000000,2100000]})[mode];
+ const smooth=questBrowser&&playing&&useMotion();
+ const mode=!playing?'paused':smooth?(ctMode?'cine':'motion'):ctMode?'ct':'surface';
+ const [low,high]=({paused:[1100000,2600000],cine:[420000,1050000],motion:[640000,1750000],ct:[720000,1550000],surface:[1000000,2100000]})[mode];
  if(xr.qualityMode!==mode){
   xr.qualityMode=mode;xr.budget=high;xr.slowFrames=xr.fastFrames=0;return;
  }
- if(xr.layerFrames<6||dt<=0||dt>.1)return;
+ if(xr.layerFrames<6||dt<=0)return;
+ if(smooth){
+  // Count missed display intervals, including intermittent drops at 90/120 Hz.
+  // Only the organ buffer changes. Panels and pointer rays stay at XR resolution.
+  const interval=1/(xr.session?.frameRate||72);
+  xr.slowFrames=dt>1.35*interval?xr.slowFrames+2:Math.max(0,xr.slowFrames-1);
+  xr.fastFrames=dt<1.15*interval?xr.fastFrames+1:0;
+  if(xr.slowFrames>=6||xr.fastFrames>=120){
+   xr.budget=clampXR(Math.round(xr.budget*(xr.slowFrames>=6 ? .78 : 1.12)),low,high);
+   xr.slowFrames=xr.fastFrames=0;
+  }
+  return;
+ }
+ if(dt>.1)return;
  xr.slowFrames=dt>.024?xr.slowFrames+1:0;
  xr.fastFrames=dt<.017?xr.fastFrames+1:0;
  if(xr.slowFrames>=8||xr.fastFrames>=90){
@@ -2213,7 +2293,13 @@ function xrLoop(now,frameXR){
   // Submit the room first, even if tracking is still acquiring hands or controllers.
   const roomOnly=!xr.sim&&xr.layerFrames<2;
   if(!roomOnly){
-   if(ready&&playing){advanceTime(dt);readout();dirty=true}
+   if(ready&&playing){
+    const before=sampledIndex(),step=visualIndex();
+    advanceTime(dt);
+    if(!questBrowser||!useMotion()||step!==visualIndex())readout();
+    // The side panel shows acquired phases. Head pose still updates every frame.
+    if(!questBrowser||!useMotion()||before!==sampledIndex())dirty=true;
+   }
    if(xr.sim)simInput(dt);
    else if(xr.session.visibilityState==='visible'){
     try{hardwareInput(frameXR)}catch(e){
@@ -2397,13 +2483,23 @@ function makePanel(b){
 }
 function updatePanels(now){
  if(!xr.repaint&&now-(xr.lastPanel||0)<(playing||pending?(questBrowser?125:78):(questBrowser?500:180)))return;
+ const partial=questBrowser&&playing&&useMotion()&&ready&&!pending&&!xr.repaint;
  xr.lastPanel=now;xr.repaint=false;gl.activeTexture(gl.TEXTURE7);
  for(const b of xr.panels){
+  if(b.index===1){
+   const key=[displayed?.seq,displayed?.look,probeXY,$('sourceTime').textContent,$('probe').textContent,linking()].join('|');
+   if(partial&&b.sliceKey===key)continue;
+   b.sliceKey=key;
+  }
   makePanel(b);gl.bindTexture(gl.TEXTURE_2D,b.tex);
   if(questBrowser){
    // Upload plain RGBA bytes. Canvas-to-GL copies can involve an internal framebuffer.
    const {width:w,height:h}=b.page;
-   gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,b.ctx.getImageData(0,0,w,h).data);
+   const upload=(y,rows)=>gl.texSubImage2D(gl.TEXTURE_2D,0,0,y,w,rows,gl.RGBA,gl.UNSIGNED_BYTE,b.ctx.getImageData(0,y,w,rows).data);
+   const state=[activeId,lang,xr.page,xr.tool,xr.scale,xr.radius,xr.history.length,playing,natural,ctMode,useMotion(),...visible].join('|');
+   if(partial&&b.index===0&&b.controlsKey===state){upload(82,175);upload(925,h-925)}
+   else upload(0,h);
+   b.controlsKey=state;
   }else gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,b.page);
  }
  gl.activeTexture(gl.TEXTURE0);
@@ -2800,7 +2896,7 @@ function installMotion(job){
  META.flowError=true;
 }
 
-let gl, program, textures=[], uniform={}, rendererScale=1;
+let gl, program, textures=[], uniform={}, rendererScale=1,fullVolume,cineProgram;
 function shader(type,source){
  const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);
  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));
@@ -2819,7 +2915,20 @@ function initGL(){
  vec2 xy = vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));
  gl_Position=vec4(xy*2.-1.,0.,1.);
  }`);
- const frag=shader(gl.FRAGMENT_SHADER,$('fragment').textContent);
+ gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
+ xr.empty=texture(new Uint8Array(1),1,[1,1,1]);
+ const source=$('fragment').textContent;
+ fullVolume=makeVolumeProgram(vert,source);
+ cineProgram=null;
+ if(questBrowser){
+  try{cineProgram=makeVolumeProgram(vert,source.replace('#version 300 es','#version 300 es\n#define CINE_EXTERIOR'))}
+  catch(e){console.warn('Cine shader unavailable, keeping full renderer',e)}
+ }
+ selectVolume(false);
+}
+function makeVolumeProgram(vert,source){
+ const frag=shader(gl.FRAGMENT_SHADER,source);
+ const uniform={};let program;
  program=gl.createProgram();gl.attachShader(program,vert);gl.attachShader(program,frag);gl.linkProgram(program);
  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
  gl.useProgram(program);gl.clearColor(0,0,0,0);
@@ -2831,11 +2940,25 @@ function initGL(){
  gl.uniform1i(gl.getUniformLocation(program,'intensity'),7);
  gl.uniform1i(gl.getUniformLocation(program,'intensityNext'),8);
  gl.uniform1i(gl.getUniformLocation(program,'motionField'),9);
- gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
- xr.empty=texture(new Uint8Array(1),1,[1,1,1]);
+ uniform.cineAlt=gl.getUniformLocation(program,'cineAlt');
  gl.uniform3fv(uniform.sizeMM,META.dimensions.map(d=>d*META.pitch));
  gl.uniform1f(uniform.limit,META.truncation);
  gl.uniform3fv(uniform['palette[0]'],layers.flatMap(v=>v[2].slice(1).match(/../g).map(x=>parseInt(x,16)/255)));
+ return {program,uniform};
+}
+function selectVolume(preview){
+ const variant=preview&&cineProgram||fullVolume;
+ program=variant.program;uniform=variant.uniform;gl.useProgram(program);
+ if(variant.meta!==META){
+  gl.uniform3fv(uniform.sizeMM,META.dimensions.map(d=>d*META.pitch));gl.uniform1f(uniform.limit,META.truncation);
+  variant.meta=META;
+ }
+}
+function cineEligible(spatial){
+ if(!questBrowser||!playing||!useMotion()||!cineProgram||textures.cine?.length!==N)return false;
+ if(spatial?(xr.sim||xr.carveTex):!ctMode)return false;
+ if($('cut').checked)return false;
+ return visible.every((on,i)=>!!on===!!(available[i]&&defaults[i]));
 }
 function texture(data,channels,dims){
  const tex=gl.createTexture(), target=gl.TEXTURE_3D;
@@ -2846,7 +2969,7 @@ function texture(data,channels,dims){
  return tex;
 }
 function draw(){
- gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.disable(gl.DEPTH_TEST);gl.disable(gl.SCISSOR_TEST);gl.useProgram(program);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.disable(gl.DEPTH_TEST);gl.disable(gl.SCISSOR_TEST);selectVolume(cineEligible(false));
  gl.clearColor(0,0,0,0);gl.uniform1i(uniform.spatial,0);gl.uniform1i(uniform.picking,0);gl.uniform2f(uniform.viewportStart,0,0);
  const w=canvas.clientWidth,h=canvas.clientHeight;
  const phone=phoneLayout.matches;
@@ -2894,11 +3017,50 @@ function phaseTextures(index,other){
  }
  slot.index=index;return slot.gpu;
 }
+// Two current phases plus one staging texture. Upload the next phase in slabs
+// once per displayed frame, never twice for the left and right eyes.
+function cinePair(a,b,spatial){
+ const pool=textures.cineSlots??=[],[w,h,d]=META.dimensions;
+ const channels=textures[0][3]?2:4;
+ function upload(tex,data,n,z,partial){
+  if(z>=d)return z;
+  const count=partial?Math.min(d-z,Math.ceil(d/5)):d-z;
+  gl.bindTexture(gl.TEXTURE_3D,tex);
+  gl.texSubImage3D(gl.TEXTURE_3D,0,0,0,z,w,h,count,n===2?gl.RG:gl.RGBA,gl.UNSIGNED_BYTE,data,w*h*n*z);
+  return z+count;
+ }
+ function ensure(index,protect,partial){
+  let s=pool.find(v=>v.index===index);
+  if(!s){
+   if(pool.length<3){s={tex:texture(null,channels,META.dimensions)};pool.push(s)}
+   else s=pool.find(v=>!protect.includes(v.index));
+   s.index=index;s.z=s.huZ=0;
+  }
+  s.z=upload(s.tex,textures.cine[index],channels,s.z,partial);
+  if(ctMode&&textures[index][3]){
+   s.hu??=texture(null,2,META.dimensions);
+   s.huZ=upload(s.hu,textures[index][3],2,s.huZ,partial);
+  }
+  return [s.tex,xr.empty,xr.empty,s.hu||xr.empty];
+ }
+ const first=ensure(a,[b],false),second=ensure(b,[a],false);
+ if(N>2&&(!spatial||pool.lastFrame!==xr.frameCount)){
+  ensure((b+1)%N,[a,b],true);pool.lastFrame=xr.frameCount;
+ }
+ return [first,second];
+}
 function smoothCTPlayback(){return questBrowser&&playing&&ctMode&&useMotion()}
 function bindVolume(mask){
  let [a,b,f]=frame();
  const motion=useMotion()&&f>0;
- const start=phaseTextures(a,b),end=motion?phaseTextures(b,a):start;
+ const fast=program===cineProgram?.program;
+ let start,end;
+ if(fast){
+  [start,end]=cinePair(a,b,mask);
+  gl.uniform1i(uniform.cineAlt,0);
+ }else{
+  start=phaseTextures(a,b);end=motion?phaseTextures(b,a):start;
+ }
  gl.uniform1i(uniform.motionActive,+motion);
  gl.uniform1i(uniform.cineCT,+smoothCTPlayback());
  gl.activeTexture(gl.TEXTURE9);gl.bindTexture(gl.TEXTURE_3D,motion?flowTextures[a]:xr.empty);
