@@ -423,14 +423,12 @@ vec3 motionAt(vec3 q){
     return displacement(q+(.5-blend)*d);
 }
 float huAt(vec2 rg){return dot(rg,vec2(65280.,255.))-32768.;}
-uniform bool ctMode;
+uniform bool ctMode, cineCT;
 uniform vec2 ctRange;
 uniform float ctDensity;
-float windowCT(vec3 p){
-    vec3 q=p/sizeMM+.5;
+float windowAt(vec3 q,vec3 d){
     float hu=huAt(texture(intensity,q).rg);
     if(motionActive){
-        vec3 d=motionAt(q);
         float other=huAt(texture(intensityNext,q).rg);
         float a=huAt(texture(intensity,q-blend*d).rg);
         float b=huAt(texture(intensityNext,q+(1.-blend)*d).rg);
@@ -446,9 +444,7 @@ uniform vec3 rayOrigin,rayCenter,rayX,rayY;
 uniform float meterPerMM;
 
 struct Sample {vec4 a; vec4 b; float c;};
-Sample fields(vec3 p) {
-    vec3 q = p / sizeMM + 0.5;
-    vec3 d = motionActive ? motionAt(q) : vec3(0.);
+Sample fieldsAt(vec3 q,vec3 d) {
     vec3 q0=q-blend*d, q1=q+(1.-blend)*d;
     vec4 a=texture(chamber0,q0), b=texture(envelope0,q0);
     float c=coronary ? texture(branch0,q0).r : 0.;
@@ -461,6 +457,10 @@ Sample fields(vec3 p) {
     b.x = min(b.x,1.-a.x);
     b.y = min(b.y,1.-max(a.y,max(a.z,a.w)));
     return Sample(a*enabledA,b*enabledB,c);
+}
+Sample fields(vec3 p){
+    vec3 q=p/sizeMM+.5;
+    return fieldsAt(q,motionActive?motionAt(q):vec3(0.));
 }
 float peak(vec4 a){return max(max(a.x,a.y),max(a.z,a.w));}
 float value(Sample s){return max(peak(s.a), max(peak(s.b),s.c));}
@@ -561,7 +561,9 @@ void main(){
         }
     }
     vec3 p=src+ray*t;
-    Sample s=fields(p);
+    vec3 surfaceQ=p/sizeMM+.5;
+    vec3 surfaceD=motionActive?motionAt(surfaceQ):vec3(0.);
+    Sample s=fieldsAt(surfaceQ,surfaceD);
     int id=material(s);
     gl_FragDepth=.5;
     if(picking){
@@ -576,19 +578,24 @@ void main(){
     if(ctMode){
         // Direct front-to-back compositing of acquired HU through the active
         // signed-distance masks. The exposed section uses the windowed sample.
-        float gray=windowCT(p);
+        float gray=windowAt(surfaceQ,surfaceD);
         if(!cap){
             vec3 n=normalAt(p,id);
             float light=.47+.44*max(0.,dot(n,normalize(-across*.55+up*.78+eye*.72)))+.23*max(0.,dot(n,-ray));
             float sum=0.,remain=1.;
-            float stepLen=spatial?1.6:1.15;
+            // Only Quest smooth cine coarsens interior integration. The exact
+            // surface, pick path, section and paused rendering stay full quality.
+            float stepLen=cineCT?2.55:(spatial?1.6:1.15);
             float d=t+.18;
             for(int k=0;k<135;k++){
                 if(d>=finish||remain<.018)break;
                 vec3 pos=src+ray*d;
-                float dist=sdf(pos);
+                // Sample both adjacent masks and HU using one shared warp.
+                vec3 q=pos/sizeMM+.5;
+                vec3 offset=motionActive?motionAt(q):vec3(0.);
+                float dist=max(.5-value(fieldsAt(q,offset)),blade(pos)-.5)*(2.*limit);
                 if(dist>.55){d+=max(stepLen,dist*.83);continue;}
-                float g=windowCT(pos);
+                float g=windowAt(q,offset);
                 float opacity=1.-exp(-stepLen*(.009+.63*ctDensity*ctDensity)*(.13+1.8*g*g));
                 opacity*=1.-smoothstep(-.55,.55,dist);
                 sum+=remain*opacity*(.09+.91*g);
@@ -1720,7 +1727,7 @@ async function startVR(simulated){
   initXRGraphics();xr.anchorNext=true;xr.tool='turn';xr.page='main';xr.last=0;xr.frameCount=0;xr.repaint=true;xr.noticeText='';
   if(xr.sim)attachSim();
   document.body.dataset.xr=simulated?'simulator':'headset';
-  xr.stage='first-frame';xr.inputWarning=false;xr.slowFrames=0;xr.budget=questBrowser?540000:1150000;xr.heartbeat=0;
+  xr.stage='first-frame';xr.inputWarning=false;xr.qualityMode='';xr.heartbeat=0;
   session.requestAnimationFrame(xrLoop);
  }catch(e){
   console.warn('XR entry',xr.stage,e);
@@ -1770,10 +1777,21 @@ function anchorRoom(head){
  xr.axes=[right,top,back];
  const base=inc(xyz(head.position),top,xr.sim?-.022:-.052);
  xr.pos=inc(base,back,-.625);xr.scale=2.15;
- xr.panels.forEach((p,i)=>{
-  p.center=inc(inc(base,right,i===0?-.348:.348),back,-.688);
-  p.normal=unit(vsub(base,p.center));p.right=unit(cross3(top,p.normal));p.up=top;
- });
+ const enlarge=questBrowser&&!xr.sim;
+ // Fit the outer corners in both asymmetric frusta when the room is anchored.
+ // Once placed the panels stay in world space, so leaning in still works.
+ for(let step=0;step<=18;step++){
+  const depth=enlarge ? .616+step*.014 : .688;
+  if(enlarge)xr.pos=inc(base,back,-Math.max(.625,depth*.96));
+  xr.panels.forEach((p,i)=>{
+   p.w=enlarge ? .346 : .312;p.h=p.w*1000/640;
+   p.center=inc(inc(base,right,(i===0?-1:1)*(enlarge ? .366 : .348)),back,-depth);
+   p.normal=unit(vsub(base,p.center));p.right=unit(cross3(top,p.normal));p.up=top;
+  });
+  if(!enlarge||xr.views?.every(eye=>xr.panels.every((p,i)=>[0,1].every(v=>{
+   const [x,y,,w]=project(eye,panelPoint(p,i,v));return w>0&&Math.max(Math.abs(x),Math.abs(y))<=.97*w;
+  }))))break;
+ }
  xr.anchorNext=false;xr.repaint=true;
 }
 function makeProg(vs,fs){
@@ -1787,8 +1805,11 @@ function initXRGraphics(){
  const solid=makeProg(`in vec4 location;in vec2 uv;
  out vec2 st;uniform float pt;
  void main(){st=uv;gl_Position=location;gl_PointSize=pt;}`,`
- precision highp float;in vec2 st;uniform sampler2D atlas;uniform vec4 tint;uniform int kind;out vec4 outColor;
- void main(){if(kind==2&&length(gl_PointCoord-.5)>.49)discard;
+ precision highp float;in vec2 st;uniform highp sampler2D atlas;uniform vec4 tint;uniform int kind;out vec4 outColor;
+ uniform highp sampler2D volumeDepth;uniform vec4 depthMap;uniform bool depthCheck;
+ void main(){
+ if(depthCheck&&gl_FragCoord.z>texture(volumeDepth,gl_FragCoord.xy*depthMap.xy+depthMap.zw).r+.00002)discard;
+ if(kind==2&&length(gl_PointCoord-.5)>.49)discard;
  outColor=kind==0?texture(atlas,st):tint;}`);
  const vao=gl.createVertexArray();gl.bindVertexArray(vao);
  const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
@@ -1797,11 +1818,11 @@ function initXRGraphics(){
  }
  gl.bindVertexArray(null);
  const g={solid,vao,buffer};
- for(const name of ['kind','tint','pt','atlas'])g[name]=gl.getUniformLocation(solid,name);
+ for(const name of ['kind','tint','pt','atlas','depthCheck','depthMap','volumeDepth'])g[name]=gl.getUniformLocation(solid,name);
+ gl.useProgram(solid);gl.uniform1i(g.volumeDepth,10);gl.useProgram(program);
  xr.panels=[0,1].map(index=>{
-  const page=document.createElement('canvas'),scale=questBrowser ? .7 : 1;
-  page.width=Math.round(640*scale);page.height=Math.round(1000*scale);
-  const ctx=page.getContext('2d',{alpha:false,willReadFrequently:questBrowser});ctx.scale(scale,scale);
+  const page=document.createElement('canvas');page.width=640;page.height=1000;
+  const ctx=page.getContext('2d',{alpha:false,willReadFrequently:questBrowser});
   const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);
   for(const filter of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,filter,gl.LINEAR);
   for(const wrap of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,wrap,gl.CLAMP_TO_EDGE);
@@ -1905,12 +1926,12 @@ function nextXRLayer(){
     // A projection layer supplies a color texture for each view in the current
     // XRFrame. Attach it to our own FBO instead of drawing to the opaque base layer.
     const binding=new XRWebGLBinding(session,gl);
-    const layer=binding.createProjectionLayer({textureType:'texture',colorFormat:gl.RGBA8,scaleFactor:.55});
+    const layer=binding.createProjectionLayer({textureType:'texture',colorFormat:gl.RGBA8,scaleFactor:1});
     session.updateRenderState({...range,layers:[layer]});
     xr.binding=binding;xr.layer=layer;xr.outputFB=gl.createFramebuffer();
    }else{
-    const options=xr.path==='compat'?{antialias:false,framebufferScaleFactor:.4}:
-     {alpha:true,depth:true,stencil:false,antialias:false,ignoreDepthValues:true,framebufferScaleFactor:xr.sim ? .72 : .55};
+    const options=xr.path==='compat'?{antialias:false,framebufferScaleFactor:.8}:
+     {alpha:true,depth:true,stencil:false,antialias:false,ignoreDepthValues:true,framebufferScaleFactor:xr.sim ? .72 : 1};
     const layer=new XRWebGLLayer(session,gl,options);
     session.updateRenderState({...range,baseLayer:layer});xr.layer=layer;
    }
@@ -1950,7 +1971,7 @@ function recoverXRFrame(e){
 function releaseXRTarget(){
  const a=xr.target;xr.target=null;
  if(!a||gl.isContextLost())return;
- gl.deleteFramebuffer(a.fb);gl.deleteTexture(a.color);gl.deleteRenderbuffer(a.depth);
+ gl.deleteFramebuffer(a.fb);gl.deleteTexture(a.color);gl.deleteTexture(a.depth);
 }
 function sceneTarget(){
  const w=xr.atlasWidth,h=xr.atlasHeight;
@@ -1959,7 +1980,7 @@ function sceneTarget(){
  const width=Math.max(1,Math.round(w*factor)),height=Math.max(1,Math.round(h*factor));
  if(xr.target?.width!==width||xr.target.height!==height){
   releaseXRTarget();
-  const a=xr.target={width,height,fb:gl.createFramebuffer(),color:gl.createTexture(),depth:gl.createRenderbuffer()};
+  const a=xr.target={width,height,fb:gl.createFramebuffer(),color:gl.createTexture(),depth:gl.createTexture()};
   gl.bindFramebuffer(gl.FRAMEBUFFER,a.fb);
   gl.bindTexture(gl.TEXTURE_2D,a.color);
   gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA8,width,height);
@@ -1967,11 +1988,12 @@ function sceneTarget(){
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
   for(const wrap of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,wrap,gl.CLAMP_TO_EDGE);
   gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,a.color,0);
+  gl.bindTexture(gl.TEXTURE_2D,a.depth);
+  gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT16,width,height);
+  for(const f of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,f,gl.NEAREST);
+  for(const wrap of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,wrap,gl.CLAMP_TO_EDGE);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,a.depth,0);
   gl.bindTexture(gl.TEXTURE_2D,null);
-  gl.bindRenderbuffer(gl.RENDERBUFFER,a.depth);
-  gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,width,height);
-  gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,a.depth);
-  gl.bindRenderbuffer(gl.RENDERBUFFER,null);
   const status=gl.checkFramebufferStatus(gl.FRAMEBUFFER);
   if(status!==gl.FRAMEBUFFER_COMPLETE){releaseXRTarget();throw Error('scene-FBO'+status.toString(16))}
  }
@@ -1982,30 +2004,51 @@ function sceneEye(eye,a){
  const x=Math.round(vp.x*sx),y=Math.round(vp.y*sy);
  return {...eye,vp:{x,y,width:Math.round((vp.x+vp.width)*sx)-x,height:Math.round((vp.y+vp.height)*sy)-y}};
 }
+// Composite the volume first. Draw text, the source slice and pointers directly
+// into the XR view at its own resolution, independent of the ray-march budget.
 function presentXR(a){
  const g=xr.graphics;
- gl.disable(gl.SCISSOR_TEST);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);
- gl.useProgram(g.solid);gl.bindVertexArray(g.vao);gl.bindBuffer(gl.ARRAY_BUFFER,g.buffer);
- gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,a.color);gl.uniform1i(g.atlas,7);
- if(xr.binding){
-  gl.bindFramebuffer(gl.FRAMEBUFFER,xr.outputFB);
-  for(const eye of xr.views){
-   const {colorTexture,viewport:v}=eye.image;
-   gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,colorTexture,0);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,xr.binding?xr.outputFB:xr.layer.framebuffer);
+ if(!xr.binding)checkXRBuffer('base');
+ gl.disable(gl.BLEND);gl.enable(gl.SCISSOR_TEST);
+ gl.activeTexture(gl.TEXTURE10);gl.bindTexture(gl.TEXTURE_2D,a.depth);
+ for(const eye of xr.views){
+  const v=eye.image?.viewport||eye.vp,q=sceneEye(eye,a).vp;
+  if(xr.binding){
+   gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,eye.image.colorTexture,0);
    checkXRBuffer('projection');
-   gl.viewport(v.x,v.y,v.width,v.height);
-   const q=sceneEye(eye,a).vp,l=q.x/a.width,r=(q.x+q.width)/a.width,t=q.height/a.height;
-   simpleDraw([-1,-1,0,1,l,0, 1,-1,0,1,r,0, -1,1,0,1,l,t, 1,1,0,1,r,t],gl.TRIANGLE_STRIP,0);
   }
-  gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,null,0);
- }else{
-  gl.bindFramebuffer(gl.FRAMEBUFFER,xr.layer.framebuffer);
-  checkXRBuffer('base');
-  gl.viewport(0,0,xr.atlasWidth,xr.atlasHeight);
-  simpleDraw([-1,-1,0,1,0,0, 1,-1,0,1,1,0, -1,1,0,1,0,1, 1,1,0,1,1,1],gl.TRIANGLE_STRIP,0);
+  gl.viewport(v.x,v.y,v.width,v.height);gl.scissor(v.x,v.y,v.width,v.height);
+  gl.disable(gl.DEPTH_TEST);gl.useProgram(g.solid);gl.bindVertexArray(g.vao);gl.bindBuffer(gl.ARRAY_BUFFER,g.buffer);
+  gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,a.color);gl.uniform1i(g.atlas,7);
+  gl.uniform1i(g.depthCheck,0);
+  const l=q.x/a.width,r=(q.x+q.width)/a.width,b=q.y/a.height,t=(q.y+q.height)/a.height;
+  simpleDraw([-1,-1,0,1,l,b, 1,-1,0,1,r,b, -1,1,0,1,l,t, 1,1,0,1,r,t],gl.TRIANGLE_STRIP,0);
+  // An enlarged organ can overlap a panel. Compare panel depth in the same
+  // eye's volume texture, including non-zero compositor viewport offsets.
+  const sx=(r-l)/v.width,sy=(t-b)/v.height;
+  gl.uniform4f(g.depthMap,sx,sy,l-sx*v.x,b-sy*v.y);gl.uniform1i(g.depthCheck,1);
+  renderTables(eye);
+  gl.uniform1i(g.depthCheck,0);renderCursors(eye);
  }
+ if(xr.binding)gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,null,0);
+ gl.disable(gl.SCISSOR_TEST);gl.bindVertexArray(null);
+ gl.activeTexture(gl.TEXTURE10);gl.bindTexture(gl.TEXTURE_2D,null);gl.activeTexture(gl.TEXTURE0);
  checkXRDraw('present');
- gl.bindVertexArray(null);gl.bindTexture(gl.TEXTURE_2D,null);
+}
+function adaptVolumeQuality(dt){
+ const mode=!playing?'paused':smoothCTPlayback()?'cine':ctMode?'ct':'surface';
+ const [low,high]=({paused:[1100000,2600000],cine:[500000,1050000],ct:[720000,1550000],surface:[1000000,2100000]})[mode];
+ if(xr.qualityMode!==mode){
+  xr.qualityMode=mode;xr.budget=high;xr.slowFrames=xr.fastFrames=0;return;
+ }
+ if(xr.layerFrames<6||dt<=0||dt>.1)return;
+ xr.slowFrames=dt>.024?xr.slowFrames+1:0;
+ xr.fastFrames=dt<.017?xr.fastFrames+1:0;
+ if(xr.slowFrames>=8||xr.fastFrames>=90){
+  xr.budget=clampXR(Math.round(xr.budget*(xr.slowFrames>=8 ? .72 : 1.2)),low,high);
+  xr.slowFrames=xr.fastFrames=0;
+ }
 }
 function xrLoop(now,frameXR){
  if(!xr.session||frameXR.session!==xr.session||xr.ending)return;
@@ -2023,7 +2066,6 @@ function xrLoop(now,frameXR){
   const pose=frameXR.getViewerPose(xr.ref);if(!pose)return;
   const dt=xr.last?Math.min(.15,(now-xr.last)*.001):0;xr.last=now;
   xr.head=pose.transform;
-  if(xr.anchorNext)anchorRoom(xr.head);
   xr.stage='views';
   xr.views=Array.from(pose.views,eyeData).filter(e=>e.vp&&e.vp.width&&e.vp.height);
   if(xr.binding){
@@ -2036,6 +2078,7 @@ function xrLoop(now,frameXR){
   }else{xr.atlasWidth=xr.layer.framebufferWidth;xr.atlasHeight=xr.layer.framebufferHeight}
   xr.stage='viewport';
   if(!xr.views.length)return;
+  if(xr.anchorNext)anchorRoom(xr.head);
   // Submit the room first, even if tracking is still acquiring hands or controllers.
   const roomOnly=!xr.sim&&xr.layerFrames<2;
   if(!roomOnly){
@@ -2053,11 +2096,7 @@ function xrLoop(now,frameXR){
   updatePanels(now);
   checkXRDraw('panels');
   xr.stage='scene';
-  const minimum=questBrowser?245000:460000;
-  if(!xr.sim&&xr.frameCount>5&&xr.budget>minimum){
-   xr.slowFrames=dt>(questBrowser ? .024 : .045)?xr.slowFrames+1:0;
-   if(xr.slowFrames>=6){xr.budget=Math.max(minimum,Math.floor(xr.budget*.65));xr.slowFrames=0}
-  }
+  if(!xr.sim)adaptVolumeQuality(dt);
   const target=xr.sim?null:sceneTarget();
   if(!xr.sim&&!target)return;
   gl.bindFramebuffer(gl.FRAMEBUFFER,target?target.fb:xr.layer.framebuffer);
@@ -2068,8 +2107,9 @@ function xrLoop(now,frameXR){
    const eye=target?sceneEye(view,target):view;
    const vp=eye.vp;gl.viewport(vp.x,vp.y,vp.width,vp.height);
    gl.enable(gl.SCISSOR_TEST);gl.scissor(vp.x,vp.y,vp.width,vp.height);
-   renderTables(eye);if(!roomOnly)renderVRHeart(eye);
-   gl.enable(gl.SCISSOR_TEST);gl.scissor(vp.x,vp.y,vp.width,vp.height);renderCursors(eye);
+   if(xr.sim)renderTables(eye);
+   if(!roomOnly)renderVRHeart(eye);
+   if(xr.sim){gl.enable(gl.SCISSOR_TEST);gl.scissor(vp.x,vp.y,vp.width,vp.height);renderCursors(eye)}
    gl.disable(gl.SCISSOR_TEST);
   }
   checkXRDraw('scene');xr.stage='present';
@@ -2647,6 +2687,7 @@ function initGL(){
  program=gl.createProgram();gl.attachShader(program,vert);gl.attachShader(program,frag);gl.linkProgram(program);
  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
  gl.useProgram(program);gl.clearColor(0,0,0,0);
+ uniform.cineCT=gl.getUniformLocation(program,'cineCT');
  for(const k of ['canvasSize','sizeMM','across','up','eye','heightMM','blend','limit','enabledA','enabledB','plane','palette[0]','coronary','section','tissueMode','detail','ctMode','ctRange','ctDensity','motionActive'])uniform[k]=gl.getUniformLocation(program,k);
  ['chamber0','chamber1','envelope0','envelope1','branch0','branch1'].forEach((name,i)=>gl.uniform1i(gl.getUniformLocation(program,name),i));
  for(const k of ['spatial','picking','carved','viewportStart','projectionZ','rayOrigin','rayCenter','rayX','rayY','meterPerMM'])uniform[k]=gl.getUniformLocation(program,k);
@@ -2673,7 +2714,7 @@ function draw(){
  gl.clearColor(0,0,0,0);gl.uniform1i(uniform.spatial,0);gl.uniform1i(uniform.picking,0);gl.uniform2f(uniform.viewportStart,0,0);
  const w=canvas.clientWidth,h=canvas.clientHeight;
  const phone=phoneLayout.matches;
- const budget=questBrowser?(playing?95000:260000):phone?(playing?160000:460000):(playing?610000:1600000);
+ const budget=questBrowser?(playing?(smoothCTPlayback()?76000:95000):260000):phone?(playing?160000:460000):(playing?610000:1600000);
  const scale=Math.min(devicePixelRatio,Math.sqrt(budget/Math.max(1,w*h)),playing?rendererScale:phone?1.6:2);
  const x=Math.max(2,Math.round(w*scale)),y=Math.max(2,Math.round(h*scale));
  if(canvas.width!==x||canvas.height!==y){canvas.width=x;canvas.height=y}
@@ -2717,11 +2758,13 @@ function phaseTextures(index,other){
  }
  slot.index=index;return slot.gpu;
 }
+function smoothCTPlayback(){return questBrowser&&playing&&ctMode&&useMotion()}
 function bindVolume(mask){
  let [a,b,f]=frame();
  const motion=useMotion()&&f>0;
  const start=phaseTextures(a,b),end=motion?phaseTextures(b,a):start;
  gl.uniform1i(uniform.motionActive,+motion);
+ gl.uniform1i(uniform.cineCT,+smoothCTPlayback());
  gl.activeTexture(gl.TEXTURE9);gl.bindTexture(gl.TEXTURE_3D,motion?flowTextures[a]:xr.empty);
  gl.activeTexture(gl.TEXTURE8);gl.bindTexture(gl.TEXTURE_3D,end[3]||xr.empty);
  gl.uniform1f(uniform.blend,f);
@@ -2740,25 +2783,40 @@ function bindVolume(mask){
  gl.uniform1i(uniform.carved,+(!!mask&&!!xr.carveTex));
  gl.activeTexture(gl.TEXTURE0);
 }
-let last=0,slow=0;
+let last=0,slow=0,cineFence=null;
+function clearCineFence(){
+ if(cineFence&&!gl.isContextLost())gl.deleteSync(cineFence);
+ cineFence=null;
+}
 function tick(now){
+ if(cineFence&&(xr.session||!ready||!smoothCTPlayback()))clearCineFence();
  if(xr.session){requestAnimationFrame(tick);return}
- const dt=now-last;last=now;
+ const dt=now-last;
  if(ready&&playing&&!document.hidden){
-  if(questBrowser&&dt>0&&dt<50){last=now-dt;requestAnimationFrame(tick);return}
+  if(questBrowser&&dt>0&&dt<50){requestAnimationFrame(tick);return}
+  // Never queue a second heavy CT frame behind one still on the GPU.
+  // Keep the clock running so the following frame uses the current phase.
+  if(cineFence){
+   if(gl.clientWaitSync(cineFence,0,0)===gl.TIMEOUT_EXPIRED){requestAnimationFrame(tick);return}
+   clearCineFence();
+  }
   if(dt>0&&dt<1000)advanceTime(dt*.001);
   // Limit the interactive pixel budget on software renderers. Pause is full resolution.
   if(dt>77&&++slow>=5&&rendererScale>.49){rendererScale=Math.max(.48,rendererScale-.18);slow=0}
   readout();dirty=true;
  }
- if(ready&&dirty)draw();
+ last=now;
+ if(ready&&dirty){
+  draw();
+  if(smoothCTPlayback()&&!document.hidden)cineFence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
+ }
  requestAnimationFrame(tick);
 }
 function fail(e){failed=true;ready=false;playing=false;$('wait').hidden=false;$('wait').textContent=t('error');console.error(e)}
 let restoreCase;
 canvas.addEventListener('webglcontextlost',e=>{
  e.preventDefault();
- restoreCase=activeId||pending?.id;
+ cineFence=null;restoreCase=activeId||pending?.id;
  stopWebTransfer();abortPending();activeWorker?.terminate();activeWorker=null;
  ready=false;playing=false;document.body.dataset.ready='false';
  if(xr.session)stopXRWithNotice('context');
