@@ -827,6 +827,34 @@ function reslice(model,req){
  postMessage({slice:{seq,phase,ids,hu}},hu?[ids.buffer,hu.buffer]:[ids.buffer]);
 }
 
+// Refine fallback tracks in the worker without allocating a dense copy of the sequence.
+// Match a nearby voxel of the requested label. A missing match leaves a gap.
+function followLayer(data){
+ const {id,layer,source,track,surface}=data;
+ const {dimensions:dims,pitch}=series.meta;
+ const [w,h,d]=dims;
+ const match=(i,x,y,z)=>{
+  if(x<0||y<0||z<0||x>=w||y>=h||z>=d)return false;
+  const code=series.voxelAt(i,x,y,z);
+  return code===layer+1||(layer===8&&code===10);
+ };
+ const path=track.map((p,i)=>{
+  if(i===source||!p)return p;
+  const v=p.map((t,k)=>t/pitch+dims[k]*.5-.5);
+  const [a,b,c]=v.map(Math.round);
+  let nearest=null,best=6*6;
+  for(let z=c-6;z<=c+6;z++)for(let y=b-6;y<=b+6;y++)for(let x=a-6;x<=a+6;x++){
+   const dist=(x-v[0])**2+(y-v[1])**2+(z-v[2])**2;
+   if(dist>best||!match(i,x,y,z))continue;
+   if(surface&&match(i,x-1,y,z)&&match(i,x+1,y,z)&&match(i,x,y-1,z)&&match(i,x,y+1,z)&&match(i,x,y,z-1)&&match(i,x,y,z+1))continue;
+   best=dist;nearest=[x,y,z];
+  }
+  if(!nearest)return null;
+  return best<.75?p:nearest.map((x,k)=>(x+.5-dims[k]*.5)*pitch);
+ });
+ postMessage({pinFollow:{id,path}});
+}
+
 'use strict';
 // A case stays in this worker. Only the compact viewing grid is sent to WebGL.
 let series;
@@ -911,7 +939,11 @@ function parse(raw,builtin,asCT=false){
  const base=axes.reduce((s,k,j)=>s+(signs[j]<0?(sizes[k]-1)*step[k]:0),0);
  const source={size:axes.map(k=>sizes[k]),spacing:axes.map(k=>space[k]),ct:false,
   center:builtin?sizes.map(v=>(v-1)*.5):axes.map((k,j)=>signs[j]>0?(low[k]+high[k])*.5:sizes[k]-1-(low[k]+high[k])*.5)};
- return {grid,nt,vox,header,geometry,strides,base,meta:{source,ml:builtin?builtin.ml:ml,dimensions:dims,pitch,truncation:9,phases:ml.map((_,i)=>i*100/nt)}};
+ function voxelAt(i,x,y,z){
+  const a=lookup[0][x],b=lookup[1][y],c=lookup[2][z];
+  return a<0||b<0||c<0?0:vox[i*n+a+b+c];
+ }
+ return {grid,voxelAt,nt,vox,header,geometry,strides,base,meta:{source,ml:builtin?builtin.ml:ml,dimensions:dims,pitch,truncation:9,phases:ml.map((_,i)=>i*100/nt)}};
 }
 
 // Cropped two-pass 3D chamfer distance, then a separable Gaussian approximation.
@@ -990,7 +1022,7 @@ function cineVolume(blocks){
 }
 function compute(a,meta){
  const [w,h,d]=meta.dimensions,n=w*h*d;
- const boxes=Array.from({length:11},()=>[w,h,d,-1,-1,-1]);
+ const boxes=meta.pinBounds=Array.from({length:11},()=>[w,h,d,-1,-1,-1]);
  for(let z=0,k=0;z<d;z++)for(let y=0;y<h;y++)for(let x=0;x<w;x++,k++){
   if(!a[k])continue;
   const b=boxes[a[k]];
@@ -1031,6 +1063,7 @@ self.onmessage=async({data})=>{
  if(data.webPhase)return decodeWebPhase(series,data.webPhase);
  try{
   if(data.nativeFrame){storeNativeCT(series,data.nativeFrame);return}
+  if(data.pinFollow){followLayer(data.pinFollow);return}
   if(data.slice){reslice(series,data.slice);return}
   if(data.export){
    const out=new Uint8Array(series.vox.length),keep=[0,...data.export,data.export[8]];
@@ -1088,7 +1121,7 @@ self.onmessage=async({data})=>{
    const fields=data.questCache?blocks.map(packPhaseField):blocks;
    const transfers=fields.flatMap(a=>a.mask?[a.mask.buffer,a.words.buffer]:[a.buffer]);
    if(cine)transfers.push(cine.buffer);
-   postMessage({blocks:fields,cine},transfers);
+   postMessage({blocks:fields,cine,pinBounds:series.meta.pinBounds},transfers);
   }
   postMessage({done:true});
  }catch(e){postMessage({error:e.message})}
@@ -1129,6 +1162,7 @@ let phase=0, zoom=1, yaw=.45, pitch=.18, clip=[0,1,0], ready=false, dirty=true, 
 const t=k=>copy[k][lang];
 const setLabel=(el,str)=>{el.title=str;el.setAttribute('aria-label',str)};
 function labels(){
+ pins.ui();
  document.documentElement.lang=lang?'zh-CN':'en';
  $('lang').textContent=lang?'Switch to English':'切换到中文';$('lang').lang=lang?'en':'zh-CN';
  document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=t(el.dataset.t)});
@@ -1368,9 +1402,7 @@ async function source(item,signal){
   for(let i=0;i<str.length;i++)bytes[i]=str.charCodeAt(i);
   return new Blob([bytes]);
  }
- const r=await fetch('cases/'+item.file,{signal});
- if(!r.ok)throw Error('fetchError');
- return r.blob();
+ return readCaseAsset('cases/'+item.file,signal);
 }
 function release(list){
  for(const slot of list.cineSlots||[]){gl.deleteTexture(slot.tex);if(slot.hu)gl.deleteTexture(slot.hu)}
@@ -1386,7 +1418,7 @@ function abortPending(){
  if(!pending)return;
  pending.controller.abort();pending.worker.terminate();release(pending.textures);
  if(pending.newFile)localFiles.delete(pending.id);
- pending=null;ready=!!activeWorker;document.body.dataset.ready=String(ready);dirty=true;unlock();$('wait').hidden=true;labels();
+ pending=null;ready=!!activeWorker;pins.ui();document.body.dataset.ready=String(ready);dirty=true;unlock();$('wait').hidden=true;labels();
 }
 function reportError(job,key){
  if(job!==pending)return;
@@ -1405,7 +1437,7 @@ async function chooseCase(id,file,ct){
  const built=LIBRARY.find(b=>b.case===id);
  if(file)localFiles.set(id,{file,ct});
  const job={id,newFile:!!file,controller:new AbortController(),textures:[],worker:new Worker(workerURL)};
- pending=job;ready=false;document.body.dataset.ready='false';$('retry').hidden=true;
+ pins.close();pins.project([]);pins.toggle.disabled=true;pending=job;ready=false;document.body.dataset.ready='false';$('retry').hidden=true;
  $('sourcePane').inert=true;$('ctFile').disabled=true;
  $('wait').hidden=false;$('wait').textContent=t('wait')+' '+optionText(id);
  $('anatomy').inert=$('whole').inert=$('slicing').inert=$('cine').inert=true;
@@ -1416,6 +1448,13 @@ async function chooseCase(id,file,ct){
   const m=e.data;
   if(m.nativeReady){
    if(job.worker===activeWorker)activateNativeGrid(built.nativeCT);
+   return;
+  }
+  if(m.pinFollow){
+   if(job.worker===activeWorker){
+    const row=pins.rows.find(a=>a.id===m.pinFollow.id);
+    if(row){row.track=m.pinFollow.path;pins.changed(false)}
+   }
    return;
   }
   if(m.slice){if(job.worker===activeWorker)receiveSlice(m.slice);return}
@@ -1429,6 +1468,7 @@ async function chooseCase(id,file,ct){
   if(m.flow){job.flow=m.flow;return}
   if(m.meta){job.meta=m.meta;return}
   if(m.blocks){
+   (job.textures.pinBounds??=[]).push(m.pinBounds);
    const group=questBrowser?m.blocks:m.blocks.map((a,k)=>texture(a,k===3?2:k===2?1:4,job.meta.dimensions));
    job.textures.push(group);
    if(m.cine)(job.textures.cine??=[]).push(m.cine);
@@ -1845,7 +1885,7 @@ async function startVR(simulated,handsOnly=false){
   session=await navigator.xr.requestSession('immersive-vr',handsOnly?
    {requiredFeatures:['hand-tracking'],optionalFeatures:['local-floor','layers','tracked-sources']}:
    {optionalFeatures:simulated?['local-floor','hand-tracking']:['local-floor','hand-tracking','layers']});
-  saveDeskCuts();xr.session=session;
+  pins.close();pins.project([]);saveDeskCuts();xr.session=session;
   session.addEventListener('end',()=>{if(xr.session===session)finishXR()},{once:true});
   xr.stage='adapter';watchXR(session);
   if(!gl.getContextAttributes()?.xrCompatible&&gl.makeXRCompatible)await gl.makeXRCompatible();
@@ -1933,6 +1973,7 @@ function finishXR(){
  if(xr.importAfter){xr.importAfter=false;requestAnimationFrame(()=>$('import').click())}
 }
 function xrCaseChanged(){
+ pins.switchCase(activeId,!activeId.startsWith('local-'));
  if(!xr.session){clearCarving();xr.history=[];deskScalpel(false);return}
  releaseInputs();clearCarving();xr.history=[];xr.tool='turn';syncPlaybackLock();xr.repaint=true;xr.noticeText='';
  if(xr.head)anchorRoom(xr.head);
@@ -2056,7 +2097,7 @@ function drawHand(eye,joints,col){
 }
 function renderCursors(eye){
  const g=xr.graphics;gl.useProgram(g.solid);gl.bindVertexArray(g.vao);gl.bindBuffer(gl.ARRAY_BUFFER,g.buffer);
- gl.disable(gl.DEPTH_TEST);
+ gl.disable(gl.DEPTH_TEST);drawVRPins(eye);
  for(const s of xr.inputs.values()){
   if(!s.cursor)continue;
   const a=project(eye,s.ray.o),b=project(eye,s.cursor),col=s.action==='edge'?[1,.37,.25,1]:s.down?[1,.69,.37,1]:s.onSurface?[.36,1,.83,1]:s.left?[.32,.86,.78,1]:[.97,.96,.76,1];
@@ -2331,6 +2372,7 @@ function xrLoop(now,frameXR){
 
 'use strict';
 Object.assign(copy,{
+ pin:['Label','标注'],pinList:['Labels','标注'],
  cutDepth:['Cut depth','切入深度'],
  bladeLocked:['Playback locked. Turn off Scalpel to change frames.','已锁定播放。关闭手术刀后可切换时相。'],
  bladeFrozen:['Playback locked  ·  Original frame','播放已锁定  ·  原始时相'],
@@ -2436,17 +2478,22 @@ function makePanel(b){
    rect(24,234,592,8,'#325165',4);rect(24,234,Math.max(2,phase*592),8,mint,4);rect(21+phase*584,225,26,26,'#d6fff6',13);
    if(ready)b.buttons.push({x:17,y:214,w:606,h:45,label:t('cycle'),run:u=>go(clampXR((u-24)/592,0,1)),scrub:true});
   }
-  row(266,[['main','tools'],['layers','vrLayers'],['cases','vrCases']].map(([key,name])=>[t(name),()=>{
+  row(266,[['main','tools'],['layers','vrLayers'],['cases','vrCases'],['pins','pinList']].map(([key,name])=>[t(name),()=>{
    if(key==='cases'){
     const ids=[...LIBRARY.map(v=>v.case),...localFiles.keys()];
     xr.casePage=Math.max(0,Math.floor(ids.indexOf(activeId)/12));
    }
+   if(key!=='pins'){if(xr.tool==='pin')setTool('turn');pins.panelEdit=pins.confirm=null}
    xr.page=key;
   },xr.page===key]));
   if(!ready){
    textAt($('wait').textContent,320,450,30,mint,575,'center');
    if(pending)textAt(t('loadingVR')+'  '+pending.textures.length+' / '+(pending.meta?.phases.length||'…'),320,528,27,sub,575,'center');
    else row(562,[[t('vrRetry'),doClick('retry')]]);
+  }else if(xr.page==='pins'){
+   pins.panel(button,(s,x,y,px,col)=>textAt(s,x,y,px,col||mint,570,'center'),xr.tool==='pin',on=>{
+    setTool(on?'pin':'turn');if(on&&playing)go(phase);
+   });
   }else if(xr.page==='main'){
    row(363,['turn','move'].map(k=>[t(k),()=>setTool(k),xr.tool===k]),74);
    row(447,['hide','blade'].map(k=>[t(k),()=>setTool(k),xr.tool===k]),74);
@@ -2567,7 +2614,7 @@ function pickHeart(ray,unmodified=false,probe=0,surface=null){
  gl.bindFramebuffer(gl.FRAMEBUFFER,g.pickFB);gl.disable(gl.DEPTH_TEST);gl.disable(gl.SCISSOR_TEST);gl.disable(gl.BLEND);
  gl.viewport(0,0,1,1);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.disable(gl.DITHER);
  if(ray.desk){
-  selectVolume(false);gl.bindVertexArray(null);bindVolume(false);
+  selectVolume(false);gl.bindVertexArray(null);bindVolume(false,!unmodified&&!!xr.carveTex);
   gl.uniform1i(uniform.spatial,1);gl.uniform1i(uniform.picking,1);
   gl.uniform2f(uniform.viewportStart,0,0);gl.uniform2f(uniform.canvasSize,1,1);
   gl.uniform3fv(uniform.rayOrigin,ray.o);gl.uniform3fv(uniform.rayCenter,ray.d);
@@ -2881,10 +2928,10 @@ function handleRays(rays){
   // A second pinch can join a grab without aiming both rays at a small organ.
   const join=rising&&device.hand&&!ui&&(xr.tool==='turn'||xr.tool==='move')&&
    [...xr.inputs.values()].some(v=>v!==st&&v.down&&v.hand&&v.action===xr.tool);
-  const blade=xr.tool==='blade',hover=blade&&!down;
+  const blade=xr.tool==='blade',hover=(blade||xr.tool==='pin')&&!down;
   const pick=(rising||hover)&&ready&&!join&&(!ui||volumeBeforePanel(ray,ui.dist));
-  const hit=pick?(blade?(hover?hoverBlade(st,ray):bladeRayHit(ray,null,true)):pickHeart(ray)):null;
-  st.onSurface=!!(blade&&hit&&(!ui||hit.dist<ui.dist));
+  const hit=pick?(hover?hoverBlade(st,ray):blade?bladeRayHit(ray,null,true):pickHeart(ray)):null;
+  st.onSurface=!!((blade||xr.tool==='pin')&&hit&&(!ui||hit.dist<ui.dist));
   if(hit&&ui&&hit.dist<ui.dist)ui=null;
   if(st.hover?.button!==ui?.button&&st.hover?.button?.label!==ui?.button?.label)xr.repaint=true;
   st.hover=ui;
@@ -2905,6 +2952,7 @@ function handleRays(rays){
      xr.history.push({before:visible.slice()});const mask=visible.slice();mask[hit.id]=0;setVisible(mask);
      xrNote(t('hiddenPart')+' · '+layers[hit.id][lang]);
     }
+    if(st.action==='pin'){pins.add(makePin(hit));setTool('turn')}
     if(st.action==='blade')startStroke(st,hit);
    }else st.action='empty';
   }else if(down&&st.action==='panel'&&st.scrub&&ui?.button?.scrub)ui.button.run(ui.x);
@@ -3083,6 +3131,7 @@ function endDeskStroke(){
  releaseSurface(xr.deskStroke);xr.deskStroke=null;deskBladeUI();dirty=true;
 }
 function deskScalpel(on){
+ if(on&&pins.placing)pins.close();
  endDeskStroke();xr.deskBlade=on;
  if(on)pauseForBlade();
  fingers.clear();deskBladeUI();
@@ -3379,11 +3428,335 @@ function installMotion(job){
  if(!desc)return;
  if(f&&f.length===desc.n&&desc.n===N){
   for(const bytes of f)flowTextures.push(texture(bytes,4,desc.shape));
-  if(gl.getError()===gl.NO_ERROR){if(questBrowser)textures.traceFlow=f;return}
+  if(gl.getError()===gl.NO_ERROR){textures.traceFlow=f;return}
   for(const tex of flowTextures)gl.deleteTexture(tex);
   flowTextures=[];
  }
  META.flowError=true;
+}
+
+// Static case assets only. Retry idempotent reads, respect server cooldowns and switch-case aborts.
+globalThis.readCaseAsset=async function(url,signal){
+ for(let attempt=0;;attempt++){
+  let wait=0;
+  try{
+   const r=await fetch(url,{signal});
+   if(r.ok)return await r.blob();
+   if(![408,429,500,502,503,504].includes(r.status)||attempt>=2)throw Error('HTTP '+r.status);
+   const after=r.headers.get('Retry-After');
+   if(after)wait=/^\d+$/.test(after)?Number(after)*1000:Date.parse(after)-Date.now();
+   if(wait>15000)throw Error('HTTP '+r.status);
+   await r.body?.cancel().catch(()=>{});
+  }catch(e){
+   if(signal?.aborted||attempt>=2||!(e instanceof TypeError||e.name==='NetworkError'))throw e;
+  }
+  const ms=Math.max(wait||0,600*2**attempt)+Math.random()*800;
+  await new Promise((ok,fail)=>{
+   const cancel=()=>{clearTimeout(timer);fail(signal.reason||new DOMException('Aborted','AbortError'))};
+   const timer=setTimeout(()=>{signal?.removeEventListener('abort',cancel);ok()},ms);
+   if(signal?.aborted)cancel();else signal?.addEventListener('abort',cancel,{once:true});
+  });
+ }
+};
+
+// Case-local pin management shared by the WebGL and Babylon viewers.
+// User text is written only through textContent, input.value and canvas text.
+window.VolumeLabels=class VolumeLabels{
+ constructor(options){
+  this.opt=options;this.rows=[];this.memory=new Map();this.selected=0;this.version=0;this.open=false;
+  this.placing=false;this.editing=null;this.panelEdit=null;this.serial=0;
+  const style=document.createElement('style');style.textContent=`
+  .pinControls{display:flex;align-items:center;gap:6px;pointer-events:auto}
+  #pinToggle{display:flex;gap:6px;align-items:center;white-space:nowrap;min-height:32px;padding:5px 9px;color:#dbf8f3;border:1px solid #5b807d;background:#173c42;border-radius:6px;font-size:13px}
+  #pinToggle[aria-expanded=true],#pinToggle[aria-pressed=true],#pinToggle:hover{background:#23605e;color:#fff}
+  #pinToggle svg{height:16px;width:16px;fill:none;stroke:currentColor;stroke-width:1.75}
+  #pinLayer{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+  .pinFlag{position:absolute;left:0;top:0;display:block;width:0;height:0;pointer-events:none}
+  .pinFlag:before{content:'';position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;box-shadow:0 0 0 1.5px #102e37,0 0 0 3px #ffffffcc;background:var(--pin)}
+  .pinFlag:after{content:'';position:absolute;left:4px;top:-1px;width:13px;height:2px;background:var(--pin);box-shadow:0 1px 2px #122231}
+  .pinFlag span{position:absolute;left:16px;top:0;transform:translateY(-50%);padding:3px 7px;border-radius:4px;border:1px solid var(--pin);background:#10232dec;color:#fff;font:600 13px/1.35 system-ui,sans-serif;white-space:nowrap;max-width:min(165px,36vw);overflow:hidden;text-overflow:ellipsis}
+  .pinFlag.flip span{left:auto;right:16px}.pinFlag.flip:after{left:auto;right:4px}
+  .pinFlag.current span{background:var(--pin);color:#0b2831}
+  #pinBox{position:absolute;right:10px;top:52px;z-index:5;max-height:calc(100% - 60px);width:min(316px,calc(100% - 20px));overflow:auto;overscroll-behavior:contain;color:#e5f1f7;background:#132837fa;border:1px solid #4d697b;border-radius:9px;padding:12px;box-shadow:0 8px 26px #0005;font:14px/1.4 system-ui,sans-serif;text-align:left}
+  #pinBox[hidden],#pinNudge[hidden],#pinLayer[hidden]{display:none!important}
+  #pinBox button{border:1px solid #4e6a79;border-radius:5px;padding:5px 8px;color:#e5f1f7;background:#213e4e;font-size:13px;min-height:32px}
+  #pinBox button:hover{background:#33566a}
+  #pinBox .pinPrimary{color:#102f35;background:#83e1d3;border-color:#83e1d3;font-weight:600}
+  #pinBox .pinRow{display:flex;align-items:center;gap:6px}
+  #pinBox .pinLine{padding:9px 0;border-bottom:1px solid #355060}
+  #pinBox .pinName{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;text-align:left;white-space:nowrap;padding:4px 6px;border:0;border-left:3px solid var(--pin);background:none}
+  #pinBox .pinName[aria-pressed=true]{background:#284957}
+  #pinBox .pinName.muted{color:#98aebd}
+  #pinBox .pinSmall{font-size:12px;color:#bed0da;margin:8px 0 0}
+  #pinBox input{background:#102330;border:1px solid #608393;color:white;font-size:16px;flex:1;min-width:30px;width:100%;padding:6px;border-radius:5px;cursor:text}
+  #pinBox .pinDel{color:#ffc7b6}
+  #pinBox .pinActions{margin:10px 0 4px;justify-content:space-between}
+  #pinNudge{position:absolute;z-index:3;top:53px;left:50%;transform:translateX(-50%);padding:6px 11px;background:#102633e8;color:#adf2de;font-size:13px;border-radius:6px;pointer-events:none;white-space:nowrap}
+  .canvasbox #pinBox{top:8px;max-height:calc(100% - 16px)}
+  .canvasbox #pinNudge{top:10px}
+  .pinTarget canvas{cursor:crosshair!important}
+  .simulating #pinBox,.simulating #pinLayer,.simulating #pinNudge{display:none!important}
+  @media(max-width:600px){#pinToggle{padding:4px 7px;min-height:36px;font-size:12px}#pinToggle svg{display:none}#pinBox{top:46px;max-height:calc(100% - 50px)}#pinBox button{min-height:35px}.topline #frame{min-width:0;font-size:11px}}
+  `;document.head.append(style);
+  const el=(tag,cls)=>{const a=document.createElement(tag);if(cls)a.className=cls;return a};
+  const {stage,reset,canvas}=options;
+  const actions=el('div','pinControls');reset.before(actions);
+  const toggle=this.toggle=el('button');toggle.id='pinToggle';toggle.setAttribute('aria-controls','pinBox');
+  toggle.innerHTML='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 18s6-6 6-10A6 6 0 1 0 4 8c0 4 6 10 6 10Z"/><circle cx="10" cy="8" r="2"/></svg><span></span>';
+  actions.append(toggle,reset);
+  const overlay=this.overlay=el('div');overlay.id='pinLayer';overlay.setAttribute('aria-hidden','true');
+  const box=this.box=el('section');box.id='pinBox';box.hidden=true;
+  const nudge=this.nudge=el('div');nudge.id='pinNudge';nudge.hidden=true;nudge.setAttribute('role','status');
+  stage.append(overlay,box,nudge);
+  toggle.onclick=()=>{this.open=this.placing||!this.open;this.placing=false;this.editing=null;this.confirm=null;this.ui()};
+  box.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){this.open=false;this.editing=null;this.ui();toggle.focus()}});
+  window.addEventListener('keydown',e=>{
+   if(e.key==='Escape'&&!options.immersive()&&(this.placing||this.open)){this.close();e.preventDefault()}
+  });
+  const consume=e=>{if(!this.placing||options.immersive())return false;e.preventDefault();e.stopImmediatePropagation();return true};
+  canvas.addEventListener('pointerdown',e=>{
+   if(!consume(e)||e.button!==0||!e.isPrimary)return;
+   const hit=options.pick(e);
+   if(!hit){nudge.textContent=this.s('No surface here. Try again.','没有命中表面，请重新点选');return}
+   const item=this.add(hit);
+   this.placing=false;this.open=true;this.editing=item?.id;this.ui();
+   if(item){this.box.querySelector('input')?.focus({preventScroll:true});this.box.querySelector('input')?.select()}
+  },true);
+  this.ui();
+ }
+ s(en,zh){return this.opt.chinese()?zh:en}
+ get current(){return this.rows.find(a=>a.id===this.selected)||this.rows[0]}
+ get title(){return this.s('Labels','标注')}
+ color(a){return ['#83ecdc','#ffc878','#a4caff','#f6a8cc','#cbb8ff'][a.id%5]}
+ close(){this.open=this.placing=false;this.editing=this.confirm=this.panelEdit=null;this.ui()}
+ switchCase(id,persist){
+  this.key='volume-pins-v1/'+this.opt.organ+'/'+id;this.persist=persist;
+  let rows=this.memory.get(this.key);
+  if(!rows&&persist)try{rows=JSON.parse(localStorage.getItem(this.key)||'[]')}catch{this.persist=false}
+  this.rows=Array.isArray(rows)?rows.filter(a=>a&&Number.isSafeInteger(a.id)&&typeof a.name==='string'&&a.name.length<=64&&Array.isArray(a.p)&&a.p.length===3&&a.p.every(Number.isFinite)&&Number.isInteger(a.layer)&&this.opt.valid(a)):[];
+  this.rows=this.rows.slice(0,32);this.memory.set(this.key,this.rows);this.selected=this.rows[0]?.id||0;
+  this.serial=Math.max(0,...this.rows.map(a=>a.id));this.version++;this.close();this.overlay.replaceChildren();
+  this.opt.refresh();
+ }
+ changed(redraw=true){
+  if(this.persist)try{localStorage.setItem(this.key,JSON.stringify(this.rows))}catch{this.persist=false}
+  this.version++;if(redraw)this.ui();this.opt.refresh();
+ }
+ add(hit){
+  if(!this.key||this.rows.length>=32)return;
+  const id=++this.serial;
+  const a={id,name:'P'+id,hidden:false,...hit};this.rows.push(a);this.selected=id;this.confirm=null;
+  this.changed();this.opt.added?.(a);return a;
+ }
+ select(a){this.selected=a.id;this.confirm=this.editing=null;this.version++;this.ui();this.opt.refresh()}
+ remove(a){
+  if(this.confirm!==a.id){this.confirm=a.id;this.ui();this.opt.refresh();return}
+  this.rows.splice(this.rows.indexOf(a),1);this.confirm=null;
+  this.selected=this.current?.id||0;this.changed()
+ }
+ rename(a,value){
+  const n=Array.from(value.trim()).slice(0,32).join('');
+  if(n)a.name=n;this.editing=this.panelEdit=null;this.changed()
+ }
+ ui(){
+  const {box,toggle,nudge,placing,open,rows}=this;
+  toggle.disabled=!this.key;toggle.setAttribute('aria-expanded',String(open));toggle.setAttribute('aria-pressed',String(placing));
+  toggle.lastElementChild.textContent=placing?this.s('Cancel','取消'):this.title+(rows.length?' '+rows.length:'');
+  this.opt.stage.classList.toggle('pinTarget',placing);nudge.hidden=!placing;
+  nudge.textContent=this.s('Tap a point on the model','点击模型上的标注位置');
+  box.hidden=!open;if(!open)return;
+  const x=(tag,cls,txt)=>{const e=document.createElement(tag);e.className=cls;e.textContent=txt||'';return e};
+  const btn=(txt,fn,cls='')=>{const b=x('button',cls,txt);b.type='button';b.onclick=fn;return b};
+  const heading=x('div','pinRow');const title=x('strong','',this.title+' · '+rows.length);title.style.flex='1';
+  const close=btn('×',()=>this.close());close.setAttribute('aria-label',this.s('Close','关闭'));heading.append(title,close);
+  const bar=x('div','pinRow pinActions');
+  const add=btn(this.s('+ Add label','＋ 添加标注'),()=>{this.opt.beforeAdd();this.editing=this.confirm=null;this.placing=true;this.open=false;this.ui()},'pinPrimary');
+  add.id='pinAdd';add.disabled=rows.length>=32;bar.append(add);
+  if(rows.length){const hide=rows.some(a=>!a.hidden);bar.append(btn(hide?this.s('Hide all','全部隐藏'):this.s('Show all','全部显示'),()=>{rows.forEach(a=>a.hidden=hide);this.changed()}))}
+  box.replaceChildren(heading,bar);
+  if(!rows.length)box.append(x('p','pinSmall',this.s('Choose Add label, then tap the visible surface.','选择添加标注，再点选模型的可见表面。')));
+  for(const a of rows){
+   const line=x('div','pinLine pinRow');line.style.setProperty('--pin',this.color(a));
+   if(this.editing===a.id){
+    const input=x('input','');input.maxLength=32;input.value=a.name;input.autocomplete='off';input.spellcheck=false;input.setAttribute('aria-label',this.s('Label name','标注名称'));
+    const save=()=>this.rename(a,input.value);input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)save()};
+    line.append(input,btn(this.s('Save','保存'),save,'pinPrimary'),btn(this.s('Cancel','取消'),()=>{this.editing=null;this.ui()}));
+   }else if(this.confirm===a.id){
+    const text=x('span','pinName',a.name);line.append(text,btn(this.s('Delete?','确认删除？'),()=>this.remove(a),'pinDel'),btn(this.s('Cancel','取消'),()=>{this.confirm=null;this.ui()}));
+   }else{
+    const name=btn(a.name,()=>this.select(a),'pinName'+(a.hidden?' muted':''));
+    name.title=a.name;name.setAttribute('aria-pressed',String(this.selected===a.id));
+    line.append(name,btn(a.hidden?this.s('Show','显示'):this.s('Hide','隐藏'),()=>{a.hidden=!a.hidden;this.changed()}),
+     btn(this.s('Edit','改名'),()=>{this.confirm=null;this.editing=a.id;this.ui();const i=box.querySelector('input');i.focus();i.select()}),
+     btn(this.s('Delete','删除'),()=>this.remove(a),'pinDel'));
+   }
+   box.append(line);
+  }
+  box.append(x('p','pinSmall',this.persist?this.s('Saved in this browser for this case.','按病例保存在当前浏览器。'):this.s('This session only.','仅在本次会话中保留。')));
+  box.append(x('p','pinSmall',this.opt.note()));
+  if(this.editing)box.querySelector('input')?.scrollIntoView({block:'nearest'});
+ }
+ // Draw only text nodes in the desk overlay. Projection comes from the current camera.
+ project(mapped){
+  if(!mapped.length&&!this.overlay.childElementCount)return;
+  const root=this.overlay,w=root.clientWidth,h=root.clientHeight;
+  const used=[];
+  for(const [a,x,y] of mapped){
+   if(x<0||y<0||x>w||y>h||!Number.isFinite(x+y))continue;
+   let flag=root.children[used.length];
+   if(!flag){flag=document.createElement('div');flag.append(document.createElement('span'));root.append(flag)}
+   let flip=x>w*.53;
+   if(used.some(v=>Math.abs(v[1]-y)<24&&Math.abs(v[0]-x)<90&&v[2]===flip))flip=!flip;
+   used.push([x,y,flip]);flag.className='pinFlag'+(flip?' flip':'')+(this.selected===a.id?' current':'');
+   flag.style.setProperty('--pin',this.color(a));flag.style.transform='translate('+x+'px,'+y+'px)';
+   if(flag.firstChild.textContent!==a.name)flag.firstChild.textContent=a.name;
+  }
+  while(root.children.length>used.length)root.lastChild.remove();
+ }
+ // Layout in panel-local pixels. The same buttons accept a controller, a pinch or a simulated mouse.
+ panel(button,text,armed,arm){
+  const s=(a,b)=>this.s(a,b),a=this.current,list=this.rows,i=list.indexOf(a);
+  const row=(y,arr,h=64)=>{const w=(596-8*(arr.length-1))/arr.length;arr.forEach(([label,fn,on],k)=>button(label,22+(w+8)*k,y,w,h,()=>{fn();this.opt.refresh()},!!on))};
+  if(this.panelEdit&&a){
+   const edit=this.panelEdit;
+   text(edit.value||s('Label name','标注名称'),320,377,30);
+   ['1234567890','QWERTYUIOP','ASDFGHJKL','ZXCVBNM.-'].forEach((chars,j)=>row(411+j*66,[...chars].map(k=>[k,()=>{if(edit.value.length<32)edit.value+=k}]),59));
+   row(681,[[s('Space','空格'),()=>{if(edit.value.length<32)edit.value+=' '}],['⌫',()=>{edit.value=Array.from(edit.value).slice(0,-1).join('')}],[s('Clear','清空'),()=>{edit.value=''}]],60);
+   row(749,[[s('Target','目标'),()=>{edit.value=s('Target','目标')}],[s('Review','待复核'),()=>{edit.value=s('Review','待复核')}],[s('Margin','边缘'),()=>{edit.value=s('Margin','边缘')}]],59);
+   row(821,[[s('Save','保存'),()=>this.rename(a,edit.value),true],[s('Cancel','取消'),()=>{this.panelEdit=null}]]);return;
+  }
+  row(356,[[armed?s('Cancel','取消'):s('+ Add label','＋ 添加标注'),()=>{this.confirm=null;if(armed||list.length<32)arm(!armed)},armed],
+   [s('Rotate','旋转'),()=>arm(false)]]);
+  text(armed?s('Point at the model and select','指向模型，捏合或按扳机'):list.length>=32?s('32 label limit','已达 32 个标注上限'):s('Select a point on the visible surface','在可见表面选点'),320,457,24);
+  if(!a){text(s('No labels in this case','本例尚无标注'),320,562,28);return}
+  const move=d=>{this.select(list[(i+d+list.length)%list.length])};
+  row(502,[['‹',()=>move(-1)],[(i+1)+' / '+list.length,()=>{}],['›',()=>move(1)]]);
+  text(a.name,320,616,32,this.color(a));
+  row(665,[[a.hidden?s('Show','显示'):s('Hide','隐藏'),()=>{a.hidden=!a.hidden;this.changed()}],[s('Rename','改名'),()=>{arm(false);this.confirm=null;this.panelEdit={value:a.name}}]]);
+  row(745,this.confirm===a.id?[[s('Delete?','确认删除？'),()=>this.remove(a)],[s('Cancel','取消'),()=>{this.confirm=null}]]:
+   [[s('Delete','删除'),()=>this.remove(a)],[list.some(b=>!b.hidden)?s('Hide all','全部隐藏'):s('Show all','全部显示'),()=>{const hide=list.some(b=>!b.hidden);list.forEach(b=>b.hidden=hide);this.changed()}]]);
+  text(this.opt.note(),320,860,21);
+ }
+};
+
+// Pin coordinates are model millimetres. Compute a closed track once, not once per eye/frame.
+function pinTrack(point,layer){
+ const [a,,f]=frame(),dims=META.dimensions,size=xrSize(),flow=textures.traceFlow;
+ if(!flow){
+  // When there is no registration, transfer coordinates relative to the same segmented layer.
+  const box=textures.pinBounds[a][layer+1];
+  return textures.pinBounds.map((boxes,i)=>{
+   if(i===a)return point;
+   const dest=boxes[layer+1];
+   if(!box||!dest||box[3]<0||dest[3]<0)return null;
+   return point.map((x,j)=>{
+    const u=(x/META.pitch+dims[j]/2-.5-box[j])/Math.max(1,box[j+3]-box[j]);
+    return (dest[j]+u*(dest[j+3]-dest[j])+.5-dims[j]/2)*META.pitch;
+   });
+  });
+ }
+ // Invert the midpoint warp in the same coordinates as the rendering shader.
+ function velocity(i,p,phaseFraction){
+  const grid={bytes:flow[i]},out=new Float64Array(4),q=p.map((v,k)=>v/size[k]+.5);
+  bladeSample(grid,MOTION[activeId].shape,4,q,out,0);
+  for(let k=0;k<3;k++)q[k]+=(.5-phaseFraction)*(out[k]-128)*.125/size[k];
+  bladeSample(grid,MOTION[activeId].shape,4,q,out,0);
+  return [0,1,2].map(k=>(out[k]-128)*.125);
+ }
+ const d=velocity(a,point,f),path=Array(N);
+ path[a]=inc(point,d,-f);
+ if(N<2)return [point];
+ let p=inc(point,d,1-f);
+ path[(a+1)%N]=p;
+ for(let k=2;k<N;k++){
+  const i=(a+k)%N;
+  p=inc(p,velocity((i+N-1)%N,p,0),1);path[i]=p;
+ }
+ // Blend the two directions around the cycle; keep both clicked phase endpoints exact.
+ p=path[a];
+ for(let k=N-1;k>=2;k--){
+  const i=(a+k)%N;
+  p=inc(p,velocity(i,p,1),-1);
+  path[i]=inc(path[i],vsub(p,path[i]),(k-1)/(N-1));
+ }
+ return path;
+}
+function makePin(hit){
+ return hit&&{p:hit.p,layer:hit.id,track:pinTrack(hit.p,hit.id)};
+}
+const pins=new window.VolumeLabels({
+ stage:$('stage'),reset:$('reset'),canvas,organ:typeof pickHeart==='function'?'cardiac':'lung',
+ chinese:()=>!!lang,immersive:()=>!!xr.session,
+ valid:a=>a.layer>=0&&a.layer<visible.length&&Array.isArray(a.track)&&a.track.length===N&&
+  a.track.every(p=>p===null||Array.isArray(p)&&p.length===3&&p.every(Number.isFinite)),
+ refresh:()=>{dirty=true;xr.repaint=true},
+ added:a=>{
+  if(!textures.traceFlow)activeWorker.postMessage({pinFollow:{
+   id:a.id,layer:a.layer,source:frame()[0],track:a.track,surface:!$('cut').checked&&!xr.carveData
+  }});
+ },
+ beforeAdd:()=>{deskScalpel(false);if(playing)go(phase)},
+ pick:e=>{
+  if(!ready||!xr.deskView)return null;
+  initXRGraphics();const ray=deskRay(e);
+  return ray&&makePin((typeof pickHeart==='function'?pickHeart:pickLungs)(ray));
+ },
+ note:()=>textures.traceFlow?(lang?'估算运动 · 可透视标注':'Estimated motion · Labels show through'):(lang?'按分割范围估算 · 可透视标注':'Layer estimate · Labels show through')
+});
+function visiblePins(){
+ if(!ready||!pins.rows.length)return [];
+ const [i,j,f]=frame(),list=[],size=xrSize();
+ for(const a of pins.rows){
+  if(a.hidden||!visible[a.layer])continue;
+  const start=a.track[i],end=a.track[j];if(!start||f&&!end)continue;
+  const p=f?inc(start,vsub(end,start),f):start;
+  if($('cut').checked&&dot3(p,clip)>Number($('depth').value)+META.pitch*.65)continue;
+  if(xr.carveData){
+   const out=[0];bladeSample({bytes:xr.carveData},META.dimensions,1,p.map((x,k)=>x/size[k]+.5),out,0);
+   if(out[0]>=128)continue;
+  }
+  list.push([a,p]);
+ }
+ return list;
+}
+function drawDeskPins(){
+ const [right,up]=basis(),{heightMM,ratio}=xr.deskView;
+ pins.project(visiblePins().map(([a,p])=>[a,canvas.clientWidth*(.5+dot3(p,right)/(heightMM*ratio)),canvas.clientHeight*(.5-dot3(p,up)/heightMM)]));
+}
+// One text atlas is shared by both eyes and uploaded only when labels change.
+function drawVRPins(eye){
+ const list=visiblePins();if(!list.length)return;
+ const g=xr.graphics;
+ gl.activeTexture(gl.TEXTURE7);gl.uniform1i(g.atlas,7);
+ if(!g.pinAtlas){
+  g.pinAtlas=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,g.pinAtlas);
+  for(const key of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,key,gl.LINEAR);
+  for(const key of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,key,gl.CLAMP_TO_EDGE);
+ }else gl.bindTexture(gl.TEXTURE_2D,g.pinAtlas);
+ if(g.pinVersion!==pins.version){
+  const c=document.createElement('canvas');c.width=512;c.height=64*pins.rows.length;
+  const ctx=c.getContext('2d');ctx.font='600 36px system-ui, sans-serif';ctx.textBaseline='middle';
+  g.pinWidths=pins.rows.map((a,i)=>{
+   const y=i*64;
+   ctx.fillStyle=a===pins.current?'#194456':'#102636';ctx.fillRect(0,y,512,64);
+   ctx.fillStyle=pins.color(a);ctx.fillRect(0,y,6,64);ctx.fillText(a.name,17,y+32,478);
+   return Math.min(512,Math.ceil(ctx.measureText(a.name).width)+34);
+  });
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,512,c.height,0,gl.RGBA,gl.UNSIGNED_BYTE,ctx.getImageData(0,0,512,c.height).data);
+  g.pinVersion=pins.version;
+ }
+ const quads=[],n=pins.rows.length;
+ for(const [a,p] of list){
+  const b=project(eye,worldPoint(p));if(b[3]<.02)continue;
+  const i=pins.rows.indexOf(a),w=g.pinWidths[i],h=b[3]*(xr.sim?.065:.048),s=h*eye.vp.height/eye.vp.width;
+  const dx=b[0]>0?-.18-w/64:.18;
+  for(const [u,v] of [[0,0],[0,1],[1,1],[0,0],[1,1],[1,0]])
+   quads.push(b[0]+s*(dx+u*w/64),b[1]+h*(1.15-v),b[2],b[3],u*w/512,(i+(v?63:1)/64)/n);
+  const color=pins.color(a).slice(1).match(/../g).map(x=>parseInt(x,16)/255);
+  simpleDraw([...b,0,0],gl.POINTS,2,[...color,1],clampXR(eye.vp.height*.009,6,16));
+ }
+ if(quads.length)simpleDraw(quads,gl.TRIANGLES,0);
+ gl.bindTexture(gl.TEXTURE_2D,xr.panels[0].tex);gl.activeTexture(gl.TEXTURE0);
 }
 
 let gl, program, textures=[], uniform={}, rendererScale=1,fullVolume,cineProgram;
@@ -3481,7 +3854,7 @@ function draw(){
  xr.deskView={heightMM,ratio:x/y};
  gl.uniform1f(uniform.heightMM,heightMM);bindVolume(false,!!xr.carveTex);
  if(visible.some(Boolean))gl.drawArrays(gl.TRIANGLES,0,3);
- refreshSection();
+ refreshSection();drawDeskPins();
  dirty=false;
 }
 function unpackField(field){

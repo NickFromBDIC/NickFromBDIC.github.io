@@ -1,3 +1,4 @@
+import {kidneyPin} from "./kidney-pins.js";
 import {cases,add,dot,norm,clamp,visible} from "./model.js";
 import {t,sideName,otherLanguage,layerName} from "./i18n.js";
 const B=globalThis.BABYLON,V=B.Vector3,Q=B.Quaternion;
@@ -26,22 +27,24 @@ export class Room{
             const supported=!!navigator.xr&&await navigator.xr.isSessionSupported("immersive-vr");
             if(supported){
                 this.hardwareHelper=this.helper=await this.createHelper();
+                document.getElementById("handsVr").disabled=false;
                 document.getElementById("enterVr").disabled=false;this.hint="头显已就绪";
             }else this.hint="桌面模式 · 连接 WebXR 头显可进入 VR";
         }catch{this.hint="桌面模式 · 检查头显连接";}
         if(!isSecureContext)this.hint="桌面模式 · 头显需通过 HTTPS 访问";this.status();
     }
-    async enter(sim=null){
+    async enter(sim=null,handsOnly=false){
         if(this.active||this.starting||!this.desk.vol||(!sim&&(!this.hardwareHelper||this.desk.simStarting)))return false;
-        this.desk.releaseAll();this.starting=true;this.sim=sim;this.helper=sim?.helper||this.hardwareHelper;
+        this.handsOnly=handsOnly;this.openHands=new Set();this.pulses=new Set();this.tracked=0;
+        this.desk.pins.close();this.desk.releaseAll();this.starting=true;this.sim=sim;this.helper=sim?.helper||this.hardwareHelper;
         let target;
         try{
             this.setupScene();
             const manager=this.helper.sessionManager;
             target=manager.getWebXRRenderTarget({canvasElement:this.stage.canvas,canvasOptions:{antialias:false,depth:true,stencil:false,alpha:false,framebufferScaleFactor:.8}});
-            await this.helper.enterXRAsync("immersive-vr","local-floor",target,{optionalFeatures:["hand-tracking"]});
+            await this.helper.enterXRAsync("immersive-vr","local-floor",target,handsOnly?{requiredFeatures:["hand-tracking"],optionalFeatures:["tracked-sources"]}:{optionalFeatures:["hand-tracking"]});
             this.active=true;this.stage.immersive=true;this.needsAnchor=true;this.board.setEnabled(true);
-            const session=manager.session,down=e=>this.selected.add(e.inputSource),up=e=>this.selected.delete(e.inputSource);
+            const session=manager.session,down=e=>{this.selected.add(e.inputSource);this.pulses.add(e.inputSource)},up=e=>this.selected.delete(e.inputSource);
             session.addEventListener("selectstart",down);session.addEventListener("selectend",up);
             const obs=manager.onXRFrameObservable.add(frame=>this.nativeFrame(frame,manager.referenceSpace));
             manager.onXRSessionEnded.addOnce(()=>{
@@ -51,7 +54,7 @@ export class Room{
             });
             sim?.attach();this.refresh();return true;
         }catch(e){this.exitScene();target?.dispose();this.sim=null;this.helper=this.hardwareHelper;
-            this.desk.say(()=>t("无法进入 VR　{error}",{error:t(e.message||String(e))}));return false;}
+            this.desk.say(()=>handsOnly?t("手部追踪不可用，请检查头显权限或使用普通 VR"):t("无法进入 VR　{error}",{error:t(e.message||String(e))}));return false;}
         finally{this.starting=false;}
     }
     async leave(){if(!this.active||this.ending)return;this.ending=true;try{await this.helper.exitXRAsync();}finally{this.ending=false;}}
@@ -83,7 +86,7 @@ export class Room{
     exitScene(){
         this.desk.endStroke();this.release();this.selected.clear();
         for(const state of this.states.values())this.disposeInput(state.visual);
-        this.states.clear();this.head=null;this.board?.setEnabled(false);this.active=false;this.stage.immersive=false;
+        this.states.clear();this.desk.pins.close();if(this.desk.tool==="pin")this.desk.tool="move";this.head=null;this.board?.setEnabled(false);this.active=false;this.stage.immersive=false;
         if(this.desk.vol){this.stage.resetPose();this.stage.focus();this.desk.sync(true);}
     }
     release(){this.double=null;this.owner=null;for(const state of this.states.values())state.action=null;}
@@ -110,33 +113,58 @@ export class Room{
     }
     disposeInput(v){if(v){v.root.dispose();v.cursor.dispose();v.beam.dispose();v.skeleton.dispose();}}
     nativeFrame(frame,reference){
-        const view=frame.getViewerPose(reference);if(!view)return;
+        const view=frame.getViewerPose(reference);
+        if(!view){this.process([]);this.openHands.clear();this.pulses.clear();return;}
         const head={p:pos(view.transform.position),q:quat(view.transform.orientation)};
         if(this.needsAnchor)this.anchor(head);this.head=head;
-        const list=[];
-        for(const src of frame.session.inputSources){
-            const pointer=frame.getPose(src.targetRaySpace,reference);if(!pointer)continue;
-            const q=quat(pointer.transform.orientation),ray=new B.Ray(pos(pointer.transform.position),forward(q),4);
-            let p=ray.origin.clone(),rotation=q,pressed=false,joints=null;
-            if(src.hand){
-                const index=frame.getJointPose(src.hand.get("index-finger-tip"),reference);
-                const thumb=frame.getJointPose(src.hand.get("thumb-tip"),reference);
-                if(!index||!thumb)continue;
-                const a=pos(index.transform.position),b=pos(thumb.transform.position);
-                p=V.Center(a,b);pressed=distance(a,b)<(this.states.get(src)?.pressed ? .031 : .021);
-                joints={"index-finger-tip":a,"thumb-tip":b};
+        const list=[],byHand=new Map(),session=frame.session;
+        const pose=(space,joint=false)=>{
+            if(!space)return;
+            if(joint)try{const p=frame.getJointPose?.(space,reference);if(p)return p.transform;}catch{}
+            try{return frame.getPose(space,reference)?.transform;}catch{}
+        };
+        // Some runtimes expose hands only via trackedSources while using controllers.
+        const sources=new Set([...(session.inputSources||[]),...(session.trackedSources||[]),...this.pulses]);
+        for(const src of sources){
+            const hand=!!src.hand||src.profiles?.some(p=>p.includes("hand-select")||p.includes("hand-tracking"));
+            if(!hand&&this.handsOnly)continue;
+            const side=src.handedness,ptr=pose(src.targetRaySpace),grip=pose(src.gripSpace);
+            let p=grip?pos(grip.position):ptr?pos(ptr.position):null,joints=null;
+            let pressed=this.selected.has(src)||this.pulses.has(src)||!!src.gamepad?.buttons[0]?.pressed;
+            const key=hand?"hand-"+side:src;
+            if(hand){
+                joints={};
                 for(const name of jointNames){
-                    if(joints[name])continue;
-                    const joint=src.hand.get(name),pose=joint&&frame.getJointPose(joint,reference);
-                    if(!pose){joints=null;break;}joints[name]=pos(pose.transform.position);
+                    const j=pose(src.hand?.get?.(name),true);
+                    if(j)joints[name]=pos(j.position);
                 }
-            }else{
-                const pose=src.gripSpace&&frame.getPose(src.gripSpace,reference);
-                if(pose){p=pos(pose.transform.position);rotation=quat(pose.transform.orientation);}
-                pressed=this.selected.has(src)||!!src.gamepad?.buttons[0]?.pressed;
+                const a=joints["index-finger-tip"],b=joints["thumb-tip"];
+                p=a&&b?V.Center(a,b):a||b||joints.wrist||p;
+                if(!p)continue;
+                if(a&&b)pressed=pressed||distance(a,b)<(this.states.get(key)?.pressed ? .031 : .021);
+                if(!Object.keys(joints).length)joints=null;
             }
-            list.push({key:src,side:src.handedness,p,q:rotation,aim:q,ray,pressed,joints});
+            if(!p||(!ptr&&!hand))continue;
+            const q=ptr?quat(ptr.orientation):head.q;
+            const origin=ptr?pos(ptr.position):p;
+            const dir=ptr?forward(q):p.subtract(head.p).normalize();
+            if(dir.lengthSquared()<.1)continue;
+            const input={key,side,p,q:grip?quat(grip.orientation):q,aim:q,ray:new B.Ray(origin,dir,4),pressed,joints};
+            if(!hand)list.push(input);
+            else{
+                const last=byHand.get(side);
+                if(last){input.pressed ||=last.pressed;input.joints ||=last.joints;}
+                byHand.set(side,input);
+            }
         }
+        this.pulses.clear();
+        for(const side of this.openHands)if(!byHand.has(side))this.openHands.delete(side);
+        for(const input of byHand.values()){
+            if(!input.pressed)this.openHands.add(input.side);
+            if(!this.openHands.has(input.side))input.pressed=false;
+            list.push(input);
+        }
+        if(this.tracked!==byHand.size){this.tracked=byHand.size;if(this.handsOnly)this.refresh();}
         this.process(list);
         this.sim?.frame(frame,view,list);
     }
@@ -184,7 +212,7 @@ export class Room{
             v.blade.setEnabled(holdsBlade);v.handle.setEnabled(holdsBlade);
             const tip=p.add(forward(aim).scale(.095));
             const surface=this.desk.stroke?.surface||this.desk.vol.state.edit;
-            const eyeRay=holdsBlade&&this.sim?.side===input.side?this.sim.hands[input.side].eyeRay:null;
+            const eyeRay=(holdsBlade||tool==="pin")&&this.sim?.side===input.side?this.sim.hands[input.side].eyeRay:null;
             let toolRay=eyeRay||ray;
             let {ui,hit,world}=this.pick(toolRay,input);
             // On a headset the hand aims the tool, but the observer determines which surface
@@ -197,13 +225,14 @@ export class Room{
             const marker=world;v.cursor.setEnabled(!!marker);if(marker)v.cursor.position.copyFrom(marker);
             v.beam.setEnabled(!!marker);if(marker)B.MeshBuilder.CreateLines("指向射线",{points:[ray.origin,marker],instance:v.beam},this.stage.scene);
             v.skeleton.setEnabled(!!input.joints);
-            if(input.joints)B.MeshBuilder.CreateLineSystem("追踪手形",{lines:digits.map(chain=>chain.map(j=>input.joints[j])),instance:v.skeleton},this.stage.scene);
+            if(input.joints)B.MeshBuilder.CreateLineSystem("追踪手形",{lines:digits.map(chain=>{let last=input.joints.wrist||p;return chain.map(j=>last=input.joints[j]||last)}),instance:v.skeleton},this.stage.scene);
             if(pressed&&!st.pressed){
                 if(ui){st.action="ui";if(ui.probe){this.desk.say(this.desk.section.probe(...ui.probe));}else ui.button?.run();}
                 else if(!this.desk.loading){
                     const otherGrab=[...this.states.values()].some(s=>s!==st&&s.action==="grab");
                     const canGrab=tool==="move"||(tool==="scalpel"&&!holdsBlade);
-                    if(canGrab&&(hit||otherGrab))this.beginGrab(st,input);
+                    if(tool==="pin"){if(hit){st.action="ui";this.desk.pins.add(kidneyPin(hit));this.desk.mode("move");}}
+                    else if(canGrab&&(hit||otherGrab))this.beginGrab(st,input);
                     else if(!canGrab&&!this.owner){
                         if(this.desk.beginTool(toolRay,tool==="plane"?tip:null)){st.action=tool;if(tool!=="remove")this.owner=key;}
                     }
@@ -252,12 +281,19 @@ export class Room{
         };
         text(t("肾脏 VR 阅片台"),24,36,35,"#eaf3f0",450);text((d.loading?t("载入中")+"　":"")+d.caseId+"　"+sideName(v.meta.side)+"　"+v.meta.tumorMl.toFixed(1)+" mL",24,89,24,"#b6d2cc");
         button(otherLanguage().action,490,12,254,()=>d.language(),false,50);
-        row(118,["操作","病例","图层","剖面"].map(name=>[name,()=>{
+        row(118,["操作","病例","图层","剖面","标注"].map(name=>[name,()=>{
+            if(name!=="标注"){if(d.tool==="pin")d.mode("move");d.pins.panelEdit=d.pins.confirm=null;}
             this.tab=name;
             if(name==="病例"){this.casePage=Math.floor(Math.max(0,cases.indexOf(d.caseId))/7);void d.library();}
             this.refresh();
         },this.tab===name]));
-        if(this.tab==="病例"){
+        if(this.tab==="标注"){
+            if(d.loading)text(t("载入中"),24,270);
+            else d.pins.panel(
+                (label,x,y,width,h,run,on)=>button(label,24+(x-22)*1.2,200+(y-350)*1.25,width*1.2,run,on,h*1.24),
+                (s,x,y,sz,color)=>{ctx.textAlign="center";text(s,384,200+(y-350)*1.25,sz,color,680);ctx.textAlign="left";},
+                d.tool==="pin",on=>d.mode(on?"pin":"move"));
+        }else if(this.tab==="病例"){
             const pages=Math.ceil(cases.length/7),page=clamp(this.casePage||0,0,pages-1);
             cases.slice(page*7,page*7+7).forEach((id,i)=>button(id,24,201+i*76,720,()=>void d.open(id),d.caseId===id));
             if(pages>1){
@@ -295,6 +331,7 @@ export class Room{
         }
         if(this.note)text(this.note,24,976,21,"#efcb9e");
         button("退出 VR",24,1009,170,()=>void this.leave(),false,54);
+        if(this.handsOnly)text(this.tracked?t("追踪手数 {n} · 捏合选择",{n:this.tracked}):t("请在头显中开启手部追踪并抬起双手"),211,1036,22,"#8ff5d7",530);
         this.paper.update(false);
     }
 }

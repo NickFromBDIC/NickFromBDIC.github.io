@@ -1,4 +1,5 @@
 // Native RAS coordinates in millimetres. Voxel centers have integer IJK indices.
+import "./case-fetch.js";
 import {t} from "./i18n.js";
 import {browserCases,readBrowserCase} from "./browser-cases.js";
 export const bundledCases=["case_00002","case_00003","case_00063","case_00066","case_00068"];
@@ -21,12 +22,12 @@ export function planeBasis(n){
     return [r,cross(n,r)];
 }
 export async function fetchCase(id,signal){
-    const get=async name=>{const r=await fetch(casePath(id)+name,{signal});if(!r.ok)throw Error(id+" / "+name+" "+r.status);return r;};
+    const get=name=>readCaseAsset(casePath(id)+name,signal);
     let meta,source;
     if(browserCases&&!bundledCases.includes(id)){
         ({meta,source}=await readBrowserCase(id));
     }else{
-        [meta,source]=await Promise.all([get("meta.json").then(r=>r.json()),get("volume.bin.gz").then(r=>r.blob())]);
+        [meta,source]=await Promise.all([get("meta.json").then(async file=>JSON.parse(await file.text())),get("volume.bin.gz")]);
     }
     // Some static hosts apply HTTP Content-Encoding to .gz files, which fetch decodes itself.
     const magic=new Uint8Array(await source.slice(0,2).arrayBuffer());

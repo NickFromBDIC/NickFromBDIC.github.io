@@ -2,6 +2,10 @@
 import {importEnglish} from "./import-text.js";
 const english = {
     ...importEnglish,
+    "纯手势 VR":"Hands VR","标注":"Labels","指向模型，捏合或按扳机添加标注":"Aim at the model and pinch or select to label",
+    "请在头显中开启手部追踪并抬起双手":"Enable hand tracking and raise your hands",
+    "追踪手数 {n} · 捏合选择":"Hands {n} · Pinch to select",
+    "手部追踪不可用，请检查头显权限或使用普通 VR":"Hands unavailable. Check headset permissions or use regular VR.",
     "病例影像经裁剪和分割，源自 Nicholas Heller 等人的 KiTS23 数据集。":"Case volumes are cropped and segmented derivatives of the KiTS23 dataset by Nicholas Heller and colleagues.",
     "Yuan Liang 的个人主页":"Yuan Liang’s website", "在新标签页打开":"Opens in a new tab",
     "肾脏 VR 阅片台":"Renal VR Workstation", "患侧肾脏与肿瘤":"Affected kidney and tumor",

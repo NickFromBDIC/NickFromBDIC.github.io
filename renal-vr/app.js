@@ -3,13 +3,14 @@ import {CaseImporter} from "./import-case.js";
 import {browserCases,listBrowserCases} from "./browser-cases.js";
 import {Stage} from "./stage.js";
 import {Section} from "./section.js";
+import {attachPins} from "./kidney-pins.js";
 import {Room} from "./vr.js";
 import {language,t,layerName,sideName,registerLabels,applyLanguage,otherLanguage} from "./i18n.js";
 const $=id=>document.getElementById(id);
 const q=(sel)=>[...document.querySelectorAll(sel)];
 const pressed=(e,on)=>e.setAttribute("aria-pressed",String(on));
 const groups={inside:[2,3,4,5,6,7,8,9],vessel:[4,5],tumor:[6,7,8]};
-const hints={move:"拖动旋转 · 滚轮缩放",remove:"点选可见结构以移除整个图层",scalpel:"按住拖划切口 · 刀深按原始毫米计算",plane:"拖动放置剖面"};
+const hints={pin:"指向模型，捏合或按扳机添加标注",move:"拖动旋转 · 滚轮缩放",remove:"点选可见结构以移除整个图层",scalpel:"按住拖划切口 · 刀深按原始毫米计算",plane:"拖动放置剖面"};
 
 export class Desk{
     constructor(){
@@ -17,13 +18,13 @@ export class Desk{
         this.saved=new Map();this.caseCards=new Map();this.caseId="";this.tool="move";this.seq=0;
         this.section=new Section($("mpr"),s=>$("huRead").textContent=s);
         this.stage=new Stage($("scene"),s=>this.say(s));
-        this.room=new Room(this);
+        this.room=new Room(this);this.pins=attachPins(this);
         this.importer=new CaseImporter(this);
         this.bind();void this.library();void this.open(cases[0]);this.detection=this.room.detect();
     }
     say(message){this.feedback=message;const s=typeof message==="function"?message():t(message);$("feedback").textContent=s;this.room?.message(s);}
     language(value=otherLanguage().code){
-        applyLanguage(value);
+        applyLanguage(value);this.pins.ui();
         for(const card of this.caseCards.values())this.cardLabel(card);
         if(this.vol){this.buildLayers();this.sync(true);this.stage.overlay();}
         this.room.status();this.loadingLabel();this.say(this.feedback||"");
@@ -72,14 +73,15 @@ export class Desk{
     async open(id){
         if(!cases.includes(id))return;
         this.releaseAll();const serial=++this.seq;this.aborter?.abort();this.aborter=new AbortController();
+        this.pins.close();this.pins.toggle.disabled=true;if(this.tool==="pin")this.tool="move";
         this.loading=true;this.pendingId=id;this.loadError=null;$("loading").hidden=false;this.loadingLabel();this.room?.refresh();
         try{
             const data=await fetchCase(id,this.aborter.signal);if(serial!==this.seq)return;
             const vol=new CaseVolume(data,this.saved.get(id));this.saved.set(id,vol.state);this.vol=vol;this.caseId=id;
-            this.stage.load(vol,this.options);this.buildLayers();this.loading=false;this.sync(true);$("loading").hidden=true;
+            this.stage.load(vol,this.options);this.buildLayers();this.loading=false;this.pins.switchCase(id,bundledCases.includes(id));this.sync(true);$("loading").hidden=true;
             this.section.lastProbe=null;$("huRead").textContent=t("移至剖面读取 HU");this.say("");document.documentElement.dataset.case=id;$("simulate").disabled=false;
         }catch(error){if(serial!==this.seq||error.name==="AbortError")return;this.loading=false;
-            this.loadError=error.message;this.loadingLabel();this.say("可重新选择病例再试");this.room?.refresh();}
+            this.pins.ui();this.loadError=error.message;this.loadingLabel();this.say("可重新选择病例再试");this.room?.refresh();}
     }
     buildLayers(){
         const v=this.vol;$("layers").replaceChildren();$("target").replaceChildren(new Option(t("全部可见结构"),"0"));
@@ -124,7 +126,7 @@ export class Desk{
         if(!mask){this.say("本例没有该组图层");return;}
         v.setMask(mask,group);this.stage.focus();this.changedLayers();
     }
-    mode(tool){this.releaseAll();this.tool=tool;this.say("");this.sync();}
+    mode(tool){if(this.pins.placing)this.pins.close();this.releaseAll();this.tool=tool;this.say("");this.sync();}
     hide(id){if(!visible(this.vol.state.mask,id))return;const meta=this.vol.meta;this.vol.setMask(this.vol.state.mask&~(1<<id));this.changedLayers();this.say(()=>t("已移除 {name}",{name:layerName(meta.layers[id-1],meta)}));}
     undo(){
         this.releaseAll();const kind=this.vol?.undo();if(!kind)return;
@@ -138,6 +140,7 @@ export class Desk{
     scale(value){this.stage.setScale(value);this.sync();}
     hoverHit(ray,surface){
         const r=this.stage.rayToRAS(ray);
+        if(this.tool==="pin")return this.vol.displayedHit(r.origin,r.d,surface);
         return this.tool==="scalpel"?this.vol.scalpelHit(r.origin,r.d,surface):this.vol.ray(r.origin,r.d,surface);
     }
     beginTool(ray,tip=null){
@@ -215,6 +218,7 @@ export class Desk{
         c.onkeydown=e=>{if(this.room.active||this.room.starting)return;if(e.key==="ArrowLeft"||e.key==="ArrowRight"||e.key==="ArrowUp"||e.key==="ArrowDown"){
             e.preventDefault();this.stage.rotate(e.key==="ArrowLeft"?-.16:e.key==="ArrowRight"?.16:0,e.key==="ArrowUp"?-.16:e.key==="ArrowDown"?.16:0);}
             else if(["+","=","-"].includes(e.key))this.scale(this.stage.scale*(e.key==="-"?.85:1.16));};
+        $("handsVr").onclick=()=>void this.room.enter(null,true);
         $("enterVr").onclick=()=>void this.room.enter();
         $("importCase").onclick=()=>void this.importer.show();
         window.addEventListener("focus",()=>void this.library());
