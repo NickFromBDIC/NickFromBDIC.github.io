@@ -281,13 +281,21 @@ export class Room{
         };
         text(t("肾脏 VR 阅片台"),24,36,35,"#eaf3f0",450);text((d.loading?t("载入中")+"　":"")+d.caseId+"　"+sideName(v.meta.side)+"　"+v.meta.tumorMl.toFixed(1)+" mL",24,89,24,"#b6d2cc");
         button(otherLanguage().action,490,12,254,()=>d.language(),false,50);
-        row(118,["操作","病例","图层","剖面","标注"].map(name=>[name,()=>{
+        row(118,["操作","病例","图层","剖面","标注","测距"].map(name=>[name,()=>{
             if(name!=="标注"){if(d.tool==="pin")d.mode("move");d.pins.panelEdit=d.pins.confirm=null;}
-            this.tab=name;
+            d.pins.measure.pick=null;this.tab=name;
+            if(name==="测距"&&!d.loading)d.pins.measure.start();
             if(name==="病例"){this.casePage=Math.floor(Math.max(0,cases.indexOf(d.caseId))/7);void d.library();}
             this.refresh();
         },this.tab===name]));
-        if(this.tab==="标注"){
+        if(this.tab==="测距"){
+            if(d.loading)text(t("载入中"),24,270);
+            else d.pins.measure.panel({
+                button:(s,x,y,width,h,run,on)=>button(s,24+(x-22)*1.2,200+(y-350)*1.25,width*1.2,run,on,h*1.24),
+                text:(s,x,y,sz,color)=>{ctx.textAlign="center";text(s,384,200+(y-350)*1.25,sz,color,680);ctx.textAlign="left";},
+                openLabels:()=>{this.tab="标注";this.refresh();}
+            });
+        }else if(this.tab==="标注"){
             if(d.loading)text(t("载入中"),24,270);
             else d.pins.panel(
                 (label,x,y,width,h,run,on)=>button(label,24+(x-22)*1.2,200+(y-350)*1.25,width*1.2,run,on,h*1.24),

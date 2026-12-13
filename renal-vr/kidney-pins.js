@@ -1,3 +1,4 @@
+import "./volume-measure.js";
 import "./volume-labels.js";
 import {language} from "./i18n.js";
 import {dot,visible} from "./model.js";
@@ -38,6 +39,42 @@ export function attachPins(d){
         for(const m of [flag,dot]){m.isPickable=false;m.renderingGroupId=1}
         return {flag,dot,dispose(){flag.dispose(false,true);dot.dispose(false,true)}};
     }
+    // The line follows the two transformed RAS anchors. Its label always reports model mm.
+    let ruler=null;
+    function drawDistance(points,cam){
+        const segment=d.room.active&&pins.measure.segment(points);
+        if(!segment){
+            if(ruler){ruler.line.dispose();ruler.tag.dispose(false,true);ruler=null}
+            return;
+        }
+        const [[,a],[,b],value]=segment;
+        if(!ruler){
+            const line=B.MeshBuilder.CreateLines("Measurement",{points:[a,b],updatable:true},scene);
+            line.color=new B.Color3(.9,1,1);
+            const tag=B.MeshBuilder.CreatePlane("Distance mm",{width:3.35,height:1},scene);
+            const mat=tag.material=new B.StandardMaterial("Distance mm",scene);
+            const tex=mat.diffuseTexture=new B.DynamicTexture("Distance text",{width:256,height:80},scene,false);
+            mat.disableLighting=true;mat.emissiveColor=B.Color3.White();mat.backFaceCulling=false;
+            tag.billboardMode=B.Mesh.BILLBOARDMODE_ALL;
+            for(const mesh of [line,tag]){mesh.isPickable=false;mesh.renderingGroupId=1}
+            ruler={line,tag,tex};
+        }
+        const {line,tag,tex}=ruler;
+        if(ruler.value!==value){
+            const ctx=tex.getContext();ctx.fillStyle="#103543";ctx.fillRect(0,0,256,80);
+            ctx.font="600 44px system-ui, sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+            ctx.fillStyle="#b8fff0";ctx.fillText(value,128,40,232);tex.update();ruler.value=value;
+        }
+        B.MeshBuilder.CreateLines("Measurement",{points:[a,b],instance:line},scene);
+        const mid=V.Center(a,b),h=Math.max(.006,V.Distance(mid,cam.globalPosition)*.044);
+        const up=cam.getDirection(B.Axis.Y),right=cam.getDirection(B.Axis.X),heights=[];
+        for(const [,pos] of points){
+            const v=pos.subtract(mid);
+            if(Math.abs(V.Dot(right,v))<h*8)heights.push(V.Dot(up,v)/h+.71);
+        }
+        tag.position.copyFrom(mid.add(up.scale(h*pins.measure.vrOffset(heights))));
+        tag.scaling.setAll(h);
+    }
     const flags=new Map();
     let version=-1;
     scene.onBeforeRenderObservable.add(()=>{
@@ -45,7 +82,7 @@ export function attachPins(d){
             for(const f of flags.values())f.dispose();
             flags.clear();version=pins.version;
         }
-        if(!pins.rows.length||!d.vol||d.loading){pins.project([]);return}
+        if(!pins.rows.length||!d.vol||d.loading){drawDistance([]);pins.project([]);return}
         const {mask,edit,plane}=d.vol.state,eq=plane.on?d.vol.equation():null;
         const mapped=[],c=s.canvas,cam=scene.activeCamera;
         const vp=new B.Viewport(0,0,c.clientWidth,c.clientHeight);
@@ -60,13 +97,14 @@ export function attachPins(d){
                 if(p.z>0&&p.z<1)mapped.push([a,p.x,p.y]);
                 continue;
             }
+            mapped.push([a,world]);
             if(!f){f=createFlag(a);flags.set(a,f)}
             const h=Math.max(.006,V.Distance(world,cam.globalPosition)*.044);
             f.dot.position.copyFrom(world);
             f.flag.position.copyFrom(world.add(cam.getDirection(B.Axis.X).scale(h*4.22)).add(cam.getDirection(B.Axis.Y).scale(h*.71)));
             f.dot.scaling.setAll(h);f.flag.scaling.setAll(h);
         }
-        pins.project(mapped);
+        drawDistance(mapped,cam);pins.project(d.room.active?[]:mapped);
     });
     return pins;
 }

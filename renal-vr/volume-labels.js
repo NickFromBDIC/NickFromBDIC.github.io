@@ -29,7 +29,7 @@ window.VolumeLabels=class VolumeLabels{
   #pinBox .pinSmall{font-size:12px;color:#bed0da;margin:8px 0 0}
   #pinBox input{background:#102330;border:1px solid #608393;color:white;font-size:16px;flex:1;min-width:30px;width:100%;padding:6px;border-radius:5px;cursor:text}
   #pinBox .pinDel{color:#ffc7b6}
-  #pinBox .pinActions{margin:10px 0 4px;justify-content:space-between}
+  #pinBox .pinActions{margin:10px 0 4px;justify-content:space-between;flex-wrap:wrap}
   #pinNudge{position:absolute;z-index:3;top:53px;left:50%;transform:translateX(-50%);padding:6px 11px;background:#102633e8;color:#adf2de;font-size:13px;border-radius:6px;pointer-events:none;white-space:nowrap}
   .canvasbox #pinBox{top:8px;max-height:calc(100% - 16px)}
   .canvasbox #pinNudge{top:10px}
@@ -47,16 +47,27 @@ window.VolumeLabels=class VolumeLabels{
   const box=this.box=el('section');box.id='pinBox';box.hidden=true;
   const nudge=this.nudge=el('div');nudge.id='pinNudge';nudge.hidden=true;nudge.setAttribute('role','status');
   stage.append(overlay,box,nudge);
+  this.measure=new window.VolumeMeasure(this);
   toggle.onclick=()=>{this.open=this.placing||!this.open;this.placing=false;this.editing=null;this.confirm=null;this.ui()};
   box.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){this.open=false;this.editing=null;this.ui();toggle.focus()}});
   window.addEventListener('keydown',e=>{
    if(e.key==='Escape'&&!options.immersive()&&(this.placing||this.open)){this.close();e.preventDefault()}
   });
   const consume=e=>{if(!this.placing||options.immersive())return false;e.preventDefault();e.stopImmediatePropagation();return true};
+  // A mobile browser can retarget its compatibility click to a just-opened editor.
+  let placedTouch=null;
+  window.addEventListener('pointerdown',()=>{placedTouch=null},true);
+  box.addEventListener('click',e=>{
+   if(placedTouch&&e.detail&&performance.now()-placedTouch.time<800&&
+      Math.hypot(e.clientX-placedTouch.x,e.clientY-placedTouch.y)<12){
+    e.stopImmediatePropagation();e.preventDefault();placedTouch=null;
+   }
+  },true);
   canvas.addEventListener('pointerdown',e=>{
    if(!consume(e)||e.button!==0||!e.isPrimary)return;
    const hit=options.pick(e);
    if(!hit){nudge.textContent=this.s('No surface here. Try again.','没有命中表面，请重新点选');return}
+   if(e.pointerType==='touch')placedTouch={time:performance.now(),x:e.clientX,y:e.clientY};
    const item=this.add(hit);
    this.placing=false;this.open=true;this.editing=item?.id;this.ui();
    if(item){this.box.querySelector('input')?.focus({preventScroll:true});this.box.querySelector('input')?.select()}
@@ -74,7 +85,7 @@ window.VolumeLabels=class VolumeLabels{
   if(!rows&&persist)try{rows=JSON.parse(localStorage.getItem(this.key)||'[]')}catch{this.persist=false}
   this.rows=Array.isArray(rows)?rows.filter(a=>a&&Number.isSafeInteger(a.id)&&typeof a.name==='string'&&a.name.length<=64&&Array.isArray(a.p)&&a.p.length===3&&a.p.every(Number.isFinite)&&Number.isInteger(a.layer)&&this.opt.valid(a)):[];
   this.rows=this.rows.slice(0,32);this.memory.set(this.key,this.rows);this.selected=this.rows[0]?.id||0;
-  this.serial=Math.max(0,...this.rows.map(a=>a.id));this.version++;this.close();this.overlay.replaceChildren();
+  this.serial=Math.max(0,...this.rows.map(a=>a.id));this.version++;this.measure.switchCase();this.close();this.overlay.replaceChildren();
   this.opt.refresh();
  }
  changed(redraw=true){
@@ -103,7 +114,7 @@ window.VolumeLabels=class VolumeLabels{
   toggle.lastElementChild.textContent=placing?this.s('Cancel','取消'):this.title+(rows.length?' '+rows.length:'');
   this.opt.stage.classList.toggle('pinTarget',placing);nudge.hidden=!placing;
   nudge.textContent=this.s('Tap a point on the model','点击模型上的标注位置');
-  box.hidden=!open;if(!open)return;
+  this.measure.sync();box.hidden=!open;if(!open)return;
   const x=(tag,cls,txt)=>{const e=document.createElement(tag);e.className=cls;e.textContent=txt||'';return e};
   const btn=(txt,fn,cls='')=>{const b=x('button',cls,txt);b.type='button';b.onclick=fn;return b};
   const heading=x('div','pinRow');const title=x('strong','',this.title+' · '+rows.length);title.style.flex='1';
@@ -113,6 +124,10 @@ window.VolumeLabels=class VolumeLabels{
   add.id='pinAdd';add.disabled=rows.length>=32;bar.append(add);
   if(rows.length){const hide=rows.some(a=>!a.hidden);bar.append(btn(hide?this.s('Hide all','全部隐藏'):this.s('Show all','全部显示'),()=>{rows.forEach(a=>a.hidden=hide);this.changed()}))}
   box.replaceChildren(heading,bar);
+  if(rows.length>=2){
+   const measure=btn(this.measure.title,()=>{this.close();this.opt.reveal?.();this.measure.start()});
+   bar.insertBefore(measure,bar.lastChild);
+  }
   if(!rows.length)box.append(x('p','pinSmall',this.s('Choose Add label, then tap the visible surface.','选择添加标注，再点选模型的可见表面。')));
   for(const a of rows){
    const line=x('div','pinLine pinRow');line.style.setProperty('--pin',this.color(a));
@@ -137,7 +152,7 @@ window.VolumeLabels=class VolumeLabels{
  }
  // Draw only text nodes in the desk overlay. Projection comes from the current camera.
  project(mapped){
-  if(!mapped.length&&!this.overlay.childElementCount)return;
+  if(!mapped.length&&!this.overlay.childElementCount){this.measure.project(mapped,[]);return}
   const root=this.overlay,w=root.clientWidth,h=root.clientHeight;
   const used=[];
   for(const [a,x,y] of mapped){
@@ -146,11 +161,12 @@ window.VolumeLabels=class VolumeLabels{
    if(!flag){flag=document.createElement('div');flag.append(document.createElement('span'));root.append(flag)}
    let flip=x>w*.53;
    if(used.some(v=>Math.abs(v[1]-y)<24&&Math.abs(v[0]-x)<90&&v[2]===flip))flip=!flip;
-   used.push([x,y,flip]);flag.className='pinFlag'+(flip?' flip':'')+(this.selected===a.id?' current':'');
+   used.push([x,y,flip,a.name]);flag.className='pinFlag'+(flip?' flip':'')+(this.selected===a.id?' current':'');
    flag.style.setProperty('--pin',this.color(a));flag.style.transform='translate('+x+'px,'+y+'px)';
    if(flag.firstChild.textContent!==a.name)flag.firstChild.textContent=a.name;
   }
   while(root.children.length>used.length)root.lastChild.remove();
+  this.measure.project(mapped,used);
  }
  // Layout in panel-local pixels. The same buttons accept a controller, a pinch or a simulated mouse.
  panel(button,text,armed,arm){

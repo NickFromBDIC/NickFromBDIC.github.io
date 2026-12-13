@@ -2,7 +2,7 @@
 import {importEnglish} from "./import-text.js";
 const english = {
     ...importEnglish,
-    "纯手势 VR":"Hands VR","标注":"Labels","指向模型，捏合或按扳机添加标注":"Aim at the model and pinch or select to label",
+    "纯手势 VR":"Hands VR","标注":"Labels","测距":"Measure","指向模型，捏合或按扳机添加标注":"Aim at the model and pinch or select to label",
     "请在头显中开启手部追踪并抬起双手":"Enable hand tracking and raise your hands",
     "追踪手数 {n} · 捏合选择":"Hands {n} · Pinch to select",
     "手部追踪不可用，请检查头显权限或使用普通 VR":"Hands unavailable. Check headset permissions or use regular VR.",

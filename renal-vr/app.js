@@ -73,7 +73,7 @@ export class Desk{
     async open(id){
         if(!cases.includes(id))return;
         this.releaseAll();const serial=++this.seq;this.aborter?.abort();this.aborter=new AbortController();
-        this.pins.close();this.pins.toggle.disabled=true;if(this.tool==="pin")this.tool="move";
+        this.pins.close();this.pins.toggle.disabled=this.pins.measure.toggle.disabled=true;if(this.tool==="pin")this.tool="move";
         this.loading=true;this.pendingId=id;this.loadError=null;$("loading").hidden=false;this.loadingLabel();this.room?.refresh();
         try{
             const data=await fetchCase(id,this.aborter.signal);if(serial!==this.seq)return;
