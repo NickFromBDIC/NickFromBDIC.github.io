@@ -79,17 +79,16 @@ window.VolumeLabels=class VolumeLabels{
  get title(){return this.s('Labels','标注')}
  color(a){return ['#83ecdc','#ffc878','#a4caff','#f6a8cc','#cbb8ff'][a.id%5]}
  close(){this.open=this.placing=false;this.editing=this.confirm=this.panelEdit=null;this.ui()}
- switchCase(id,persist){
-  this.key='volume-pins-v1/'+this.opt.organ+'/'+id;this.persist=persist;
-  let rows=this.memory.get(this.key);
-  if(!rows&&persist)try{rows=JSON.parse(localStorage.getItem(this.key)||'[]')}catch{this.persist=false}
+ switchCase(id){
+  // Only this document owns these annotations. Reloading starts an empty session.
+  this.key=this.opt.organ+'/'+id;
+  const rows=this.memory.get(this.key);
   this.rows=Array.isArray(rows)?rows.filter(a=>a&&Number.isSafeInteger(a.id)&&typeof a.name==='string'&&a.name.length<=64&&Array.isArray(a.p)&&a.p.length===3&&a.p.every(Number.isFinite)&&Number.isInteger(a.layer)&&this.opt.valid(a)):[];
   this.rows=this.rows.slice(0,32);this.memory.set(this.key,this.rows);this.selected=this.rows[0]?.id||0;
   this.serial=Math.max(0,...this.rows.map(a=>a.id));this.version++;this.measure.switchCase();this.close();this.overlay.replaceChildren();
   this.opt.refresh();
  }
  changed(redraw=true){
-  if(this.persist)try{localStorage.setItem(this.key,JSON.stringify(this.rows))}catch{this.persist=false}
   this.version++;if(redraw)this.ui();this.opt.refresh();
  }
  add(hit){
@@ -146,7 +145,7 @@ window.VolumeLabels=class VolumeLabels{
    }
    box.append(line);
   }
-  box.append(x('p','pinSmall',this.persist?this.s('Saved in this browser for this case.','按病例保存在当前浏览器。'):this.s('This session only.','仅在本次会话中保留。')));
+  box.append(x('p','pinSmall',this.s('Reloading clears labels and measurements.','刷新页面会清空标注和测距。')));
   box.append(x('p','pinSmall',this.opt.note()));
   if(this.editing)box.querySelector('input')?.scrollIntoView({block:'nearest'});
  }

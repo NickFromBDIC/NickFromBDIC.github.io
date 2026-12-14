@@ -17,19 +17,11 @@ window.VolumeMeasure=class VolumeMeasure{
  }
  switchCase(){
   this.active=false;this.pick=null;this.cache=null;this.slot=this.offset=null;this.pair=this.saved.get(this.key)||null;
-  if(!this.pair&&this.labels.persist)try{
-   const ids=JSON.parse(localStorage.getItem(this.key));
-   if(Array.isArray(ids)&&ids.length===2)this.pair=ids;
-  }catch{}
   if(!this.endpoints)this.pair=null;
   this.mark.hidden=true;
  }
  remember(){
   this.cache=null;this.slot=this.offset=null;this.saved.set(this.key,this.pair);
-  if(this.labels.persist)try{
-   if(this.pair)localStorage.setItem(this.key,JSON.stringify(this.pair));
-   else localStorage.removeItem(this.key);
-  }catch{}
  }
  start(){
   this.active=true;this.pick=null;

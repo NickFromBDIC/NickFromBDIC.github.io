@@ -996,11 +996,16 @@ function packPhaseField(a,channel){
   if(src[i]|src[i+1]|src[i+2]|src[i+3]|src[i+4]|src[i+5]|src[i+6]|src[i+7]){mask[i/8]=1;count+=8}
  }
  if(count*4+mask.length>=a.length)return a;
- const words=new Uint32Array(count);
- for(let i=0,j=0;i<mask.length;i++)if(mask[i]){
+ // One page offset every 128 blocks and a one-based rank for each occupied
+ // block. GPU unpacking still tests for nonzero. XR picking needs no mask scan.
+ const words=new Uint32Array(count),pages=new Uint32Array(Math.ceil(mask.length/128));
+ for(let i=0,j=0;i<mask.length;i++){
+  if(!(i&127))pages[i>>7]=j*4;
+  if(!mask[i])continue;
+  mask[i]=1+((j*4-pages[i>>7])>>5);
   for(let k=0;k<8;k++)words[j++]=src[8*i+k];
  }
- return {words,mask};
+ return {words,mask,pages};
 }
 // Playback only. Combine the default exterior and its nearest material in RG.
 // Reuse the existing RG8 HU volume. Label-only Duke cases use BA for the atrial shell.
@@ -1119,7 +1124,7 @@ self.onmessage=async({data})=>{
    }
    const cine=preview?cineVolume(blocks):null;
    const fields=data.questCache?blocks.map(packPhaseField):blocks;
-   const transfers=fields.flatMap(a=>a.mask?[a.mask.buffer,a.words.buffer]:[a.buffer]);
+   const transfers=fields.flatMap(a=>a.mask?[a.mask.buffer,a.words.buffer,a.pages.buffer]:[a.buffer]);
    if(cine)transfers.push(cine.buffer);
    postMessage({blocks:fields,cine,pinBounds:series.meta.pinBounds},transfers);
   }
@@ -1950,7 +1955,7 @@ async function endVR(){
 }
 function finishXR(){
  clearTimeout(xr.watch);xr.starting=false;
- releaseXRTarget();releaseXRLayer();xr.ref=null;xr.head=null;
+ releaseXRTarget();releaseXRLayer();xr.ref=null;xr.head=null;xr.pinHold=null;
  releaseInputs();xr.events?.abort();xr.events=null;
  if(xr.sim){xr.sim.uninstallRuntime();xr.sim=null}
  xr.session=null;xr.tool='turn';xr.ending=false;xr.activeSide=1;xr.views=[];xr.last=0;
@@ -1973,7 +1978,7 @@ function finishXR(){
  if(xr.importAfter){xr.importAfter=false;requestAnimationFrame(()=>$('import').click())}
 }
 function xrCaseChanged(){
- pins.switchCase(activeId,!activeId.startsWith('local-'));
+ xr.pinHold=null;pins.switchCase(activeId);
  if(!xr.session){clearCarving();xr.history=[];deskScalpel(false);return}
  releaseInputs();clearCarving();xr.history=[];xr.tool='turn';syncPlaybackLock();xr.repaint=true;xr.noticeText='';
  if(xr.head)anchorRoom(xr.head);
@@ -2018,8 +2023,8 @@ function initXRGraphics(){
  uniform highp sampler2D volumeDepth;uniform vec4 depthMap;uniform bool depthCheck;
  void main(){
  if(depthCheck&&gl_FragCoord.z>texture(volumeDepth,gl_FragCoord.xy*depthMap.xy+depthMap.zw).r+.00002)discard;
- if(kind==2&&length(gl_PointCoord-.5)>.49)discard;
- outColor=kind==0?texture(atlas,st):tint;}`);
+ if((kind==2||kind==3)&&length(gl_PointCoord-.5)>.49)discard;
+ outColor=(kind==0||kind==3)?texture(atlas,st):tint;}`);
  const vao=gl.createVertexArray();gl.bindVertexArray(vao);
  const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
  for(const [name,n,offset] of [['location',4,0],['uv',2,16]]){
@@ -2062,7 +2067,7 @@ function panelPoint(b,u,v){return inc(inc(b.center,b.right,(u-.5)*b.w),b.up,(.5-
 function simpleDraw(vertices,mode,kind,color=[1,1,1,1],pt=1){
  const g=xr.graphics;
  gl.uniform4fv(g.tint,color);gl.uniform1i(g.kind,kind);gl.uniform1f(g.pt,pt);
- gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STREAM_DRAW);
+ gl.bufferData(gl.ARRAY_BUFFER,vertices instanceof Float32Array?vertices:new Float32Array(vertices),gl.STREAM_DRAW);
  gl.drawArrays(mode,0,vertices.length/6);
 }
 function renderTables(eye){
@@ -2267,13 +2272,18 @@ function adaptVolumeQuality(dt){
  const smooth=questBrowser&&playing&&useMotion();
  const hd=ctMode&&xr.ctHD,cutting=bladeActive();
  const mode=cutting?'stroke':!playing?(hd?'inspect':'paused'):hd?'hd':smooth?(ctMode?'cine':'motion'):ctMode?'ct':'surface';
- const [low,high]=({stroke:[540000,1050000],inspect:[1700000,3650000],hd:[820000,1760000],
+ const [floor,high]=({stroke:[540000,1050000],inspect:[1700000,3650000],hd:[820000,1760000],
   paused:[1100000,2600000],cine:[420000,1050000],motion:[640000,1750000],ct:[720000,1550000],surface:[1000000,2100000]})[mode];
+ const labeling=questBrowser&&(xr.page==='pins'||xr.tool==='pin');
+ // Keep the normal sharpness ceiling. Allow a smaller volume buffer only when
+ // interpolation costs missed frames. UI, cursor and label text remain native.
+ const low=labeling&&!playing&&ready&&!hd&&useMotion()&&frame()[2]>0?Math.min(floor,ctMode?540000:720000):floor;
  if(xr.qualityMode!==mode){
-  xr.qualityMode=mode;xr.budget=high;xr.slowFrames=xr.fastFrames=0;return;
+  xr.qualityMode=mode;xr.budget=labeling&&xr.budget?clampXR(xr.budget,low,high):high;
+  xr.slowFrames=xr.fastFrames=0;return;
  }
  if(xr.layerFrames<6||dt<=0)return;
- if(smooth||cutting||(questBrowser&&xr.tool==='blade')||hd){
+ if(smooth||cutting||labeling||(questBrowser&&xr.tool==='blade')||hd){
   // Count missed display intervals, including intermittent drops at 90/120 Hz.
   // Only the organ buffer changes. Panels and pointer rays stay at XR resolution.
   const interval=1/(xr.session?.frameRate||72);
@@ -2343,6 +2353,7 @@ function xrLoop(now,frameXR){
   if(xr.ending||xr.session!==frameXR.session)return;
   xr.stage='panels';
   updatePanels(now);
+  prepareVRPins();
   checkXRDraw('panels');
   xr.stage='scene';
   if(!xr.sim)adaptVolumeQuality(dt);
@@ -2504,7 +2515,11 @@ function makePanel(b){
    });
   }else if(xr.page==='pins'){
    pins.panel(button,(s,x,y,px,col)=>textAt(s,x,y,px,col||mint,570,'center'),xr.tool==='pin',on=>{
-    setTool(on?'pin':'turn');if(on&&playing)go(phase);
+    setTool(on?'pin':'turn');
+    if(on&&playing){
+     if(cineEligible(true))xr.pinHold={id:activeId,step:visualIndex()};
+     go(phase);
+    }
    });
   }else if(xr.page==='main'){
    row(363,['turn','move'].map(k=>[t(k),()=>setTool(k),xr.tool===k]),74);
@@ -2581,12 +2596,18 @@ function makePanel(b){
 }
 function updatePanels(now){
  if(!xr.repaint&&now-(xr.lastPanel||0)<(playing||pending?(questBrowser?125:78):(questBrowser?500:180)))return;
+ const staticLabels=questBrowser&&!playing&&xr.page==='pins'&&ready&&!pending&&!xr.repaint;
  const partial=questBrowser&&playing&&useMotion()&&ready&&!pending&&!xr.repaint;
  xr.lastPanel=now;xr.repaint=false;gl.activeTexture(gl.TEXTURE7);
  for(const b of xr.panels){
+  if(b.index===0){
+   const status=[xr.page,xr.tool,pins.version,playing,phase,xr.scale,now<xr.noticeUntil].join('|');
+   if(staticLabels&&status===b.labelsStatus)continue;
+   b.labelsStatus=status;
+  }
   if(b.index===1){
    const key=[displayed?.seq,displayed?.look,probeXY,$('sourceTime').textContent,$('probe').textContent,linking()].join('|');
-   if(partial&&b.sliceKey===key)continue;
+   if((partial||staticLabels)&&b.sliceKey===key)continue;
    b.sliceKey=key;
   }
   makePanel(b);gl.bindTexture(gl.TEXTURE_2D,b.tex);
@@ -2655,12 +2676,11 @@ function pickHeart(ray,unmodified=false,probe=0,surface=null){
 // Read the sparse 32-byte blocks in place. Only index the current phase pair.
 function bladeGrid(field){
  if(!field.mask)return {bytes:field};
- const {mask,words}=field,offset=new Uint32Array(mask.length);
- for(let i=0,p=1;i<mask.length;i++)if(mask[i]){offset[i]=p;p+=32}
- return {bytes:new Uint8Array(words.buffer,words.byteOffset,words.byteLength),offset};
+ const {mask,words,pages}=field;
+ return {bytes:new Uint8Array(words.buffer,words.byteOffset,words.byteLength),mask,pages};
 }
 function bladeSample(grid,dims,channels,q,out,start){
- const [w,h,d]=dims,{bytes,offset}=grid;
+ const [w,h,d]=dims,{bytes,mask,pages}=grid;
  const x=clampXR(q[0]*w-.5,0,w-1),y=clampXR(q[1]*h-.5,0,h-1),z=clampXR(q[2]*d-.5,0,d-1);
  const a=Math.floor(x),b=Math.floor(y),c=Math.floor(z),u=x-a,v=y-b,t=z-c;
  out.fill(0,start,start+channels);
@@ -2668,14 +2688,14 @@ function bladeSample(grid,dims,channels,q,out,start){
   const weight=(i&1?u:1-u)*(i&2?v:1-v)*(i&4?t:1-t);
   if(!weight)continue;
   let j=channels*(a+(i&1)+w*(b+((i>>1)&1)+h*(c+(i>>2))));
-  if(offset){
-   const p=offset[j>>5];if(!p)continue;
-   j=p-1+(j&31);
+  if(mask){
+   const block=j>>5,rank=mask[block];if(!rank)continue;
+   j=pages[block>>7]+((rank-1)<<5)+(j&31);
   }
   for(let n=0;n<channels;n++)out[start+n]+=weight*bytes[j+n];
  }
 }
-function bladeHit(ray,surface=null,probe=0){
+function bladeHit(ray,surface=null,probe=0,identify=false){
  if(!ready||!visible.some(Boolean))return null;
  const [a,b,f]=frame(),warp=useMotion()&&f>0;
  const dims=META.dimensions,size=xrSize(),o=ray.desk?ray.o:objectPoint(ray.o),dir=ray.desk?ray.d:unit(objectDir(ray.d));
@@ -2730,6 +2750,14 @@ function bladeHit(ray,surface=null,probe=0){
   if(d<0){
    for(let j=0;j<4;j++){const mid=(prev+t)*.5;if(distance(mid)>0)prev=mid;else t=mid}
    const p=inc(o,dir,t),world=ray.desk?p:worldPoint(p);
+   // Match the material shader at the final surface, not the last probe.
+   if(identify){
+    distance(t);
+    let id=-1,peak=-1;
+    for(let i=0;i<8;i++)if(visible[i]&&fa[i]>peak){id=i;peak=fa[i]}
+    if(aux&&fa[8]>=peak)id=8;
+    return id<0?null:{p,world,dist:mag(vsub(world,ray.o)),id};
+   }
    let thickness=0;
    for(let u=.5;u<=probe&&t+u<=end;u+=.5){
     if(distance(t+u)>=0)break;
@@ -2944,7 +2972,9 @@ function handleRays(rays){
    [...xr.inputs.values()].some(v=>v!==st&&v.down&&v.hand&&v.action===xr.tool);
   const blade=xr.tool==='blade',hover=(blade||xr.tool==='pin')&&!down;
   const pick=(rising||hover)&&ready&&!join&&(!ui||volumeBeforePanel(ray,ui.dist));
-  const hit=pick?(hover?hoverBlade(st,ray):blade?bladeRayHit(ray,null,true):pickHeart(ray)):null;
+  const labelPick=xr.tool==='pin'||(questBrowser&&rising&&!blade&&ui);
+  const hit=!pick?null:labelPick?pinRayHit(st,ray,rising):
+   hover?hoverBlade(st,ray):blade?bladeRayHit(ray,null,true):pickHeart(ray);
   st.onSurface=!!((blade||xr.tool==='pin')&&hit&&(!ui||hit.dist<ui.dist));
   if(hit&&ui&&hit.dist<ui.dist)ui=null;
   if(st.hover?.button!==ui?.button&&st.hover?.button?.label!==ui?.button?.label)xr.repaint=true;
@@ -3492,19 +3522,11 @@ window.VolumeMeasure=class VolumeMeasure{
  }
  switchCase(){
   this.active=false;this.pick=null;this.cache=null;this.slot=this.offset=null;this.pair=this.saved.get(this.key)||null;
-  if(!this.pair&&this.labels.persist)try{
-   const ids=JSON.parse(localStorage.getItem(this.key));
-   if(Array.isArray(ids)&&ids.length===2)this.pair=ids;
-  }catch{}
   if(!this.endpoints)this.pair=null;
   this.mark.hidden=true;
  }
  remember(){
   this.cache=null;this.slot=this.offset=null;this.saved.set(this.key,this.pair);
-  if(this.labels.persist)try{
-   if(this.pair)localStorage.setItem(this.key,JSON.stringify(this.pair));
-   else localStorage.removeItem(this.key);
-  }catch{}
  }
  start(){
   this.active=true;this.pick=null;
@@ -3944,17 +3966,16 @@ window.VolumeLabels=class VolumeLabels{
  get title(){return this.s('Labels','标注')}
  color(a){return ['#83ecdc','#ffc878','#a4caff','#f6a8cc','#cbb8ff'][a.id%5]}
  close(){this.open=this.placing=false;this.editing=this.confirm=this.panelEdit=null;this.ui()}
- switchCase(id,persist){
-  this.key='volume-pins-v1/'+this.opt.organ+'/'+id;this.persist=persist;
-  let rows=this.memory.get(this.key);
-  if(!rows&&persist)try{rows=JSON.parse(localStorage.getItem(this.key)||'[]')}catch{this.persist=false}
+ switchCase(id){
+  // Only this document owns these annotations. Reloading starts an empty session.
+  this.key=this.opt.organ+'/'+id;
+  const rows=this.memory.get(this.key);
   this.rows=Array.isArray(rows)?rows.filter(a=>a&&Number.isSafeInteger(a.id)&&typeof a.name==='string'&&a.name.length<=64&&Array.isArray(a.p)&&a.p.length===3&&a.p.every(Number.isFinite)&&Number.isInteger(a.layer)&&this.opt.valid(a)):[];
   this.rows=this.rows.slice(0,32);this.memory.set(this.key,this.rows);this.selected=this.rows[0]?.id||0;
   this.serial=Math.max(0,...this.rows.map(a=>a.id));this.version++;this.measure.switchCase();this.close();this.overlay.replaceChildren();
   this.opt.refresh();
  }
  changed(redraw=true){
-  if(this.persist)try{localStorage.setItem(this.key,JSON.stringify(this.rows))}catch{this.persist=false}
   this.version++;if(redraw)this.ui();this.opt.refresh();
  }
  add(hit){
@@ -4011,7 +4032,7 @@ window.VolumeLabels=class VolumeLabels{
    }
    box.append(line);
   }
-  box.append(x('p','pinSmall',this.persist?this.s('Saved in this browser for this case.','按病例保存在当前浏览器。'):this.s('This session only.','仅在本次会话中保留。')));
+  box.append(x('p','pinSmall',this.s('Reloading clears labels and measurements.','刷新页面会清空标注和测距。')));
   box.append(x('p','pinSmall',this.opt.note()));
   if(this.editing)box.querySelector('input')?.scrollIntoView({block:'nearest'});
  }
@@ -4149,40 +4170,99 @@ function drawDeskPins(){
  const [right,up]=basis(),{heightMM,ratio}=xr.deskView;
  pins.project(visiblePins().map(([a,p])=>[a,canvas.clientWidth*(.5+dot3(p,right)/(heightMM*ratio)),canvas.clientHeight*(.5-dot3(p,up)/heightMM)]));
 }
-// One text atlas is shared by both eyes and uploaded only when labels change.
-function drawVRPins(eye){
- const list=visiblePins();if(!list.length)return;
- const g=xr.graphics;
- gl.activeTexture(gl.TEXTURE7);gl.uniform1i(g.atlas,7);
- drawVRDistance(eye,pins.measure.segment(list),list);
+// On Quest, the worker already provided indexed fields for the current phase.
+// Never make the compositor wait for readPixels when placing a label. Recheck
+// the exact ray on select, even if a recent hover was close enough for preview.
+function pinRayHit(st,ray,select){
+ const old=st.pinPreview,step=visualIndex(),cut=$('cut').checked;
+ const state=[activeId,step,xr.scale,yaw,pitch,...xr.pos,...xr.axes.flat(),...visible,
+  cut,cut?$('depth').value:0,...clip,xr.maskRevision].join('|');
+ if(!select&&old&&old.state===state&&xr.frameCount-old.frame<3){
+  const shift=mag(vsub(old.o,ray.o))+mag(vsub(old.d,ray.d))*(old.hit?.dist||.65);
+  if(shift<.0005)return old.hit;
+ }
+ const hit=questBrowser?bladeHit(ray,xr.carveData,0,true):
+  (typeof pickHeart==='function'?pickHeart:pickLungs)(ray);
+ st.pinPreview={state,frame:xr.frameCount,o:ray.o.slice(),d:ray.d.slice(),hit};
+ return hit;
+}
+
+// One 64px row per label. Reuse the canvas and update only individual changed
+// rows. Movement, phase changes and a newly computed track need no texture copy.
+function syncPinAtlas(g){
+ if(g.pinAtlas&&g.pinVersion===pins.version)return;
+ gl.activeTexture(gl.TEXTURE7);
  if(!g.pinAtlas){
   g.pinAtlas=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,g.pinAtlas);
   for(const key of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,key,gl.LINEAR);
   for(const key of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,key,gl.CLAMP_TO_EDGE);
+  const c=document.createElement('canvas');c.width=512;c.height=64;
+  g.pinCtx=c.getContext('2d',{alpha:false,willReadFrequently:true});
+  g.pinCtx.font='600 36px system-ui, sans-serif';g.pinCtx.textBaseline='middle';
+  g.pinRows=[];g.pinSides=new WeakMap();
+  g.pinTriangles=new Float32Array(32*36);g.pinDots=new Float32Array(32*6);
  }else gl.bindTexture(gl.TEXTURE_2D,g.pinAtlas);
- if(g.pinVersion!==pins.version){
-  const c=document.createElement('canvas');c.width=512;c.height=64*pins.rows.length;
-  const ctx=c.getContext('2d');ctx.font='600 36px system-ui, sans-serif';ctx.textBaseline='middle';
-  g.pinWidths=pins.rows.map((a,i)=>{
-   const y=i*64;
-   ctx.fillStyle=a===pins.current?'#194456':'#102636';ctx.fillRect(0,y,512,64);
-   ctx.fillStyle=pins.color(a);ctx.fillRect(0,y,6,64);ctx.fillText(a.name,17,y+32,478);
-   return Math.min(512,Math.ceil(ctx.measureText(a.name).width)+34);
-  });
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,512,c.height,0,gl.RGBA,gl.UNSIGNED_BYTE,ctx.getImageData(0,0,512,c.height).data);
-  g.pinVersion=pins.version;
+ const ctx=g.pinCtx;
+ if(!g.pinCapacity||g.pinCapacity<pins.rows.length){
+  g.pinCapacity=Math.max(2,2**Math.ceil(Math.log2(pins.rows.length)));
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,512,64*g.pinCapacity,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+  g.pinRows.length=0;
  }
- const quads=[],n=pins.rows.length;
+ const current=pins.current;
+ pins.rows.forEach((a,i)=>{
+  const key=[a.id,+(a===current),a.name].join('|');
+  if(g.pinRows[i]?.key===key)return;
+  ctx.fillStyle=a===current?'#194456':'#102636';ctx.fillRect(0,0,512,64);
+  ctx.fillStyle=pins.color(a);ctx.fillRect(0,0,6,64);ctx.fillText(a.name,17,32,478);
+  g.pinRows[i]={key,width:Math.min(512,Math.ceil(ctx.measureText(a.name).width)+34)};
+  gl.texSubImage2D(gl.TEXTURE_2D,0,0,64*i,512,64,gl.RGBA,gl.UNSIGNED_BYTE,ctx.getImageData(0,0,512,64).data);
+ });
+ g.pinVersion=pins.version;
+ gl.activeTexture(gl.TEXTURE0);
+}
+
+// A single head-facing rectangle in metres for both eyes. Choose its side
+// using the head centre, with a dead band to keep text stable near midline.
+function prepareVRPins(){
+ const g=xr.graphics,list=visiblePins();
+ g.pinLayout=null;
+ if(!list.length)return;
+ syncPinAtlas(g);
+ const {matrix,position}=xr.head,origin=xyz(position),right=axis3(matrix,0),up=axis3(matrix,1),back=axis3(matrix,2);
+ const fy=xr.views.reduce((n,eye)=>n+Math.abs(eye.P[5]),0)/xr.views.length;
+ const angular=(xr.sim?.065:.048)/Math.max(.25,fy),items=[];
  for(const [a,p] of list){
-  const b=project(eye,worldPoint(p));if(b[3]<.02)continue;
-  const i=pins.rows.indexOf(a),w=g.pinWidths[i],h=b[3]*(xr.sim?.065:.048),s=h*eye.vp.height/eye.vp.width;
-  const dx=b[0]>0?-.18-w/64:.18;
-  for(const [u,v] of [[0,0],[0,1],[1,1],[0,0],[1,1],[1,0]])
-   quads.push(b[0]+s*(dx+u*w/64),b[1]+h*(1.15-v),b[2],b[3],u*w/512,(i+(v?63:1)/64)/n);
-  const color=pins.color(a).slice(1).match(/../g).map(x=>parseInt(x,16)/255);
-  simpleDraw([...b,0,0],gl.POINTS,2,[...color,1],clampXR(eye.vp.height*.009,6,16));
+  const point=worldPoint(p),delta=vsub(point,origin),depth=-dot3(delta,back);
+  if(depth<.02)continue;
+  const x=dot3(delta,right)/depth,side=x>.14?-1:x<-.14?1:g.pinSides.get(a)||1;
+  g.pinSides.set(a,side);
+  const i=pins.rows.indexOf(a),width=g.pinRows[i].width,h=angular*depth,w=h*width/64;
+  const topLeft=inc(inc(point,right,side<0?-w-h*.18:h*.18),up,h*1.15);
+  const topRight=inc(topLeft,right,w);
+  items.push({point,i,width,corners:[topLeft,inc(topLeft,up,-h),inc(topRight,up,-h),topRight]});
  }
- if(quads.length)simpleDraw(quads,gl.TRIANGLES,0);
+ if(items.length)g.pinLayout={items,list,segment:pins.measure.segment(list)};
+}
+function drawVRPins(eye){
+ const g=xr.graphics,layout=g.pinLayout;if(!layout)return;
+ gl.activeTexture(gl.TEXTURE7);gl.uniform1i(g.atlas,7);
+ drawVRDistance(eye,layout.segment,layout.list);
+ gl.bindTexture(gl.TEXTURE_2D,g.pinAtlas);
+ const quads=g.pinTriangles,dots=g.pinDots,n=g.pinCapacity;
+ let offset=0,dot=0;
+ for(const {point,i,width,corners} of layout.items){
+  const b=project(eye,point);if(b[3]<.02)continue;
+  dots.set(b,dot);dots[dot+4]=3/512;dots[dot+5]=(i+.5)/n;dot+=6;
+  const v=corners.map(p=>project(eye,p));
+  for(const k of [0,1,2,0,2,3]){
+   quads.set(v[k],offset);
+   quads[offset+4]=(k>=2?width-.5:.5)/512;
+   quads[offset+5]=(i+(k===1||k===2?63:1)/64)/n;
+   offset+=6;
+  }
+ }
+ if(dot)simpleDraw(dots.subarray(0,dot),gl.POINTS,3,undefined,clampXR(eye.vp.height*.009,6,16));
+ if(offset)simpleDraw(quads.subarray(0,offset),gl.TRIANGLES,0);
  gl.bindTexture(gl.TEXTURE_2D,xr.panels[0].tex);gl.activeTexture(gl.TEXTURE0);
 }
 
@@ -4295,7 +4375,10 @@ function selectVolume(preview){
  }
 }
 function cineEligible(spatial){
- if(!questBrowser||!playing||!useMotion()||!cineProgram||textures.cine?.length!==N)return false;
+ // A label armed during smooth playback freezes the displayed phase pair.
+ // Keep its resident textures instead of uploading both full volumes on the press.
+ if(xr.pinHold&&(playing||xr.page!=='pins'||xr.pinHold.id!==activeId||xr.pinHold.step!==visualIndex()))xr.pinHold=null;
+ if(!questBrowser||(!playing&&!(spatial&&xr.pinHold))||!useMotion()||!cineProgram||textures.cine?.length!==N)return false;
  if(!spatial||xr.sim||xr.carveTex)return false;
  if($('cut').checked||xr.carveTex)return false;
  return visible.every((on,i)=>!!on===!!(available[i]&&(defaults[i]||(natural&&i===5))));

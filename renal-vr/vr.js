@@ -179,11 +179,11 @@ export class Room{
         return {button:this.buttons.find(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h),probe,world:ray.origin.add(ray.direction.scale(t))};
     }
     pick(ray,input){
-        // A stroke keeps the blade's input until release. Before a stroke, the
-        // blade can select a panel in front of tissue or cut tissue in front of it.
+        // Compare both intersections on the same ray for every tool and input.
+        // A held stroke keeps its original surface until release.
         const stroke=input.holdsBlade&&this.owner===input.key?this.desk.stroke:null;
         const ui=stroke?null:this.boardHit(ray);
-        const hit=!this.desk.loading&&(!ui||input.holdsBlade)?this.desk.hoverHit(ray,stroke?.surface):null;
+        const hit=this.desk.loading?null:this.desk.hoverHit(ray,stroke?.surface);
         const world=hit&&this.stage.rasToWorld(hit.p);
         if(ui&&(!world||V.DistanceSquared(ray.origin,ui.world)<=V.DistanceSquared(ray.origin,world))){
             return {ui,hit:null,world:ui.world};

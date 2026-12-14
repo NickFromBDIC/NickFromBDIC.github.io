@@ -78,7 +78,7 @@ export class Desk{
         try{
             const data=await fetchCase(id,this.aborter.signal);if(serial!==this.seq)return;
             const vol=new CaseVolume(data,this.saved.get(id));this.saved.set(id,vol.state);this.vol=vol;this.caseId=id;
-            this.stage.load(vol,this.options);this.buildLayers();this.loading=false;this.pins.switchCase(id,bundledCases.includes(id));this.sync(true);$("loading").hidden=true;
+            this.stage.load(vol,this.options);this.buildLayers();this.loading=false;this.pins.switchCase(id);this.sync(true);$("loading").hidden=true;
             this.section.lastProbe=null;$("huRead").textContent=t("移至剖面读取 HU");this.say("");document.documentElement.dataset.case=id;$("simulate").disabled=false;
         }catch(error){if(serial!==this.seq||error.name==="AbortError")return;this.loading=false;
             this.pins.ui();this.loadError=error.message;this.loadingLabel();this.say("可重新选择病例再试");this.room?.refresh();}
