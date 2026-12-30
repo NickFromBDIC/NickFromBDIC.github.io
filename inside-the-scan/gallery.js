@@ -32,6 +32,7 @@
   let inertia=0, frameReq=0, qualityTimer, bufferTimer, noteTimer, cycleReq=0, lastSample=0;
   let anim=false, buffering=false, loadedFrames=0, activeLoad=0, atlasTask=0, lowRes=460;
   const gestures=new Map();
+  let motionStrip=null;
   const announce=(txt,hold=2700)=>{
     clearTimeout(noteTimer); note.textContent=txt; note.hidden=!txt;
     if(txt&&hold)noteTimer=setTimeout(()=>{note.hidden=true;note.textContent=''},hold);
@@ -53,7 +54,12 @@
     detail.style.left=x+'px';detail.style.top=clamp(top,12-area.top,hero.getBoundingClientRect().bottom-area.top-h-35)+'px';
   }
   function positionPin(){
-    const anchor=meta.anchor, axis=basis(cam);
+    const axis=basis(cam);
+    let anchor=meta.anchor;
+    if(meta.anchors){
+      const i=Math.floor(cam.phase)%meta.frames,j=(i+1)%meta.frames;
+      anchor=meta.anchors[i].map((x,k)=>x+(meta.anchors[j][k]-x)*(cam.phase%1));
+    }
     const x=.5+dot(anchor,axis[0])/cam.span, y=.5-dot(anchor,axis[1])/cam.span;
     const off=x<.09||x>.9||y<.075||y>.90;
     pin.hidden=off||cam.cut>0||moving||changing||anim;
@@ -89,7 +95,7 @@
     positionPin();
   }
   function refreshPlay(){
-    play.hidden=name==='kidney'||fallback;
+    play.hidden=name==='kidney';
     const text=buffering?t('Cancel loading','取消加载'):anim?t('Pause motion','暂停运动'):t('Play motion','播放运动');
     label(play,text);play.setAttribute('aria-pressed',String(anim||buffering));
     play.querySelector('use').setAttribute('href',anim||buffering?'#pause':'#play');
@@ -106,6 +112,18 @@
   }
   function drawAtlas(){
     // The accessible backup never presents a projection as a new acquisition.
+    if(motionStrip&&meta.projections&&(anim||cam.phase>0)){
+      const index=Math.round(cam.phase*meta.projections/meta.frames)%meta.projections;
+      const rows=meta.projections/6;
+      if(atlas.dataset.src!==motionStrip.src){
+        ++atlasTask;
+        atlas.dataset.src=motionStrip.src;
+        atlas.style.backgroundImage='url("'+motionStrip.src+'")';
+        atlas.style.backgroundSize='600% '+rows*100+'%';
+      }
+      atlas.style.backgroundPosition=((index%6)*20)+'% '+(Math.floor(index/6)*100/(rows-1))+'%';
+      atlas.hidden=false;stage.classList.add('show-grid');return;
+    }
     let index=cam.cut?Math.round(cam.cut*.11):((Math.round((cam.yaw-meta.pose.yaw)/15)%24)+24)%24;
     if(!index){
       atlas.hidden=true;stage.classList.remove('show-grid');++atlasTask;return;
@@ -130,7 +148,7 @@
     console.warn('Using pre-rendered CT views.',error?.message||'');
     fallback=true;changing=false;stopCycle();renderer=null;meta=models[name];cam=home();
     stage.classList.remove('loaded');stage.dataset.mode='views';setDepth(0);refreshWords();
-    announce(t('Still views · drag horizontally or slice','预渲染视图 · 可水平拖动或剖切'),4300);
+    announce(t('Rendered views · drag horizontally or slice','预渲染视图 · 可水平拖动或剖切'),4300);
     drawAtlas();
   }
   function paint(fast=false){
@@ -169,7 +187,7 @@
     if(!initial&&next===name){reset();return}
     const token=++revision;
     stopCycle();stopInertia();gestures.clear();clearTimeout(bufferTimer);
-    name=next;meta=models[name];cam=home();loadedFrames=0;forget(name);
+    name=next;meta=models[name];cam=home();loadedFrames=0;forget(name);motionStrip=null;
     atlas.hidden=true;++atlasTask;stage.classList.remove('loaded','show-grid');model.dataset.organ=name;
     poster.src='assets/'+name+'.webp';changing=!fallback;
     for(const el of $$('.selector button'))el.setAttribute('aria-pressed',String(el.dataset.organ===name));
@@ -189,10 +207,30 @@
   }
   async function playCycle(){
     if(anim||buffering){stopCycle();return}
-    if(fallback||name==='kidney')return;
+    if(name==='kidney')return;
     if(changing){announce(t('Preparing the first phase…','正在准备第一时相…'));return}
     const token=++activeLoad;
     stopInertia();disclosure(false);buffering=true;refreshPlay();
+    if(fallback){
+      try{
+        if(!motionStrip){
+          announce(t('Loading motion…','加载运动…'),0);
+          const strip=new Image();
+          strip.src='assets/'+name+'-cycle.webp';
+          await strip.decode();
+          if(token!==activeLoad)return;
+          motionStrip=strip;
+        }
+        const phase=cam.phase;
+        cam={...home(),phase};setDepth(0);
+        announce('');lastSample=0;buffering=false;anim=true;refreshPlay();
+        cycleReq=requestAnimationFrame(tick);
+      }catch{
+        if(token!==activeLoad)return;
+        stopCycle();announce(t('Motion unavailable. Press play to retry.','运动数据加载失败，点播放可重试。'),4800);
+      }
+      return;
+    }
     let next=1;
     const fill=async()=>{
       while(next<meta.frames&&token===activeLoad){
@@ -225,6 +263,11 @@
     cam.phase=(cam.phase+Math.min(elapsed,130)*meta.frames/length)%meta.frames;
     paint(true);if(anim)cycleReq=requestAnimationFrame(tick);
   }
+  function exitProjectionPlayback(){
+    if(!fallback)return;
+    if(anim||buffering)stopCycle();
+    cam.phase=0;
+  }
   function focusMode(active){
     if(large===active)return;
     large=active;document.body.classList.toggle('focus-mode',active);
@@ -240,6 +283,7 @@
   $$('.selector button').forEach(el=>el.onclick=()=>switchTo(el.dataset.organ));
   depth.oninput=()=>{
     stopInertia();
+    exitProjectionPlayback();
     if(fallback&&+depth.value){cam.yaw=meta.pose.yaw;cam.pitch=meta.pose.pitch}
     setDepth(+depth.value);requestDraw(true);
   };
@@ -253,6 +297,7 @@
     cam.span=clamp(cam.span*factor,.5,2.1);
   };
   function turn(dx,dy){
+    exitProjectionPlayback();
     if(fallback&&cam.cut)setDepth(0);
     cam.yaw=(cam.yaw-dx)%360;
     if(!fallback)cam.pitch=clamp(cam.pitch+dy,-88,88);
