@@ -17,7 +17,7 @@
     for(const [el,en,cn] of aria)el.setAttribute('aria-label',text(en,cn));
     lang.lang=text('zh-Hans','en');lang.setAttribute('aria-label',text('切换到中文','Switch to English'));
     lang.querySelector('span').textContent=text('中文','English');
-    site.translate(on);scrub();captionLanguage();
+    site.translate(on);scrub();captionLanguage();site.researchLanguage?.(on);
     if(ctStatus)loadState(ctStatus);
   }
   lang.onclick=()=>translate(!zh);
@@ -127,11 +127,11 @@
     const track=document.createElement('track');
     track.kind='subtitles';track.srclang=choice;
     track.label=zh?'中文':'English';
-    track.src='assets/film-'+choice+'.vtt';track.default=zh;
+    track.src='assets/film-'+choice+'.vtt?v=renal2';track.default=zh;
     screen.append(track);track.track.mode=zh?'showing':'disabled';
   }
   $('#play-film').onclick=()=>{
-    if(!screen.getAttribute('src'))screen.src='assets/inside-the-scan.mp4';
+    if(!screen.getAttribute('src'))screen.src='assets/inside-the-scan.mp4?v=renal2';
     open(film);captionLanguage();
     screen.play().catch(()=>{ /* The browser's native controls remain available. */ });
   };

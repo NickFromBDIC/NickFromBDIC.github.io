@@ -1,16 +1,19 @@
 WEBVTT
 
-00:00:00.300 --> 00:00:03.670 line:8% align:center
-CT slices through a kidney · KiTS23 case 00002
+00:00:00.200 --> 00:00:03.230 line:7% align:center
+An axial CT scan of a kidney tumour.
 
-00:00:04.220 --> 00:00:09.550 line:8% align:center
-The same kidney in 3D. Amber marks the tumour.
+00:00:03.500 --> 00:00:07.600 line:7% align:center
+Radiomics measures shape, intensity and texture.
 
-00:00:10.530 --> 00:00:14.670 line:8% align:center
-A cardiac CT study. Amber marks the left heart.
+00:00:08.070 --> 00:00:11.990 line:7% align:center
+RenalCLIP encodes the same tumour in 256 features.
 
-00:00:15.360 --> 00:00:19.590 line:8% align:center
-A respiratory CT study. Amber marks the airways.
+00:00:12.330 --> 00:00:16.240 line:7% align:center
+Radiomics guides how the model uses image features.
 
-00:00:20.440 --> 00:00:23.660 line:8% align:center
-Inside the Scan · Yuan Liang, University College Dublin
+00:00:16.580 --> 00:00:20.990 line:7% align:center
+The fixed model was tested on 111 external patients.
+
+00:00:21.360 --> 00:00:23.830 line:7% align:center
+Inside the Scan · Yuan Liang

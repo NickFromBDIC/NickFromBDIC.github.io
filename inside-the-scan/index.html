@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#060b13">
   <title>Inside the Scan — Yuan Liang</title>
-  <meta name="description" content="Explore real CT data with Yuan Liang, a PhD researcher at University College Dublin. Rotate and slice a kidney, watch a heart beat and follow a breath through the lungs.">
+  <meta name="description" content="Explore kidney CT with Yuan Liang at University College Dublin. See how radiomics and foundation models work together, then examine external validation results.">
   <link rel="canonical" href="https://nickfrombdic.github.io/inside-the-scan/">
   <meta property="og:url" content="https://nickfrombdic.github.io/inside-the-scan/">
   <meta property="og:title" content="Inside the Scan — Yuan Liang">
-  <meta property="og:description" content="An interactive tour of medical imaging research. Explore three CT reconstructions and a short film.">
+  <meta property="og:description" content="Rotate a kidney CT, isolate a tumour and follow its features from radiomics to RenalCLIP fusion and external validation.">
   <meta property="og:image" content="https://nickfrombdic.github.io/inside-the-scan/assets/share.jpg">
   <meta property="og:image:alt" content="A translucent kidney and an amber renal tumour rendered from a CT scan.">
   <meta property="og:type" content="website">
@@ -17,15 +17,17 @@
   <link rel="icon" type="image/svg+xml" href="mark.svg">
   <link rel="preload" href="assets/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/kidney.webp" as="image" fetchpriority="high">
-  <link rel="stylesheet" href="gallery.css">
-  <link rel="stylesheet" href="controls.css">
-  <link rel="stylesheet" href="small.css">
-  <link rel="stylesheet" href="compare.css">
-  <script defer src="scan-data.js"></script>
-  <script defer src="volume.js"></script>
-  <script defer src="gallery.js"></script>
-  <script defer src="ui.js"></script>
-  <script defer src="compare.js"></script>
+  <link rel="stylesheet" href="gallery.css?v=renal2">
+  <link rel="stylesheet" href="controls.css?v=renal2">
+  <link rel="stylesheet" href="small.css?v=renal2">
+  <link rel="stylesheet" href="compare.css?v=renal2">
+  <link rel="stylesheet" href="research.css?v=renal2">
+  <script defer src="scan-data.js?v=renal2"></script>
+  <script defer src="volume.js?v=renal2"></script>
+  <script defer src="gallery.js?v=renal2"></script>
+  <script defer src="ui.js?v=renal2"></script>
+  <script defer src="compare.js?v=renal2"></script>
+  <script defer src="research.js?v=renal2"></script>
 </head>
 <body>
 <a class="skip" href="#research" data-zh="跳到研究内容">Skip to research</a>
@@ -39,7 +41,6 @@
     <symbol id="up-right" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
     <symbol id="up" viewBox="0 0 24 24"><path d="M12 21V3M4 11l8-8 8 8"/></symbol>
     <symbol id="play" viewBox="0 0 24 24"><path d="M5.5 4.1c0-1.6 1.65-2.22 2.85-1.5l12.2 7.77c1.27.8 1.27 2.45 0 3.26l-12.2 7.76c-1.2.72-2.85.1-2.85-1.5Z" fill="currentColor" stroke="none"/></symbol>
-    <symbol id="pause" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M4.6 3.5h5.3v17H4.6zm9.5 0h5.3v17h-5.3z"/></symbol>
     <symbol id="rotate" viewBox="0 0 24 24"><path d="M3.3 11a9 9 0 1 1 1.9 6.7M3.2 5v6.2h6.2"/></symbol>
     <symbol id="orbit" viewBox="0 0 24 24"><path d="M5.5 13.5c-2.3-.1-4-1.1-4-2.5 0-2.1 4.6-4 10.5-4s10.5 1.9 10.5 4-4.6 4-10.5 4H8m3-3-3 3 3 3"/><path d="M6 8a7 7 0 0 1 12 0"/></symbol>
     <symbol id="view-expand" viewBox="0 0 24 24"><path d="M8.8 3.5H3.5v5.3M15.2 3.5h5.3v5.3m0 6.4v5.3h-5.3m-6.4 0H3.5v-5.3"/></symbol>
@@ -49,8 +50,9 @@
     <symbol id="plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
     <symbol id="menu" viewBox="0 0 24 24"><path d="M2 8h20M2 16h20"/></symbol>
     <symbol id="kidney" viewBox="0 0 32 32"><path d="M9.6 27.1c-4.5-2.3-5.2-7.9-3.5-14.4C8.5 3.6 15.4 1.6 20.2 4.8c4.3 3 3.6 8.9-1 10.2-3.2.9-4.2 2.8-3 6.1 1.8 4.9-2.8 8-6.6 6Z"/><path d="M12.4 18.2c-.3-3.1 2.6-7.6 6.2-7.1M15.6 15.5c5.8 0 8.3 2.6 8.4 11.9M18.5 16c3.4-.7 5.5-2.2 8-3.7"/></symbol>
-    <symbol id="heart" viewBox="0 0 32 32"><path d="M8.8 11.3c-3.2 0-4.7 4.7-2 8.9 3.1 5.1 11.6 8.1 16.8 8.3 2.1.1 2.2-2.1 2.1-4.7-.3-4.2-.6-8.3-4.4-10.7l-4.6-2.8"/><path d="M15.6 16.3c.4-5.5 7.4-6.7 10.6-7.5l-.8-3.1c-7.5-.2-12.6 2.8-13.7 7.9M10 10.2C8.7 6.5 12.6 4 15.3 4.4L16 2m.4 2.6c2.4.4 3.4 1.7 3.6 2.2m-6-2.1-.6-2.4M8.4 11.3 6.5 6l3.1-1 1.7 4.1m3.3 6.8c4.3 1.5 4.7 5.4 6 8.7M18 18.5l3.1-.3"/></symbol>
-    <symbol id="lungs" viewBox="0 0 32 32"><path d="M12.8 8.4C10.7 6 6.1 12 4.2 17.9c-1.6 5.1-1.9 11.4 1.4 10l5.2-1.9c3-.9 3.2-2.4 3.2-5v-9.6Zm6.4 0C21.3 6 25.9 12 27.8 17.9c1.6 5.1 1.9 11.4-1.4 10L21.2 26c-3-.9-3.2-2.4-3.2-5v-9.6Z"/><path d="M16 3v10l-6.5 6.4M16 13l6.5 6.4M9 17.6l2 .4-.1 3.2m12.2-3.6-2.1.4.1 3.2"/></symbol>
+    <symbol id="tumour" viewBox="0 0 32 32"><path d="M25 13c4 5 1 11-3 13-6 4-13 1-15-3-4-1-4-8-1-10C6 6 13 3 19 6c4 0 6 3 6 7Z"/><path d="M10 15c.2-3 2-5 5-5.5m7 10c-1 2-2 3-4 3.5"/></symbol>
+    <symbol id="context" viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" stroke-dasharray="3.1 3.17"/><path d="M22 14c3 3 1 7-2 9-4 2-9 .7-10-2-3-1-3-6-1-8 0-4 5-6 9-4 3 0 4 2 4 5Z"/></symbol>
+    <symbol id="go-back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
     <symbol id="layers" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8ZM2 12.2l10 5 10-5M2 16.5l10 5 10-5"/></symbol>
     <symbol id="lang" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5C6.5 8 6.5 16 12 21.5M12 2.5c5.5 5.5 5.5 13.5 0 19"/></symbol>
   </defs>
@@ -59,14 +61,15 @@
   <a href="#top" class="identity" aria-label="Yuan Liang"><svg aria-hidden="true"><use href="#mark"/></svg>Yuan Liang</a>
   <nav id="nav" aria-label="Main" data-label-zh="主导航">
     <a href="#research" data-zh="研究">Research</a>
-    <a href="#workstations" data-zh="工作台">Workstations</a>
+    <a href="#fusion" data-zh="特征融合">Feature fusion</a>
+    <a href="#validation" data-zh="外部验证">Validation</a>
     <a href="#papers" data-zh="论文">Papers</a>
     <a href="#about" data-zh="关于我">About</a>
-    <a href="https://nickfrombdic.github.io/" class="mobile-link"><span data-zh="学术主页">Academic profile</span> <svg class="icon"><use href="#up-right"/></svg></a>
+    <a href="https://nickfrombdic.github.io/renal-vr/" class="mobile-link"><span data-zh="肾脏 VR 工作台">Renal VR workstation</span> <svg class="icon"><use href="#up-right"/></svg></a>
   </nav>
   <div class="head-links">
     <button id="language" type="button" lang="zh-Hans" aria-label="切换到中文" class="language"><svg class="icon"><use href="#lang"/></svg><span>中文</span></button>
-    <a class="contact" href="mailto:yuan.liang@ucdconnect.ie"><span data-zh="联系我">Get in touch</span><svg class="icon"><use href="#up-right"/></svg></a>
+    <a class="academic-home" href="https://nickfrombdic.github.io/" aria-label="Back to academic homepage" data-label-zh="返回原学术主页"><svg class="icon" aria-hidden="true"><use href="#go-back"/></svg><span data-zh="学术主页">Academic home</span><span class="short-home" data-zh="学术主页">Academic site</span></a>
     <button type="button" class="menu" aria-label="Menu" data-label-zh="导航菜单" aria-expanded="false" aria-controls="nav"><svg class="icon"><use href="#menu"/></svg></button>
   </div>
 </header>
@@ -75,9 +78,9 @@
   <div class="theatre" aria-hidden="true"><div class="light"></div><canvas id="dust"></canvas></div>
   <div class="hero-wrap wrap">
     <div class="intro">
-      <div class="kicker"><i></i><span data-zh="医学影像与人工智能">Medical imaging &amp; AI</span></div>
+      <div class="kicker"><i></i><span data-zh="肾肿瘤影像研究">Kidney tumour research</span></div>
       <h1 id="headline"><span data-zh="走进">Inside</span> <span data-zh="CT 影像。">the scan.</span></h1>
-      <p class="lead" data-zh="我是 Yuan Liang，都柏林大学计算机科学博士研究生。我用人工智能研究 CT 影像中的肾肿瘤。">I’m Yuan Liang, a PhD researcher at University College Dublin. I use AI to study kidney tumours on CT scans.</p>
+      <p class="lead" data-zh="我是都柏林大学的 Yuan Liang。我研究如何结合影像组学与基础模型，从 CT 中区分肾肿瘤亚型。">I’m Yuan Liang at University College Dublin. I combine radiomics and foundation models to study kidney tumours on CT.</p>
       <button class="film-start" id="play-film" type="button" aria-haspopup="dialog">
         <svg class="icon"><use href="#play"/></svg><span data-zh="观看短片">Watch the film</span><time datetime="PT24S">00:24</time>
       </button>
@@ -92,12 +95,13 @@
       <button id="annotation" type="button" class="annotation" aria-controls="detail" aria-expanded="false">
         <span class="pin"></span><span class="leader"></span><span class="caption"><span id="pin-label">Renal tumour</span><svg class="icon"><use href="#plus"/></svg></span>
       </button>
-      <div id="detail" class="detail" hidden>
-        <b id="detail-source"></b>
-        <p id="detail-text"></p>
-        <a id="detail-more" href="#reader"><span data-zh="查看 CT 切片">See CT slices</span><svg class="icon"><use href="#up-right"/></svg></a>
-      </div>
       <div class="render-state" id="render-state" role="status" hidden></div>
+    </div>
+    <div id="detail" class="detail" hidden>
+      <button class="dismiss-detail" type="button" aria-label="Close annotation" data-label-zh="关闭标注"><svg class="icon"><use href="#x"/></svg></button>
+      <b id="detail-source"></b>
+      <p id="detail-text"></p>
+      <a id="detail-more" href="#reader"><span data-zh="查看 CT 切片">See CT slices</span><svg class="icon"><use href="#up-right"/></svg></a>
     </div>
     <div class="ruler">
       <label for="cut" class="slice-title"><svg class="icon"><use href="#layers"/></svg><span data-zh="剖切">Slice</span></label>
@@ -110,12 +114,11 @@
     <div class="stage-actions">
       <a class="explore" href="#research"><span class="round"><svg class="icon"><use href="#up"/></svg></span><span data-zh="探索研究">Explore research</span></a>
       <div class="organ-controls">
-        <div class="selector" role="group" aria-label="Select a CT study" data-label-zh="选择 CT 病例">
+        <div class="selector" role="group" aria-label="Select a region on the same scan" data-label-zh="选择同一次 CT 的观察区域">
           <button type="button" data-organ="kidney" aria-pressed="true"><svg class="icon"><use href="#kidney"/></svg><span data-zh="肾脏">Kidney</span></button>
-          <button type="button" data-organ="heart" aria-pressed="false"><svg class="icon"><use href="#heart"/></svg><span data-zh="心脏">Heart</span></button>
-          <button type="button" data-organ="lungs" aria-pressed="false"><svg class="icon"><use href="#lungs"/></svg><span data-zh="肺部">Lungs</span></button>
+          <button type="button" data-organ="tumour" aria-pressed="false"><svg class="icon"><use href="#tumour"/></svg><span data-zh="肿瘤">Tumour</span></button>
+          <button type="button" data-organ="context" aria-pressed="false" aria-label="Tumour and 10 mm of surrounding CT" data-label-zh="肿瘤及瘤周 10 毫米区域"><svg class="icon"><use href="#context"/></svg><span data-zh="瘤周 10 mm">10 mm rim</span></button>
         </div>
-        <button id="cycle" class="cycle round" hidden aria-pressed="false" aria-label="Play motion" type="button"><svg class="icon"><use href="#play"/></svg><span id="cycle-tip" aria-hidden="true">Play motion</span></button>
       </div>
       <div class="view-tools">
         <span class="gesture" id="gesture"><svg class="icon"><use href="#orbit"/></svg><span data-zh="拖动旋转">Drag to rotate</span></span>
@@ -126,13 +129,14 @@
   </div>
 </section>
 <section class="research wrap band" id="research" aria-labelledby="research-title">
-  <div class="chapter"><span class="chapter-line"></span><span data-zh="研究">Research</span></div>
+  <div class="chapter"><span class="chapter-line"></span><span data-zh="肾脏 CT 与影像组学">Renal CT &amp; radiomics</span></div>
   <div class="research-grid">
     <div class="question">
-      <h2 id="research-title" data-zh="手术前，CT 能告诉我们什么？">What can a CT scan reveal before surgery?</h2>
-      <p data-zh="滑动切片，观察肿瘤截面积和平均 CT 值的变化。我想知道，这些影像特征能否帮助区分透明细胞肾癌与其他亚型。">Move through the slices and watch the tumour’s area and mean CT value change. I study whether patterns like these can help distinguish clear cell renal cell carcinoma from other subtypes.</p>
-      <p data-zh="我把描述形状、纹理和密度的影像组学特征，与模型从二维切片和三维影像中学到的特征结合起来，再检验模型换到其他患者群体后是否可靠。">I combine radiomics, which measures shape, texture and intensity, with features learned from 2D slices and 3D volumes. Then I test how well the results hold up in other patient groups.</p>
-      <a class="text-link" href="#papers"><span data-zh="阅读相关论文">Read selected papers</span><svg class="icon"><use href="#up"/></svg></a>
+      <h2 id="research-title" data-zh="肾肿瘤的纹理能告诉我们什么？">What can a tumour’s texture tell us?</h2>
+      <p data-zh="手术前，能否仅凭 CT 区分透明细胞肾细胞癌和其他肾肿瘤？我从测量肿瘤的形状、密度以及相邻体素之间的灰度变化入手。">Can CT help distinguish clear cell renal cell carcinoma from other kidney tumours before surgery? I start by measuring shape, density and how much neighbouring voxels differ in brightness.</p>
+      <p data-zh="拖动切片滑杆，观察橙色区域的面积与平均 CT 值如何变化。你可以关闭标注，或将同一层 CT 与三维切面对照。">Move through the scan to see how the tumour’s area and mean CT value change. Hide the orange outline or compare the same slice with a 3D cut.</p>
+      <div class="research-links"><a class="text-link" href="https://nickfrombdic.github.io/renal-vr/" target="_blank" rel="noopener"><span data-zh="打开肾脏 VR 工作台 · 5 例">Open renal VR · 5 cases</span><svg class="icon"><use href="#up-right"/></svg></a>
+      <a class="text-link" href="https://doi.org/10.1155/aiu/5082571" target="_blank" rel="noopener"><span data-zh="阅读纹理分析论文">Texture study</span><svg class="icon"><use href="#up-right"/></svg></a></div>
     </div>
     <figure class="reader" id="reader">
       <div class="reader-head"><span>KiTS23 <span class="slash">/</span> <span data-zh="病例 00002">Case 00002</span></span>
@@ -169,41 +173,153 @@
     </figure>
   </div>
 </section>
-<section class="stations wrap band" id="workstations" aria-labelledby="stations-title">
-  <div class="chapter"><span class="chapter-line"></span><span data-zh="交互式工作台">Workstations</span></div>
-  <div class="section-top"><h2 id="stations-title" data-zh="亲手探索每个病例。">Explore the cases.</h2><p data-zh="在浏览器或 VR 里旋转、剖切、标注和测量。三个独立的研究工作台，共 25 个病例。">Rotate, slice, annotate and measure in a browser or in VR. Three research workstations, 25 cases.</p></div>
-  <div class="triptych">
-    <a href="https://nickfrombdic.github.io/renal-vr/" target="_blank" rel="noopener" class="station">
-      <img src="assets/renal-cover.webp" loading="lazy" alt="" width="780" height="800">
-      <div class="station-label"><div><span data-zh="5 例 · 三维 CT">5 cases · 3D CT</span><h3 data-zh="肾肿瘤">Renal tumours</h3></div><span class="round"><svg class="icon"><use href="#up-right"/></svg></span></div>
-    </a>
-    <a href="https://nickfrombdic.github.io/cardiac-4d/" target="_blank" rel="noopener" class="station">
-      <img src="assets/cardiac-cover.webp" loading="lazy" alt="" width="780" height="800">
-      <div class="station-label"><div><span data-zh="9 例 · 四维">9 cases · 4D</span><h3 data-zh="心脏运动">Cardiac motion</h3></div><span class="round"><svg class="icon"><use href="#up-right"/></svg></span></div>
-    </a>
-    <a href="https://nickfrombdic.github.io/lung-4d/" target="_blank" rel="noopener" class="station">
-      <img src="assets/lung-cover.webp" loading="lazy" alt="" width="780" height="800">
-      <div class="station-label"><div><span data-zh="11 例 · 四维 CT">11 cases · 4D CT</span><h3 data-zh="肺部呼吸">Lung motion</h3></div><span class="round"><svg class="icon"><use href="#up-right"/></svg></span></div>
-    </a>
+<section class="fusion wrap band" id="fusion" aria-labelledby="fusion-title">
+  <div class="chapter"><span class="chapter-line"></span><span data-zh="基础模型与特征融合">Foundation models &amp; feature fusion</span></div>
+  <div class="section-top">
+    <h2 id="fusion-title" data-zh="同一个肿瘤，两种读法。">Two ways to read one tumour.</h2>
+    <p data-zh="影像组学测量能明确定义的属性。基础模型从图像中学习特征。我的研究探索如何让前者引导后者。">Radiomics measures properties we can name. A foundation model learns patterns from images. I study how those measurements can guide what the model does with those patterns.</p>
   </div>
+  <div class="bench">
+    <div class="steps" role="group" aria-label="Explore the feature sources and fusion" data-label-zh="探索两种特征及其融合">
+      <button type="button" aria-pressed="true" data-feature="rad" aria-controls="method-rad"><i></i><span data-zh="影像组学">Radiomics</span></button>
+      <button type="button" aria-pressed="false" data-feature="clip" aria-controls="method-clip"><i></i>RenalCLIP</button>
+      <button type="button" aria-pressed="false" data-feature="film" aria-controls="method-film"><i></i><span data-zh="特征融合">Fusion</span></button>
+    </div>
+    <div class="method" id="method-rad">
+      <div class="method-copy">
+        <h3 data-zh="量化肿瘤纹理">Measuring texture</h3>
+        <p data-zh="在病例 00002 中，相邻体素有多亮？选择图中的格子，查看一对灰度值在肿瘤内共同出现的频率。越靠近对角线，两者的灰度越相似。">How often do two CT intensities occur next to each other? Select a cell to inspect a pair inside the tumour in case 00002. Cells near the diagonal represent similar intensities.</p>
+        <dl class="facts">
+          <div><dt data-zh="肿瘤体积">Volume</dt><dd>37.01 <small>mL</small></dd></div>
+          <div><dt data-zh="平均 CT 值">Mean CT value</dt><dd>48.03 <small>HU</small></dd></div>
+          <div><dt data-zh="共生矩阵对比度">GLCM contrast</dt><dd>1.1462</dd></div>
+        </dl>
+        <p class="fine" data-zh="以上数值来自完整的三维肿瘤标注。纹理计算采用原始体素网格、25 HU 灰度分箱和 13 个方向。">These measurements use the whole 3D tumour mask. Texture uses 25 HU bins and 13 directions on the native voxel grid.</p>
+      </div>
+      <figure class="method-figure heat-figure">
+        <figcaption data-zh="灰度共生矩阵">Grey-level co-occurrence matrix</figcaption>
+        <div class="matrix-space">
+          <div class="y-axis" data-zh="相邻体素（HU）">Neighbour (HU)</div>
+          <div class="matrix" id="matrix" role="group" aria-label="Select a pair of neighbouring HU values with the arrow keys" data-label-zh="用方向键选择一对相邻的灰度值"></div>
+          <div class="matrix-scale" aria-hidden="true"><span>−150</span><span>0</span><span>200</span></div>
+          <div class="x-axis" data-zh="中心体素（HU）">Voxel (HU)</div>
+        </div>
+        <output id="pair-summary" aria-live="polite"></output>
+      </figure>
+    </div>
+    <div class="method" id="method-clip" hidden>
+      <div class="method-copy">
+        <h3 data-zh="基础模型读到了什么？">What does the encoder see?</h3>
+        <p data-zh="RenalCLIP 是针对肾脏影像训练的基础模型。我固定编码器的参数，用肿瘤标注对三维特征图加权平均，得到 256 个数。">RenalCLIP is a foundation model trained on kidney imaging. I keep its image encoder fixed and use the tumour mask to take a weighted average over a 3D feature map. That gives 256 numbers.</p>
+        <p data-zh="拖动滑杆，查看这个病例中每个通道的归一化数值。每根竖线对应一个特征通道，位置与解剖部位无关。">Move the slider to inspect each normalised channel in this scan. Each line is a feature channel. Its position has no anatomical meaning.</p>
+        <p class="fine" data-zh="单例演示使用公开的 KiTS23 标注和预训练图像编码器。未运行分类器。">This example uses the public KiTS23 mask and the pretrained image encoder. No classifier runs on this case.</p>
+      </div>
+      <figure class="method-figure channels">
+        <figcaption data-zh="病例 00002 的 RenalCLIP 特征">RenalCLIP features for case 00002</figcaption>
+        <div class="vector-space">
+          <svg id="vector" role="img" aria-label="256 normalised image features" data-label-zh="256 个归一化影像特征" viewBox="0 0 512 218" preserveAspectRatio="none"></svg>
+          <input type="range" min="1" max="256" id="channel" step="1" autocomplete="off" aria-label="Feature channel" data-label-zh="特征通道">
+          <div class="matrix-scale" aria-hidden="true"><span>1</span><span>64</span><span>128</span><span>192</span><span>256</span></div>
+        </div>
+        <output id="feature-value" for="channel"></output>
+      </figure>
+    </div>
+    <div class="method" id="method-film" hidden>
+      <div class="method-copy">
+        <h3 data-zh="让影像组学引导模型">How the features meet</h3>
+        <p data-zh="在我的 RenalCLIP 研究里，73 个影像组学特征有两条路径。一条通过 FiLM 调整投影后图像特征的尺度和偏移，另一条直接参与融合。">In my RenalCLIP study, 73 radiomic features take two paths. One uses feature-wise linear modulation (FiLM) to scale and shift the projected image features. The other contributes directly to the combined representation.</p>
+        <p data-zh="关闭其中一路，查看论文报告的内部测试 AUC 变化。这项消融实验固定了训练后的模型参数。">Switch off a path to see the internal test AUC reported in the paper. These ablations hold the fitted model parameters fixed.</p>
+        <a class="text-link" href="https://arxiv.org/abs/2609.26492" rel="noopener" target="_blank"><span data-zh="查看论文表 1">Read Table 1</span><svg class="icon"><use href="#up-right"/></svg></a>
+      </div>
+      <figure class="method-figure paths" data-path="all">
+        <figcaption data-zh="FiLM 融合示意 · 60 人，均值 ± 标准差">FiLM fusion · n = 60, mean ± SD</figcaption>
+        <div class="diagram">
+          <div class="inputs"><span><strong>73</strong><span data-zh="影像组学">Radiomics</span></span><span><strong>256</strong>RenalCLIP</span></div>
+          <svg viewBox="0 0 440 118" preserveAspectRatio="none" aria-hidden="true">
+            <g stroke="currentColor" fill="none" stroke-linecap="round" stroke-width="2">
+              <path class="direct" d="M110 3v40c0 52 110 20 110 72"/>
+              <path class="modulate" d="M110 3c0 45 220-17 220 49"/>
+              <path class="image-path" d="M330 3v46c0 49-110 15-110 66"/>
+              <circle class="modulate" cx="330" cy="51" r="6"/>
+              <circle cx="220" cy="112" r="4" fill="currentColor"/>
+            </g>
+          </svg>
+          <span class="direct route-label" data-zh="直接路径">Direct</span><span class="modulate route-label" data-zh="调制">Modulation</span>
+        </div>
+        <div class="path-select" role="group" aria-label="Ablation experiment" data-label-zh="消融实验">
+          <button type="button" data-path="all" aria-pressed="true" data-zh="完整模型">Both paths</button>
+          <button type="button" data-path="direct" aria-pressed="false" data-zh="关闭调制">No modulation</button>
+          <button type="button" data-path="modulate" aria-pressed="false" data-zh="关闭直接路径">No direct path</button>
+        </div>
+        <output id="ablation" aria-live="polite"></output>
+      </figure>
+    </div>
+  </div>
+  <p class="exhibit-note" data-zh="前两项展示同一病例的特征。融合示意与以下结果来自论文中的患者队列，仅供研究与教学。">The first two views show a single scan. The fusion experiment and validation results describe study cohorts.</p>
+</section>
+<section class="validation wrap band" id="validation" aria-labelledby="validation-title">
+  <div class="chapter"><span class="chapter-line"></span><span data-zh="外部验证">External validation</span></div>
+  <div class="section-top">
+    <h2 id="validation-title" data-zh="换一组患者，模型表现如何？">How well does it work in another cohort?</h2>
+    <p data-zh="以 RenalCLIP 为例，396 名 KiTS23 患者中，237 人用于训练，99 人用于验证，60 人用于内部测试。模型确定后，在另外 111 名患者上直接评估。">In the RenalCLIP study, I split 396 KiTS23 patients into 237 for training, 99 for validation and 60 for internal testing. I then tested the fixed model on 111 other patients.</p>
+  </div>
+  <div class="study-heading">
+    <label for="study" data-zh="选择研究">Select study</label>
+    <div class="choice"><select id="study" autocomplete="off">
+      <option value="renal" data-zh="RenalCLIP 与 FiLM">RenalCLIP with FiLM</option>
+      <option value="gate" data-zh="DINOv3 门控融合">Gated DINOv3</option>
+      <option value="ling">LingBot-Vision</option>
+      <option value="dino" data-zh="双区域 DINOv3">Dual-region DINOv3</option>
+      <option value="msr">MSR-ABC</option>
+    </select><svg class="icon" aria-hidden="true"><use href="#back"/></svg></div>
+    <a class="text-link" id="evidence-link" href="https://arxiv.org/abs/2609.26492" rel="noopener" target="_blank"><span>MICAD 2026</span><svg class="icon"><use href="#up-right"/></svg></a>
+  </div>
+  <div class="evidence" aria-live="polite" aria-atomic="true">
+    <p id="study-scope"></p>
+    <table class="comparison-table">
+      <caption data-zh="两组患者的 ROC AUC 对比 · 横轴范围 0.4–1.0">ROC AUC by cohort · horizontal scale 0.4–1.0</caption>
+      <thead><tr><th scope="col" data-zh="模型">Model</th><th scope="col"><span data-zh="内部测试">Internal test</span> <small>n = 60</small></th><th scope="col"><span data-zh="外部验证">External</span> <small>n = 111</small></th></tr></thead>
+      <tbody id="evidence-rows"></tbody>
+    </table>
+    <p class="study-note" id="study-readout"></p>
+    <p class="reference" id="study-note"></p>
+  </div>
+  <details class="context-note">
+    <summary data-zh="如何解读这些结果？">How should I read these results?</summary>
+    <p data-zh="ROC AUC 衡量模型将随机一例透明细胞肾癌排在随机一例其他肾肿瘤之前的能力。0.5 表示随机水平，1 表示完全区分。AUC 无法说明单个预测概率是否准确。">ROC AUC measures how well the model ranks a randomly chosen clear cell case above another type of renal tumour. A value of 0.5 corresponds to chance and 1 to perfect ordering. AUC alone cannot tell us whether individual probabilities are reliable.</p>
+    <p data-zh="不同队列的病例构成有差别。只在同一篇论文内比较方法，避免将不同实验的点估计当成排行榜。外部队列可能在多篇研究中重复使用。">The cohorts differ in case mix. Compare methods within a study. The studies reuse data and their point estimates do not establish which model would work best in a clinic.</p>
+    <p><span data-zh="早期的 TCGA/AIMI 队列只有 41 人，其中仅 2 人不属于透明细胞肾癌。那项工作属于探索性迁移，单独列于">My earlier TCGA/AIMI study had just 2 non-clear cell cases among 41 patients. I report that exploratory transfer separately in the</span> <a class="inline-source" href="https://arxiv.org/abs/2609.26578" target="_blank" rel="noopener" data-zh="CaPTion 论文中。">CaPTion paper.</a></p>
+  </details>
 </section>
 <section class="papers wrap band" id="papers" aria-labelledby="papers-title">
   <div class="chapter"><span class="chapter-line"></span><span data-zh="论文">Papers</span></div>
-  <div class="section-top"><h2 id="papers-title" data-zh="精选研究。">Selected papers.</h2>
-    <a class="text-link" href="https://nickfrombdic.github.io/#publications"><span data-zh="全部论文">All publications</span><svg class="icon"><use href="#up-right"/></svg></a>
+  <div class="section-top"><h2 id="papers-title" data-zh="肾脏影像研究论文。">Renal imaging papers.</h2>
+    <a class="text-link" href="https://nickfrombdic.github.io/#publications"><span data-zh="完整学术列表">Full academic record</span><svg class="icon"><use href="#up-right"/></svg></a>
   </div>
   <div class="reading">
-    <a target="_blank" rel="noopener" href="https://doi.org/10.1155/aiu/5082571"><span class="venue">Advances in Urology · 2026</span><h3 lang="en">Renal Cell Carcinoma Texture Analysis With the KiTS23 Dataset: A Retrospective Study</h3><span class="round"><svg class="icon"><use href="#up-right"/></svg></span></a>
-    <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2609.26578"><span class="venue">CaPTion @ MICCAI · 2026</span><h3 lang="en">Radiomics–Foundation Fusion for Interpretable RCC Classification: Internal Benchmarking and Exploratory External Transfer</h3><span class="round"><svg class="icon"><use href="#up-right"/></svg></span></a>
-    <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2610.14151"><span class="venue">AICS · 2026</span><h3 lang="en">Beyond Discrimination: Evaluating Probability Calibration in Radiomics-Image Fusion for Renal Cell Carcinoma Classification</h3><span class="round"><svg class="icon"><use href="#up-right"/></svg></span></a>
+    <a target="_blank" rel="noopener" href="https://doi.org/10.1155/aiu/5082571"><span class="venue">Advances in Urology 2026<small data-zh="期刊论文">Journal article</small></span><h3 lang="en">Renal Cell Carcinoma Texture Analysis With the KiTS23 Dataset: A Retrospective Study</h3><span class="round"><svg class="icon"><use href="#up-right"/></svg></span></a>
+    <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2609.26492"><span class="venue">MICAD 2026<small data-zh="已接收">Accepted</small></span><h3 lang="en">Radiomics-Conditioned Modulation of RenalCLIP Features for Clear Cell Renal Cell Carcinoma Classification</h3><span class="round"><svg class="icon"><use href="#up-right"/></svg></span></a>
+    <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2612.05576"><span class="venue">BVM 2027<small data-zh="已接收">Accepted</small></span><h3 lang="en">Gated Fusion of DINOv3 and Radiomics for Clear Cell Renal Carcinoma Classification</h3><span class="round"><svg class="icon"><use href="#up-right"/></svg></span></a>
+    <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2612.05585"><span class="venue">BVM 2027<small data-zh="已接收">Accepted</small></span><h3 lang="en">Radiomics Fusion with LingBot-Vision for Clear Cell Renal Carcinoma Classification</h3><span class="round"><svg class="icon"><use href="#up-right"/></svg></span></a>
   </div>
+  <details class="more-papers">
+    <summary><span class="show-more" data-zh="展开其余 6 篇论文与预印本">Show 6 more papers and preprints</span><span class="show-less" data-zh="收起列表">Show fewer papers</span></summary>
+    <div class="reading">
+    <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2609.26463"><span class="venue">MIUA 2026<small data-zh="已接收">Accepted</small></span><h3 lang="en">Complementary Roles of Radiomics and Foundation Representations in Renal Cell Carcinoma Classification: A Comparative Study of 2D and 3D CT Encodings</h3><span class="round"><svg class="icon"><use href="#up-right"/></svg></span></a>
+    <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2609.26578"><span class="venue">CaPTion at MICCAI 2026<small data-zh="口头报告">Oral presentation</small></span><h3 lang="en">Radiomics–Foundation Fusion for Interpretable RCC Classification: Internal Benchmarking and Exploratory External Transfer</h3><span class="round"><svg class="icon"><use href="#up-right"/></svg></span></a>
+    <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2610.14152"><span class="venue">AICS 2026<small data-zh="已接收">Accepted</small></span><h3 lang="en">Beyond Gate Weights: Decision-Level Interpretation of Radiomics-Image Feature Fusion for RCC Classification</h3><span class="round"><svg class="icon"><use href="#up-right"/></svg></span></a>
+    <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2610.14151"><span class="venue">AICS 2026<small data-zh="已接收">Accepted</small></span><h3 lang="en">Beyond Discrimination: Evaluating Probability Calibration in Radiomics-Image Fusion for Renal Cell Carcinoma Classification</h3><span class="round"><svg class="icon"><use href="#up-right"/></svg></span></a>
+    <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2611.09599"><span class="venue">arXiv 2026<small data-zh="预印本">Preprint</small></span><h3 lang="en">Dual-Region Slice Aggregation for CT-Based Renal Tumor Classification</h3><span class="round"><svg class="icon"><use href="#up-right"/></svg></span></a>
+    <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2611.09583"><span class="venue">arXiv 2026<small data-zh="预印本">Preprint</small></span><h3 lang="en">MSR-ABC: Complementary Feature Fusion for Clear Cell Renal Cell Carcinoma Classification</h3><span class="round"><svg class="icon"><use href="#up-right"/></svg></span></a>
+    </div>
+  </details>
 </section>
 <section class="about wrap band" id="about" aria-labelledby="about-title">
   <div class="chapter"><span class="chapter-line"></span><span data-zh="关于我">About</span></div>
   <div class="bio">
     <img alt="Yuan Liang" src="assets/yuan-liang.jpg" width="300" height="300" loading="lazy">
     <div><h2 id="about-title">Yuan Liang</h2>
-      <p data-zh="我在爱尔兰都柏林大学 ML-Labs 攻读计算机科学博士，研究医学影像中的特征融合。我也在探索如何让人们通过交互式三维可视化理解这些影像。">I’m a PhD researcher in Computer Science at University College Dublin and ML-Labs in Ireland. I work on feature fusion in medical imaging and build interactive tools for exploring anatomy.</p>
+      <p data-zh="我在都柏林大学计算机科学学院和 ML-Labs 攻读博士，研究如何用 CT 区分肾肿瘤亚型。我关注影像组学与基础模型各自提供的信息、两者如何融合，以及模型在新患者群体中的表现。">I’m a PhD researcher in Computer Science at University College Dublin and ML-Labs. I study renal tumour classification on CT, what radiomics and foundation models each contribute, and how well their predictions hold up across patient cohorts.</p>
       <div class="bio-links">
         <a class="text-link" href="https://nickfrombdic.github.io/"><span data-zh="学术主页">Academic profile</span><svg class="icon"><use href="#up-right"/></svg></a>
         <a class="text-link" href="https://scholar.google.com/citations?user=syoMStoAAAAJ&amp;hl=en" target="_blank" rel="noopener"><span data-zh="谷歌学术">Google Scholar</span><svg class="icon"><use href="#up-right"/></svg></a>
@@ -222,21 +338,20 @@
 <dialog id="film" aria-labelledby="film-title">
   <div class="film-top"><h2 id="film-title" data-zh="走进 CT 影像">Inside the Scan</h2><button class="round dismiss" type="button" aria-label="Close film" data-label-zh="关闭短片"><svg class="icon"><use href="#x"/></svg></button></div>
   <video id="screen" controls playsinline preload="none" aria-labelledby="film-title"></video>
-  <div class="film-caption"><span data-zh="三份独立 CT 数据的艺术化重建。颜色和运动插值仅用于展示。">Three separate CT studies. Colours and interpolated motion are illustrative.</span><a href="assets/inside-the-scan.mp4" download><span data-zh="下载短片">Download film</span> ↓</a></div>
+  <div class="film-caption"><span data-zh="病例 00002 展示影像特征。外部验证结果来自 RenalCLIP 融合研究的 111 名患者。">Case 00002 illustrates the features. The validation result comes from 111 patients in the RenalCLIP fusion study.</span><a href="assets/inside-the-scan.mp4?v=renal2" download="Inside-the-Scan-Yuan-Liang.mp4"><span data-zh="下载短片">Download film</span> ↓</a></div>
 </dialog>
 <dialog id="notes" aria-labelledby="notes-title">
   <div class="film-top"><h2 id="notes-title" data-zh="数据来源与说明">Data &amp; credits</h2><button type="button" class="round dismiss" aria-label="Close credits" data-label-zh="关闭说明"><svg class="icon"><use href="#x"/></svg></button></div>
   <div class="sources">
-    <p data-zh="展厅与短片展示来自三位不同患者的 CT。体绘制中的平滑、配色与光点是展示效果，运动使用相邻时相之间的插值。模型和测量仅用于研究与教学，不能代替诊断。">These three CT studies come from different patients. Smoothing, colour and glints illustrate the anatomy. Motion interpolates between acquired phases. The models and measurements are for research and education only.</p>
+    <p data-zh="展厅与影片使用同一个公开的肾脏 CT 病例。色彩、光点、平滑和融合动画用于解释研究过程。单例没有诊断预测。">The gallery and film use a single public renal CT case. Colour, light, smoothing and the fusion animation illustrate the methods. No diagnosis is offered for this case.</p>
     <p><span data-zh="本页的 KiTS23 衍生数据、肾脏可视化和短片采用以下许可">The derived KiTS23 data, renal visualisations and film are shared under</span> <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.</p>
     <h3 data-zh="肾脏">Kidney</h3>
     <p><a href="https://kits-challenge.org/kits23/" target="_blank" rel="noopener">KiTS23</a> · <a href="https://arxiv.org/abs/2307.01984" target="_blank" rel="noopener">Heller et al.</a> · case_00002. <span data-zh="肿瘤使用原始标注。内部结构为估计结果。轴位切片经过裁剪与调窗，截面积和平均 CT 值由调窗前的数据计算。">The tumour uses the original annotation. Internal structures are estimates. Axial slices are cropped and windowed. Area and mean attenuation use the original voxels.</span> <a href="https://github.com/neheller/kits23#license-and-attribution" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a></p>
-    <h3 data-zh="心脏">Heart</h3>
-    <p><a href="https://github.com/Slicer/SlicerDataStore" target="_blank" rel="noopener">3D Slicer</a> · CTCardioSeq. <span data-zh="10 个心动时相，经过裁剪与重采样。">10 cardiac phases, cropped and resampled.</span> <a href="assets/slicer-license.txt" target="_blank" rel="noopener" data-zh="许可声明">License notice</a></p>
-    <h3 data-zh="肺部">Lungs</h3>
-    <p lang="en">Hugo, G. D., Weiss, E., Sleeman, W. C., Balik, S., Keall, P. J., Lu, J., &amp; Williamson, J. F. (2016). Data from 4D Lung Imaging of NSCLC Patients (Version 2) [Data set]. The Cancer Imaging Archive. <a href="https://doi.org/10.7937/K9/TCIA.2016.ELN8YGLE" target="_blank" rel="noopener">10.7937/K9/TCIA.2016.ELN8YGLE</a></p>
-    <p><a href="https://www.cancerimagingarchive.net/collection/4d-lung/" target="_blank" rel="noopener">4D-Lung</a> · 103. <span data-zh="10 个呼吸时相，来自 MONAI Physio 教学子集，经过裁剪与重采样。">10 respiratory phases from the MONAI Physio teaching subset, cropped and resampled.</span> <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a></p>
-    <p><span data-zh="心肺分割均为自动估计，使用">Cardiac and pulmonary masks are automatic estimates from</span> <a href="https://github.com/wasserth/TotalSegmentator/tree/v1.5.7" target="_blank" rel="noopener">TotalSegmentator v1</a>.</p>
+    <p><span data-zh="瘤周视图按原始体素间距计算距肿瘤标注 10 mm 内的非肿瘤区域，可能包含肾脏以外的组织。这是">The 10 mm view uses physical voxel spacing to select non-tumour tissue within 10 mm of the mask, including tissue outside the kidney. It illustrates the</span> <a href="https://arxiv.org/abs/2611.09599" rel="noopener" target="_blank" data-zh="双区域研究">dual-region study</a><span data-zh="的示意。论文使用 1 mm 重采样网格。">. The paper uses a resampled 1 mm grid.</span></p>
+    <h3 data-zh="特征计算">Feature extraction</h3>
+    <p data-zh="共生矩阵在原始三维标注内计算。将 CT 值截断至 −150 到 200 HU，以 25 HU 为间隔离散化，分别归一化 13 个方向的对称矩阵后等权平均。色彩亮度使用非线性映射，选中时显示原始频率。">The texture example clips CT values to −150 through 200 HU and uses 25 HU bins on the native grid. I average 13 symmetric, individually normalised co-occurrence matrices. Brightness uses a nonlinear scale. Selecting a cell shows its frequency.</p>
+    <p><a href="https://doi.org/10.1038/s41467-026-74175-w" target="_blank" rel="noopener">RenalCLIP</a> · <span data-zh="使用冻结的三维 ResNet18，在 80 × 80 × 100 mm 视野中提取第三残差阶段的 2 × 8 × 8 特征图。肿瘤掩膜加权池化后做 L2 归一化。单例为独立演示，特征数值不能解释为风险。">The frozen 3D ResNet18 image encoder uses an 80 × 80 × 100 mm crop. I pool the third residual stage’s 2 × 8 × 8 grid with tumour-mask weights and L2-normalise the result. These example channels carry no individual risk interpretation.</span></p>
+    <p><span data-zh="短片及融合示意使用的研究结果见">Film and ablation results come from</span> <a href="https://arxiv.org/abs/2609.26492" target="_blank" rel="noopener" data-zh="Liang 等人，MICAD 2026，表 1–2">Liang et al., MICAD 2026, Tables 1–2</a>. <span data-zh="单例的影像组学示例采用原始体素，研究队列使用重采样及特征筛选。">The example uses native voxels. The study uses resampling and feature selection.</span></p>
     <h3 data-zh="制作">Production</h3>
     <p><span data-zh="展厅、体绘制与短片为 Yuan Liang 的研究展示而制作。原创环境配乐由 OpenAI Sound 生成。">Gallery, volume rendering and film created for Yuan Liang’s research showcase. Original score generated with OpenAI Sound.</span> <a href="assets/instrument-sans-OFL.txt" target="_blank" rel="noopener">Instrument Sans · OFL</a></p>
   </div>
