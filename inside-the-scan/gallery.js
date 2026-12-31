@@ -143,8 +143,10 @@
     clearTimeout(bufferTimer);announce('');
     drawAtlas();
   }
+  let resumeNeeded=false;
   function paint(fast=false){
     if(changing)return;
+    if(document.body.classList.contains('modal-open')){resumeNeeded=true;return}
     positionPin();
     if(fallback){drawAtlas();return}
     if(!renderer||!visible||document.hidden)return;
@@ -300,7 +302,9 @@
   window.Exhibition={
     $, $$, hero, stage, ax:axial, motion, bytes, clamp,
     translate:lang=>{isZh=lang;setDepth(cam.cut);refreshWords()},
-    initialise:()=>switchTo('kidney',true),pause:()=>{stopInertia();requestDraw()},
+    initialise:()=>switchTo('kidney',true),
+    pause:()=>{if(moving)resumeNeeded=true;stopInertia()},
+    resume:()=>{if(resumeNeeded){resumeNeeded=false;requestDraw()}},
     closeOverlay:()=>{if(!detail.hidden){disclosure(false);pin.focus({preventScroll:true})}else focusMode(false)},
     visible:()=>visible
   };

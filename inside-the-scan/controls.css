@@ -104,6 +104,9 @@ footer a:hover,footer button:hover{color:var(--white)}
 dialog{color:var(--white);background:#0b1522;border:1px solid var(--line);border-radius:18px;max-width:94vw;max-height:92dvh;margin:auto;box-shadow:0 32px 120px #0009}
 dialog::backdrop{background:#010610e6;backdrop-filter:blur(15px)}
 dialog[open]{animation:arrive .32s ease-out}
+/* Avoid full-screen blur and background recompositing on every media frame. */
+#film::backdrop,#comparison::backdrop{background:#030811;backdrop-filter:none}
+#film[open]{animation:none}
 @keyframes arrive{from{transform:translateY(12px);opacity:0}}
 #film{width:min(90vw,132dvh,1520px);background:#050a11}
 .film-top,.film-caption{gap:20px;padding:16px 24px}

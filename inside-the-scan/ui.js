@@ -144,9 +144,10 @@
       if(e.target===el&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))el.close();
     });
     el.addEventListener('close',()=>{
-      document.body.classList.remove('modal-open');
       if(el===film){screen.pause();screen.currentTime=0}
-      startDust();
+      if(document.querySelector('dialog[open]'))return;
+      document.body.classList.remove('modal-open');
+      site.resume?.();startDust();
     });
   }
   // An extremely sparse, deterministic particle field in three depths. It never
