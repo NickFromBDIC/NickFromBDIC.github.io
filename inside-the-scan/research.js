@@ -104,7 +104,8 @@
   study.onchange=()=>showStudy(study.value);site.showStudy=showStudy;
   const stepButtons=$$('.steps button');
   function feature(key){
-    stepButtons.forEach(b=>{
+    const group=stepButtons.find(b=>b.dataset.feature===key).closest('.steps');
+    stepButtons.filter(b=>group.contains(b)).forEach(b=>{
       const active=key===b.dataset.feature;
       b.setAttribute('aria-pressed',String(active));$('#method-'+b.dataset.feature).hidden=!active;
     });
@@ -180,5 +181,5 @@
     });
     inspectCell(picked);channel();path($('.paths').dataset.path);showStudy(study.value);
   };
-  feature('rad');study.value='renal';site.researchLanguage();
+  feature('gate');feature('clip');study.value='renal';site.researchLanguage();
 })();

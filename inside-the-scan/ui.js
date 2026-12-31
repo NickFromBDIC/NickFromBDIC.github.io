@@ -12,12 +12,12 @@
   function translate(on){
     zh=on;
     root.lang=zh?'zh-Hans':'en';
-    document.title=text('Inside the Scan — Yuan Liang','走进 CT 影像 — Yuan Liang');
+    document.title=text('Seven slices · Inside the Scan — Yuan Liang','七张切片 · 走进 CT 影像 — Yuan Liang');
     for(const [el,en,cn] of translations)el.textContent=text(en,cn);
     for(const [el,en,cn] of aria)el.setAttribute('aria-label',text(en,cn));
     lang.lang=text('zh-Hans','en');lang.setAttribute('aria-label',text('切换到中文','Switch to English'));
     lang.querySelector('span').textContent=text('中文','English');
-    site.translate(on);scrub();captionLanguage();site.researchLanguage?.(on);
+    site.translate(on);scrub();captionLanguage();site.researchLanguage?.(on);site.samplingLanguage?.();
     if(ctStatus)loadState(ctStatus);
   }
   lang.onclick=()=>translate(!zh);
@@ -29,7 +29,7 @@
   nav.addEventListener('click',()=>openMenu(false));
   document.addEventListener('pointerdown',e=>{if(!menu.contains(e.target)&&!nav.contains(e.target))openMenu(false)});
   document.addEventListener('keydown',e=>{
-    if(e.key!=='Escape'||film.open||notes.open)return;
+    if(e.key!=='Escape'||document.querySelector('dialog[open]'))return;
     if(nav.classList.contains('open')){openMenu(false);menu.focus();return}
     site.closeOverlay();
   });
@@ -111,7 +111,6 @@
   $('#prev').onclick=()=>advance(-1);
   $('#next').onclick=()=>advance(1);
   mask.onclick=()=>{maskOn=!maskOn;mask.setAttribute('aria-pressed',String(maskOn));ensureSlices();scrub()};
-  $('.explore').onclick=ensureSlices;$('#nav a[href="#research"]').onclick=ensureSlices;
   const open=el=>{
     site.pause();el.showModal();document.body.classList.add('modal-open');
     cancelAnimationFrame(dustReq);
@@ -127,17 +126,17 @@
     const track=document.createElement('track');
     track.kind='subtitles';track.srclang=choice;
     track.label=zh?'中文':'English';
-    track.src='assets/film-'+choice+'.vtt?v=renal2';track.default=zh;
+    track.src='assets/film-'+choice+'.vtt?v=acss1';track.default=zh;
     screen.append(track);track.track.mode=zh?'showing':'disabled';
   }
   $('#play-film').onclick=()=>{
-    if(!screen.getAttribute('src'))screen.src='assets/inside-the-scan.mp4?v=renal2';
+    if(!screen.getAttribute('src'))screen.src='assets/inside-the-scan.mp4?v=acss1';
     open(film);captionLanguage();
     screen.play().catch(()=>{ /* The browser's native controls remain available. */ });
   };
   $('#open-notes').onclick=()=>open(notes);
   site.open=open;
-  for(const el of [film,notes,$('#comparison')]){
+  for(const el of [film,notes,$('#comparison'),$('#frame-pair')]){
     el.querySelector('.dismiss').onclick=()=>el.close();
     el.addEventListener('click',e=>{
       const r=el.getBoundingClientRect();

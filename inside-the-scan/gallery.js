@@ -18,12 +18,12 @@
     tumour:{
       title:['isolated kidney tumour','独立的肾肿瘤'], label:['Tumour mask','肿瘤标注'], source:'KiTS23 · case_00002',
       info:['This view isolates 41,936 annotated voxels. Their mean attenuation is 48.03 HU. You can cut through the tumour to see the CT values inside.','这里单独显示标注内的 41,936 个体素，平均 CT 值为 48.03 HU。拖动剖切滑杆可查看肿瘤内部。'],
-      link:'#fusion', more:['Explore the features','探索特征']
+      link:'#sampling', more:['See the seven views','查看七张切片']
     },
     context:{
       title:['tumour and 10 mm of surrounding CT','肿瘤和瘤周 10 毫米区域'], label:['Tumour + context','肿瘤与瘤周'], source:'KiTS23 · case_00002',
       info:['Blue marks non-tumour voxels within 10 mm of the amber mask, including tissue outside the kidney. This research region has no surgical meaning.','蓝色显示距琥珀色标注 10 毫米以内的非肿瘤体素，可包含肾脏以外的组织。这个研究区域不代表手术切缘。'],
-      link:'#validation', more:['See the dual-region study','查看双区域研究']
+      link:'#older-validation', more:['See the dual-region study','查看双区域研究']
     }
   };
   let name='kidney', meta=models.kidney;
@@ -217,7 +217,7 @@
   $('#detail-more').addEventListener('click',()=>{
     disclosure(false);focusMode(false);
     if(name==='kidney')ensureSlices();
-    if(name==='context')window.Exhibition.showStudy?.('dino');
+    if(name==='context'){$('#earlier').open=true;window.Exhibition.showStudy?.('dino')}
   });
   document.addEventListener('pointerdown',e=>{if(!detail.contains(e.target)&&!pin.contains(e.target))disclosure(false)});
   glEl.addEventListener('webglcontextlost',event=>{event.preventDefault();useBackup(Error('WebGL context lost'))});
