@@ -122,3 +122,89 @@ dialog[open]{animation:arrive .32s ease-out}
 .sources h3{font-size:18px;letter-spacing:-.015em;margin:19px 0 3px;color:#f6fafc}
 .sources a{color:#ffd1b6;text-decoration:underline;text-underline-offset:3px}
 .sources p+p{margin-top:8px}
+
+/* Put controls below the movie. Pausing on an AUROC should leave every
+   figure visible, including in a portrait phone browser. */
+#film.enhanced{width:min(90vw,calc((94dvh - 196px)*1.77778),1520px);max-height:95dvh}
+#film.enhanced .film-top{padding:10px clamp(14px,1.7vw,23px)}
+#film.enhanced .film-top h2{font-size:clamp(17px,1.46vw,23px);line-height:1.1}
+#movie-stage{background:#030811}
+.enhanced #screen{cursor:pointer;object-fit:contain}
+#movie-controls{display:flex;align-items:center;gap:6px;min-height:54px;padding:4px 15px;background:#08121f;font-size:15px;line-height:1.1;font-variant-numeric:tabular-nums}
+#movie-controls button,#movie-controls select{flex:none;display:inline-grid;place-items:center;min-height:40px;width:40px;border-radius:10px;padding:0;color:#e4f0ff;background:transparent;border:0;cursor:pointer}
+#movie-controls select{width:53px;font:inherit;appearance:none;-webkit-appearance:none;text-align:center;text-align-last:center}
+#movie-controls select option{background:#0b1522;color:#edf6ff}
+#movie-controls button:hover,#movie-controls select:hover{background:#92bded25;color:white}
+#movie-controls button:focus-visible,#movie-controls select:focus-visible{outline:2px solid var(--amber);outline-offset:0}
+#movie-controls .icon{width:21px;height:21px}
+#movie-cc b{display:block;letter-spacing:-.036em;font-size:12px;border:1.35px solid currentColor;padding:2px 3px;border-radius:4px;line-height:1}
+#movie-cc[aria-pressed=true] b{color:#071524;background:#acceff;border-color:#acceff}
+.time-readout{white-space:nowrap;letter-spacing:.015em;font-size:14px}
+.film-length{color:#b4c6d9}
+#movie-controls input{height:38px;min-width:0;background:linear-gradient(to right,#a8dafa var(--played),#344962 var(--played)) no-repeat center / 100% 4px;align-self:center;border-radius:0}
+#movie-controls input::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;height:13px;width:13px;border-radius:50%;background:#dfedff;box-shadow:0 0 0 2px #0f263d66}
+#movie-controls input::-moz-range-thumb{height:13px;width:13px;border-radius:50%;background:#dfedff;border:0}
+#movie-progress{flex:1;margin-inline:14px 8px}
+#movie-volume{width:72px;margin-right:4px}
+#movie-stage:fullscreen{display:flex;flex-direction:column;justify-content:center;align-items:stretch;width:100%;height:100%;background:#000}
+#movie-stage:fullscreen #screen{height:0;flex:1 1 0;min-height:0;width:100%;background:#000}
+#movie-stage:fullscreen #movie-controls{padding-inline:max(15px,env(safe-area-inset-left)) max(15px,env(safe-area-inset-right));padding-bottom:max(4px,env(safe-area-inset-bottom))}
+#film.enhanced .film-caption{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:10px 20px;flex-wrap:wrap;border-top:1px solid var(--line);font-size:14px;padding:9px 22px 12px;color:#bcd1e6}
+#film.enhanced .film-caption>span{flex:1 1 220px}
+#film.enhanced .film-caption a{color:#f3f8ff;line-height:38px}
+.film-jumps{display:flex;align-items:center;gap:18px}
+.film-jumps button{display:inline-flex;align-items:center;flex:none;gap:7px;min-height:38px;font-size:14px;font-weight:510;color:#a6daff}
+.film-jumps .icon{width:14px;height:14px}
+.film-jumps button:hover,#film.enhanced .film-caption a:hover{color:var(--amber)}
+@media(max-width:900px),(max-height:640px){
+  #film.enhanced{width:min(95vw,calc((95dvh - 196px)*1.77778));max-height:96dvh}
+  #movie-volume{display:none}
+  #movie-controls{gap:4px;padding-inline:8px;font-size:14px}
+  #film.enhanced .film-caption{padding:9px 14px;gap:3px 12px;font-size:13px}
+  #film.enhanced .film-caption>span{flex-basis:100%}
+  .film-jumps button{font-size:13px}
+}
+@media(max-width:560px){
+  #film.enhanced{width:95vw;max-width:96vw}
+  #film.enhanced .film-top{padding:10px 11px 10px 14px;gap:6px}
+  #film.enhanced .film-top h2{font-size:clamp(15px,4.52vw,20px)}
+  #movie-controls{flex-wrap:wrap;justify-content:space-between;gap:0;min-height:0;padding:0 9px 5px}
+  #movie-controls .icon{width:20px;height:20px}
+  #movie-progress{order:-1;flex:0 0 96%;margin:1px auto 0}
+  #movie-controls input{height:28px}
+  #movie-controls select{width:46px}
+  .time-readout{margin-right:auto;font-size:13px;padding:0 3px}
+  .film-jumps{gap:14px}
+  .film-jumps button{gap:5px}
+  .film-jumps .icon{width:12px;height:12px}
+  #film.enhanced .film-caption{padding:12px 14px 8px;gap:4px 6px;font-size:12px}
+}
+@media(max-width:365px){
+  #film.enhanced .film-caption{padding-inline:11px}
+  .film-jumps{gap:12px}
+  .film-jumps button{font-size:12px}
+  #movie-controls button{width:36px}
+  #movie-controls .time-readout{font-size:12px}
+}
+@media(max-height:575px) and (orientation:landscape){
+  #film.enhanced{width:min(96vw,calc((97dvh - 99px)*1.77778));max-width:97vw;max-height:98dvh;border-radius:10px}
+  #film.enhanced .film-caption{display:none}
+  #film.enhanced .film-top{padding:3px 8px 3px 13px}
+  #film.enhanced .film-top h2{font-size:16px}
+  #movie-controls{flex-wrap:nowrap;gap:2px;min-height:0;padding:1px 5px 2px}
+  #movie-progress{flex:1 1 0;order:0;margin-inline:6px}
+  #movie-controls .time-readout{font-size:12px}
+  #movie-controls select{width:43px;font-size:13px}
+  #movie-controls button{width:34px}
+}
+
+@media(min-height:305px) and (max-height:575px) and (min-width:430px) and (orientation:landscape){
+  #film.enhanced .film-caption{display:contents}
+  #film.enhanced .film-caption>span,#film.enhanced .film-caption>a{display:none}
+  #film.enhanced .film-jumps{position:absolute;right:59px;top:3px;gap:13px}
+  #film.enhanced .film-jumps button{font-size:13px;gap:4px}
+}
+@media(min-height:305px) and (max-height:385px) and (min-width:430px) and (orientation:landscape),
+      (min-height:305px) and (max-height:575px) and (min-width:430px) and (max-width:525px) and (orientation:landscape){
+  #film.enhanced .film-series{display:none}
+}

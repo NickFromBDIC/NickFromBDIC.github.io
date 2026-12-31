@@ -13,10 +13,10 @@ These slices span 39 mm of this tumour.
 Each slice gets its own field of view.
 
 00:00:12.740 --> 00:00:16.350 line:7% align:center
-MedSigLIP features meet 81 whole-tumour measurements.
+Two weighted 32-D vectors join end to end.
 
 00:00:16.560 --> 00:00:21.070 line:7% align:center
-All three methods scored similarly on 65 TCGA patients.
+We tested the same model on 65 TCGA patients.
 
 00:00:21.410 --> 00:00:23.850 line:7% align:center
 ACSS · MIDL 2027 submission under review

@@ -18,7 +18,7 @@
   <link rel="preload" href="assets/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/kidney.webp" as="image" fetchpriority="high">
   <link rel="stylesheet" href="gallery.css?v=acss1">
-  <link rel="stylesheet" href="controls.css?v=acss1">
+  <link rel="stylesheet" href="controls.css?v=acss2">
   <link rel="stylesheet" href="small.css?v=acss1">
   <link rel="stylesheet" href="compare.css?v=acss1">
   <link rel="stylesheet" href="research.css?v=acss1">
@@ -26,7 +26,7 @@
   <script defer src="scan-data.js?v=acss1"></script>
   <script defer src="volume.js?v=acss1"></script>
   <script defer src="gallery.js?v=acss1"></script>
-  <script defer src="ui.js?v=acss1"></script>
+  <script defer src="ui.js?v=acss2"></script>
   <script defer src="compare.js?v=acss1"></script>
   <script defer src="research.js?v=acss1"></script>
   <script defer src="acss-data.js?v=acss1"></script>
@@ -44,6 +44,9 @@
     <symbol id="up-right" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
     <symbol id="up" viewBox="0 0 24 24"><path d="M12 21V3M4 11l8-8 8 8"/></symbol>
     <symbol id="play" viewBox="0 0 24 24"><path d="M5.5 4.1c0-1.6 1.65-2.22 2.85-1.5l12.2 7.77c1.27.8 1.27 2.45 0 3.26l-12.2 7.76c-1.2.72-2.85.1-2.85-1.5Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><rect x="5" y="4" width="5" height="16" rx="1.2"/><rect x="14" y="4" width="5" height="16" rx="1.2"/></g></symbol>
+    <symbol id="audio-on" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3ZM15.6 8.5a5 5 0 0 1 0 7M18.5 5.5a9.2 9.2 0 0 1 0 13"/></symbol>
+    <symbol id="audio-off" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3ZM16 9l6 6M16 15l6-6"/></symbol>
     <symbol id="rotate" viewBox="0 0 24 24"><path d="M3.3 11a9 9 0 1 1 1.9 6.7M3.2 5v6.2h6.2"/></symbol>
     <symbol id="orbit" viewBox="0 0 24 24"><path d="M5.5 13.5c-2.3-.1-4-1.1-4-2.5 0-2.1 4.6-4 10.5-4s10.5 1.9 10.5 4-4.6 4-10.5 4H8m3-3-3 3 3 3"/><path d="M6 8a7 7 0 0 1 12 0"/></symbol>
     <symbol id="view-expand" viewBox="0 0 24 24"><path d="M8.8 3.5H3.5v5.3M15.2 3.5h5.3v5.3m0 6.4v5.3h-5.3m-6.4 0H3.5v-5.3"/></symbol>
@@ -547,14 +550,35 @@
   </div>
 </dialog>
 <dialog id="film" aria-labelledby="film-title">
-  <div class="film-top"><h2 id="film-title" data-zh="七张切片 · 走进 CT 影像">Seven slices · Inside the Scan</h2><button class="round dismiss" type="button" aria-label="Close film" data-label-zh="关闭短片"><svg class="icon"><use href="#x"/></svg></button></div>
-  <video id="screen" controls playsinline preload="none" aria-labelledby="film-title"></video>
-  <div class="film-caption"><span data-zh="病例 00002 展示 ACSS 选片。外部验证结果来自 65 名 TCGA 患者。">Case 00002 illustrates ACSS. The validation results cover 65 TCGA patients.</span><a href="assets/inside-the-scan.mp4?v=acss1" download="Inside-the-Scan-Yuan-Liang.mp4"><span data-zh="下载短片">Download film</span> ↓</a></div>
+  <div class="film-top"><h2 id="film-title"><span data-zh="七张切片">Seven slices</span><span class="film-series" data-zh=" · 走进 CT 影像"> · Inside the Scan</span></h2><button class="round dismiss" type="button" aria-label="Close film" data-label-zh="关闭短片"><svg class="icon"><use href="#x"/></svg></button></div>
+  <div id="movie-stage">
+    <video id="screen" controls playsinline preload="none" aria-labelledby="film-title"></video>
+    <div id="movie-controls" hidden role="group" aria-label="Playback controls" data-label-zh="播放控件">
+      <button type="button" id="movie-toggle" aria-label="Play"><svg class="icon" aria-hidden="true"><use href="#play"/></svg></button>
+      <span class="time-readout"><span id="movie-time">0:00</span><span class="film-length"> / 0:24</span></span>
+      <input type="range" id="movie-progress" min="0" max="24" step="0.01" value="0" autocomplete="off" aria-label="Film position" data-label-zh="播放位置">
+      <select id="movie-rate" aria-label="Playback speed" data-label-zh="播放速度" autocomplete="off">
+        <option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option>
+      </select>
+      <button type="button" id="movie-mute" aria-label="Mute"><svg class="icon" aria-hidden="true"><use href="#audio-on"/></svg></button>
+      <input type="range" id="movie-volume" min="0" max="1" step="0.05" value="1" autocomplete="off" aria-label="Volume" data-label-zh="音量">
+      <button type="button" id="movie-cc" aria-pressed="false" aria-label="Subtitles"><b>CC</b></button>
+      <button type="button" id="movie-expand" aria-label="Full screen"><svg class="icon" aria-hidden="true"><use href="#view-expand"/></svg></button>
+    </div>
+  </div>
+  <div class="film-caption">
+    <span data-zh="每个人形代表一位患者。KiTS23 51 人，TCGA 65 人。">One icon per patient · 51 in KiTS23 and 65 in TCGA</span>
+    <div class="film-jumps" role="group" aria-label="Play a chapter" data-label-zh="播放指定片段" hidden>
+      <button type="button" data-jump="12.62"><svg class="icon" aria-hidden="true"><use href="#play"/></svg><span data-zh="特征融合">Fusion</span></button>
+      <button type="button" data-jump="16.45"><svg class="icon" aria-hidden="true"><use href="#play"/></svg><span data-zh="外部验证">External test</span></button>
+    </div>
+    <a href="assets/inside-the-scan.mp4?v=acss2" download="Inside-the-Scan-Yuan-Liang.mp4"><span data-zh="下载短片">Download film</span> ↓</a>
+  </div>
 </dialog>
 <dialog id="notes" aria-labelledby="notes-title">
   <div class="film-top"><h2 id="notes-title" data-zh="数据来源与说明">Data &amp; credits</h2><button type="button" class="round dismiss" aria-label="Close credits" data-label-zh="关闭说明"><svg class="icon"><use href="#x"/></svg></button></div>
   <div class="sources">
-    <p data-zh="展厅与影片使用同一个公开的肾脏 CT 病例。色彩、光点、平滑和融合动画用于解释研究过程。单例没有诊断预测。">The gallery and film use a single public renal CT case. Colour, light, smoothing and the fusion animation illustrate the methods. No diagnosis is offered for this case.</p>
+    <p data-zh="展厅与影片使用同一个公开的肾脏 CT 病例。两组各 32 个单元表示加权后拼接的特征，亮度和大小仅供示意。锁表示模型参数保持不变。人形表示测试队列中的人数，不显示任何个体的分期或预测。">The gallery and film use a single public renal CT case. Two arcs of 32 segments illustrate the concatenation of weighted features. Brightness and size are schematic. The lock represents a fixed model. Each silhouette counts one test patient, with no individual stage or prediction shown.</p>
     <p><span data-zh="本页的 KiTS23 衍生数据、肾脏可视化和短片采用以下许可">The derived KiTS23 data, renal visualisations and film are shared under</span> <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.</p>
     <h3 data-zh="肾脏">Kidney</h3>
     <p><a href="https://kits-challenge.org/kits23/" target="_blank" rel="noopener">KiTS23</a> · <a href="https://arxiv.org/abs/2307.01984" target="_blank" rel="noopener">Heller et al.</a> · case_00002. <span data-zh="肿瘤使用原始标注。内部结构为估计结果。轴位切片经过裁剪与调窗，截面积和平均 CT 值由调窗前的数据计算。">The tumour uses the original annotation. Internal structures are estimates. Axial slices are cropped and windowed. Area and mean attenuation use the original voxels.</span> <a href="https://github.com/neheller/kits23#license-and-attribution" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a></p>
